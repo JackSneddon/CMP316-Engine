@@ -1,20 +1,6 @@
-#include "Defenestrate/Defenestrate.h"
-#include "Defenestrate/types.h"
-#include "Defenestrate/main.h"
+#include "Application/Game.h"
 
-class Game : public Defenestrate::App
+Game::Game(const Defenestrate::EngineConfig& conf) : App(conf)
 {
-public:
-	Game(const Defenestrate::EngineConfig& conf) : App(conf)
-	{
-		// do something special here :)
-	}
-};
-
-Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv)
-{
-	Defenestrate::EngineConfig conf;
-	conf.dummy = 8; // thats my favourite number :)
-
-	return new Game(conf);
+	// do something special here :)
 }

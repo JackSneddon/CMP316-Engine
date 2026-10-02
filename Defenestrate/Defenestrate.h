@@ -8,4 +8,5 @@
 #include "Defenestrate/types.h"
 
 // Systems
+#include "Defenestrate/Core/Core.h"
 #include "Defenestrate/Application/App.h"

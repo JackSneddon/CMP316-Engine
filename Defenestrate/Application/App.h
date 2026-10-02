@@ -4,16 +4,70 @@
 
 namespace Defenestrate
 {
-
-
 	class App
 	{
+		friend class Core; // so only the core can call game functions
 	public:
 		App(const EngineConfig& conf);
-		DISABLE_COPY_MOVE(App)
 		~App() = default;
-		
-		void Run();
+
+	protected:
+		/// <summary>
+		/// Should only be called by the engine.
+		/// Starts the game loop running.
+		/// The user cannot change how the gameloop is laid out, only how each step is implemented.
+		/// </summary>
+		virtual void StartApp() final;
+
+		/// <summary>
+		/// Runs after the game loop exits.
+		/// Implemented by the user so they can insert any code they want to run on game close.
+		/// </summary>
+		virtual void CloseApp() {};
+
+		/// <summary>
+		/// Called every frame, runs most game logic.
+		/// Update your scene, update your entities, go nuts.
+		/// Implemented by user.
+		/// </summary>
+		virtual void OnTick() {};
+
+		/// <summary>
+		/// Called at a fixed timestep.
+		/// Intended for updating the physics system and allowing entity behaviours to run code at the same rate as physics.
+		/// Implemented by user.
+		/// </summary>
+		virtual void OnPhysicsTick() {};
+
+		/// <summary>
+		/// Calls all rendering functions.
+		/// In charge of updating entities that have end-of-frame code.
+		/// Rendering is the FINAL step of this function.
+		/// Implemented by user.
+		/// </summary>
+		virtual void OnRender() {};
+
+	public:
+
+		/// <summary>
+		/// TODO: IMPLEMENT THIS
+		/// </summary>
+		//virtual void ScheduleSceneChange() = 0;
+
+		/// <summary>
+		/// Returns the EngineConfig defined by the user.
+		/// </summary>
+		virtual const EngineConfig& GetConfig() final { return config; };
+
+		/// <summary>
+		/// Causes the application run loop to exit.
+		/// Stops the game.
+		/// </summary>
+		virtual void StopApp() final { isRunning = false; };
+
+	protected:
+		bool isRunning = false;
+		EngineConfig config;
 	};
 
 
