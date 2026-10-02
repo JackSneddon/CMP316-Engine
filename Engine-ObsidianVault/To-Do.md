@@ -6,6 +6,7 @@ kanban-plugin: board
 
 ## Doing
 
+- [ ] Type agnostic Service Locator
 - [ ] Create the App interface #App
 - [ ] Create engine core #Core
 
@@ -14,12 +15,13 @@ kanban-plugin: board
 
 - [ ] App Creation #App
 - [ ] Distinction and Coupling of Engine and Application #Engine
+- [ ] Core creation #Core
 
 
 ## Core/Application
 
-- [ ] Type agnostic Service Locator
 - [ ] Define App run loop #App
+- [ ] Relocate Service Locator to be owned/encapsulated/part of the Core #Core
 
 
 ## Subsystems/Services
