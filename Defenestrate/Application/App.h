@@ -1,12 +1,10 @@
 #pragma once
 #include <Defenestrate/macros.h>
+#include <Defenestrate/types.h>
 
 namespace Defenestrate
 {
-	struct EngineConfig
-	{
-		int dummy;
-	};
+
 
 	class App
 	{

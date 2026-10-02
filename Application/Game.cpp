@@ -1,4 +1,5 @@
 #include "Defenestrate/Defenestrate.h"
+#include "Defenestrate/types.h"
 #include "Defenestrate/main.h"
 
 class Game : public Defenestrate::App

@@ -1,26 +1,38 @@
-//#include "Defenestrate/macros.h"
+#include "Defenestrate/macros.h"
 #include <map>
 #include <typeinfo>
 #include <memory>
 
-class ServiceLocator
+namespace Defenestrate
 {
-private:
-	ServiceLocator() {}; // only the server can make itself
-	//DISABLE_COPY_MOVE(ServiceLocator);
-
-	ServiceLocator& Singleton() // only the server can get itself
+	class ServiceLocator
 	{
-		static std::unique_ptr<ServiceLocator> singleton(new ServiceLocator());
-		return *singleton;
-	}
-public:
+	private:
+		ServiceLocator() {}; // only the server can make itself
+		DISABLE_COPY_MOVE(ServiceLocator)
 
-	template <typename T>
-	static void Register(std::shared_ptr<T> system);
-	template <typename T>
-	static T Get();
+		ServiceLocator& instance() // only the server can get itself
+		{
+			static std::unique_ptr<ServiceLocator> singleton(new ServiceLocator());
+			return *singleton;
+		}
 
-private:
-	std::map<size_t, void*> services;
-};
+	public:
+		
+		template <typename T>
+		///<summary>
+		/// The locator creates a shared ptr for the desired service
+		/// The locator owns the service
+		///</summary>
+		static std::shared_ptr<T> Register();
+
+		template <typename T>
+		///<summary>
+		/// Retrieves the desired service from the locator.
+		/// (This can be a null version of the service with no/dummy implementation)
+		///</summary>
+		static std::shared_ptr<T> Get();
+	private:
+		std::map<size_t, void*> services;
+	};
+}

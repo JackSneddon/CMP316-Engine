@@ -1,13 +1,16 @@
 #include "ServiceLocator.h"
 
-template<typename T>
-void ServiceLocator::Register(std::shared_ptr<T> system)
+namespace Defenestrate
 {
-	Singleton().services[typeid(T).hash_code]
-}
+	template<typename T>
+	std::shared_ptr<T> ServiceLocator::Register()
+	{
+		instance().services[typeid(T).hash_code] = std::make_shared<T>(new T());
+	}
 
-template<typename T>
-T ServiceLocator::Get()
-{
-	return Singleton().services.find(typeid(T).hash_code);
+	template<typename T>
+	std::shared_ptr<T> ServiceLocator::Get()
+	{
+		return instance().services.find(typeid(T).hash_code);
+	}
 }

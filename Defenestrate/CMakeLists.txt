@@ -7,7 +7,7 @@ target_sources(Engine PRIVATE
 	main.h
 	Defenestrate.h
 	macros.h
-)
+ "types.h")
 
 add_subdirectory(Core)
 add_subdirectory(Application)
