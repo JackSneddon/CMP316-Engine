@@ -1,3 +1,4 @@
+#pragma once
 #ifndef DFS_MACROS
 #define DFS_MACROS
 
