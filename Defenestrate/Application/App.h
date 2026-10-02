@@ -12,8 +12,14 @@ namespace Defenestrate
 	{
 	public:
 		App(const EngineConfig& conf);
-		DISABLE_COPY_MOVE(App);
-
+		DISABLE_COPY_MOVE(App)
 		~App() = default;
+		
+		void Run();
 	};
+
+
+
+	// Used for making the app from the entrpoint
+	App* MakeApp(int argc, char** argv);
 }

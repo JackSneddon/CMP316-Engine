@@ -1,10 +1,10 @@
-#include <Defenestrate.h>
+#include "Defenestrate/Defenestrate.h"
 #include "Defenestrate/main.h"
 
 class Game : public Defenestrate::App
 {
 public:
-	Game(const Defenestrate::EngineConfig& conf) : App(desc)
+	Game(const Defenestrate::EngineConfig& conf) : App(conf)
 	{
 		// do something special here :)
 	}

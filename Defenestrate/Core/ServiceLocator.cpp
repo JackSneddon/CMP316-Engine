@@ -1,13 +1,13 @@
 #include "ServiceLocator.h"
 
 template<typename T>
-void ServiceLocator::Register(std::share_ptr<T> system)
+void ServiceLocator::Register(std::shared_ptr<T> system)
 {
-
+	Singleton().services[typeid(T).hash_code]
 }
 
 template<typename T>
-T Get()
+T ServiceLocator::Get()
 {
-	return T();
+	return Singleton().services.find(typeid(T).hash_code);
 }
