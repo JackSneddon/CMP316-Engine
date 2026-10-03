@@ -6,6 +6,8 @@ kanban-plugin: board
 
 ## Doing
 
+- [ ] Create Platform Interface #Platform
+- [ ] Begin Work on #Platform
 - [ ] Type agnostic Service Locator
 - [ ] Create the App interface #App
 - [ ] Create engine core #Core
@@ -28,20 +30,20 @@ kanban-plugin: board
 
 - [ ] Begin work on #Rendering
 - [ ] Begin Work on #Physics
-- [ ] Begin Work on #Platform
 - [ ] Being work on #Scene
 - [ ] Begin work on #Entities
 - [ ] Begin work on #Resources
 - [ ] Begin work on #Input
+- [ ] Create the #Logger
 
 
 ## Platform
 
-- [ ] Create Platform Interface #Platform
 - [ ] Timer #Platform
 - [ ] File System #Platform
 - [ ] Event Pump #Platform
 - [ ] Window Management #Platform
+- [ ] Proper error handling #Platform
 
 
 ## Renderer

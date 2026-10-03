@@ -1,0 +1,31 @@
+#include "Platform.h"
+
+namespace Defenestrate
+{
+	class PlatformWindows final : public Platform
+	{
+	public:
+		PlatformWindows() = default;
+		DISABLE_COPY_MOVE(PlatformWindows)
+		~PlatformWindows() = default;
+
+	protected:
+		virtual bool Init(const EngineConfig& conf) final;
+		virtual void Update() final;
+		virtual void PollEvents() final;
+	public:
+		virtual float GetDeltaTime() final;
+		virtual float GetFixedTimestep() final;
+	private:
+		struct Impl;
+		std::unique_ptr<Impl> impl;
+		bool init = false;
+
+		std::hash<std::string> hasher;
+	public: // Window management
+		virtual WindowHandle CreateWindow(const WindowDesc& desc) final;
+		virtual void DeleteWindow(const WindowHandle& handle) final;
+		virtual void MoveWindow(const WindowHandle& handle, const int2& dir) final;
+		virtual void MoveWindowTo(const WindowHandle& handle, const int2& pos) final;
+	};
+}

@@ -6,6 +6,7 @@
       {
         "id": "913075f85350fbcb",
         "type": "tabs",
+        "dimension": 88.06682577565633,
         "children": [
           {
             "id": "bedbaac955c4ef0c",
@@ -51,6 +52,7 @@
       {
         "id": "6de3258dcb9051a1",
         "type": "tabs",
+        "dimension": 11.933174224343675,
         "children": [
           {
             "id": "07432fb8af339e2d",
@@ -232,10 +234,10 @@
       "obsidian-kanban:Create new board": false
     }
   },
-  "active": "07432fb8af339e2d",
+  "active": "bedbaac955c4ef0c",
   "lastOpenFiles": [
-    "Useful documents.md",
     "Engine Plan.md",
+    "Useful documents.md",
     "To-Do.md",
     "CMP316-Proposal-Task.docx",
     "To-Do Kanban.md",

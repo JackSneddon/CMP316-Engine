@@ -1,4 +1,4 @@
 target_sources(Engine PRIVATE
 "Platform.h"
-"Platform.cpp"
-)
+
+ "PlatformWindows.h" "PlatformWindows.cpp")
