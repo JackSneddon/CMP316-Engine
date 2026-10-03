@@ -17,7 +17,7 @@ namespace Defenestrate
 	{
 		friend class Core;
 	public:
-		Platform() = delete;
+		Platform() = default;
 		DISABLE_COPY_MOVE(Platform)
 		~Platform() = default;
 

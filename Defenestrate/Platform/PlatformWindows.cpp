@@ -8,11 +8,17 @@ namespace Defenestrate
 		std::map<WindowHandle, SDL_Window*> windowRegistry;
 	};
 
+	PlatformWindows::PlatformWindows() : impl(std::make_unique<Impl>())
+	{
+	}
+
+	PlatformWindows::~PlatformWindows() = default;
+
 	bool PlatformWindows::Init(const EngineConfig& conf)
 	{
 		if (init) return false; //only init once ever
 		init = true;
-		impl = std::make_unique<Impl>();
+		//impl = std::make_unique<Impl>();
 
 		if(!SDL_Init(SDL_INIT_VIDEO))
 		{

@@ -5,9 +5,9 @@ namespace Defenestrate
 	class PlatformWindows final : public Platform
 	{
 	public:
-		PlatformWindows() = default;
+		PlatformWindows();
 		DISABLE_COPY_MOVE(PlatformWindows)
-		~PlatformWindows() = default;
+		~PlatformWindows();
 
 	protected:
 		virtual bool Init(const EngineConfig& conf) final;
