@@ -4,4 +4,3 @@ target_sources(Application PRIVATE
 Game.cpp
  "Game.h")
 
-target_link_libraries(Application PRIVATE Engine)

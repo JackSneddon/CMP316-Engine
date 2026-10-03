@@ -23,9 +23,21 @@ set(SDL_EXAMPLES OFF CACHE BOOL "Do not build SDL3 examples" FORCE)
 FetchContent_Declare( SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git GIT_TAG release-3.4.16 GIT_SHALLOW TRUE )
 FetchContent_MakeAvailable(SDL3)
 
-add_subdirectory(Defenestrate)
-add_subdirectory(Application)
+FetchContent_Declare(
+	glm
+	GIT_REPOSITORY	https://github.com/g-truc/glm.git
+	GIT_TAG 	0af55ccecd98d4e5a8d1fad7de25ba429d60e863 #refs/tags/1.0.1
+)
 
+FetchContent_MakeAvailable(glm)
+
+add_subdirectory(Defenestrate)
+target_link_libraries(Engine PRIVATE SDL3::SDL3)
+target_link_libraries(Engine PUBLIC glm::glm)
+
+add_subdirectory(Application)
+target_link_libraries(Application PRIVATE Engine)
+#target_link_libraries(Application PRIVATE glm::glm)
 
 if(WIN32)
 	add_custom_target(StageRuntime

@@ -1,9 +1,27 @@
 #pragma once
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/ext.hpp>
+
+typedef glm::vec2 float2;
+typedef glm::vec3 float3;
+typedef glm::vec4 float4;
+typedef glm::ivec2 int2;
+typedef glm::ivec3 int3;
+typedef glm::ivec4 int4;
+typedef glm::uvec2 uint2;
+typedef glm::uvec3 uint3;
+typedef glm::uvec4 uint4;
+typedef glm::vec4 vector;
+typedef glm::mat4 mat4;
 
 namespace Defenestrate
 {
 	struct EngineConfig
 	{
-		int dummy;
+		/// <summary>
+		/// Fixed time step used by the physics simulation.
+		/// Given in seconds/step E.g. for 60 steps per second give 1/60.
+		/// </summary>
+		float physicsTimestep;
 	};
 }
