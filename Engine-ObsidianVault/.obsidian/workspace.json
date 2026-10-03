@@ -6,7 +6,6 @@
       {
         "id": "913075f85350fbcb",
         "type": "tabs",
-        "dimension": 53.28162291169451,
         "children": [
           {
             "id": "bedbaac955c4ef0c",
@@ -32,13 +31,26 @@
               "icon": "lucide-trello",
               "title": "To-Do"
             }
+          },
+          {
+            "id": "abd6e7ae90cec9a5",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Useful documents.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Useful documents"
+            }
           }
         ]
       },
       {
-        "id": "a0b5841db7ab06eb",
+        "id": "6de3258dcb9051a1",
         "type": "tabs",
-        "dimension": 46.71837708830549,
         "children": [
           {
             "id": "07432fb8af339e2d",
@@ -112,8 +124,7 @@
               "title": "Bookmarks"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "horizontal",
@@ -221,12 +232,13 @@
       "obsidian-kanban:Create new board": false
     }
   },
-  "active": "bedbaac955c4ef0c",
+  "active": "07432fb8af339e2d",
   "lastOpenFiles": [
-    "Engine Plan.md",
     "To-Do.md",
+    "Engine Plan.md",
+    "Useful documents.md",
+    "CMP316-Proposal-Task.docx",
     "To-Do Kanban.md",
-    "Untitled.md",
     "Welcome.md"
   ]
 }

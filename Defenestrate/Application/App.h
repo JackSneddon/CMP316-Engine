@@ -23,21 +23,21 @@ namespace Defenestrate
 		/// Runs after the game loop exits.
 		/// Implemented by the user so they can insert any code they want to run on game close.
 		/// </summary>
-		virtual void CloseApp() {};
+		virtual void CloseApp() = 0;
 
 		/// <summary>
 		/// Called every frame, runs most game logic.
 		/// Update your scene, update your entities, go nuts.
 		/// Implemented by user.
 		/// </summary>
-		virtual void OnTick() {};
+		virtual void OnTick() = 0;
 
 		/// <summary>
 		/// Called at a fixed timestep.
 		/// Intended for updating the physics system and allowing entity behaviours to run code at the same rate as physics.
 		/// Implemented by user.
 		/// </summary>
-		virtual void OnPhysicsTick() {};
+		virtual void OnPhysicsTick() = 0;
 
 		/// <summary>
 		/// Calls all rendering functions.
@@ -45,7 +45,7 @@ namespace Defenestrate
 		/// Rendering is the FINAL step of this function.
 		/// Implemented by user.
 		/// </summary>
-		virtual void OnRender() {};
+		virtual void OnRender() = 0;
 
 	public:
 

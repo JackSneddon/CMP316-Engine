@@ -13,6 +13,7 @@ kanban-plugin: board
 
 ## Done
 
+- [ ] Define App run loop #App
 - [ ] App Creation #App
 - [ ] Distinction and Coupling of Engine and Application #Engine
 - [ ] Core creation #Core
@@ -20,7 +21,6 @@ kanban-plugin: board
 
 ## Core/Application
 
-- [ ] Define App run loop #App
 - [ ] Relocate Service Locator to be owned/encapsulated/part of the Core #Core
 
 

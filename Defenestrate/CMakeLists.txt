@@ -11,3 +11,4 @@ target_sources(Engine PRIVATE
 
 add_subdirectory(Core)
 add_subdirectory(Application)
+add_subdirectory(Platform)
