@@ -14,7 +14,7 @@
 #define DFS_DEBUG_BREAK() __builtin_trap()
 #endif
 
-namespace Defenestrate { namespace Logging { void ReportAssertionFailure(const char* expression, const char* message, const char* file, int line); } }
+namespace Defenestrate {void ReportAssertionFailure(const char* expression, const char* message, const char* file, int line);  }
 
 #define DFS_ASSERT(expr) {if(expr){}else{ReportAssertionFailure(#expr, "", __FILE__, __LINE__); DFS_DEBUG_BREAK();}}
 #define DFS_ASSERT_MSG(expr, msg) {if(expr){}else{ReportAssertionFailure(#expr, msg, __FILE__, __LINE__); DFS_DEBUG_BREAK();}}

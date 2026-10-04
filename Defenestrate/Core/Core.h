@@ -1,6 +1,7 @@
 #pragma once
 #include "Defenestrate/macros.h"
 #include "Defenestrate/Platform/Platform.h"
+#include "Defenestrate/Core/ServiceLocator.h"
 #include <memory>
 
 namespace Defenestrate
@@ -24,8 +25,11 @@ namespace Defenestrate
 	private:
 		bool running = false;
 
-		std::unique_ptr<Platform> platform;
+		std::shared_ptr<Platform> platform;
 		std::unique_ptr<App> app;
+
+	public:
+		static ServiceLocator serviceLocator;
 	};
 
 

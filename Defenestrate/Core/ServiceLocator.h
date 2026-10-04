@@ -1,38 +1,53 @@
 #include "Defenestrate/macros.h"
-#include <map>
-#include <typeinfo>
-#include <memory>
+#include "Defenestrate/common.h"
+#include "Defenestrate/Core/Asserts.h"
+#include <typeindex>
+
 
 namespace Defenestrate
 {
 	class ServiceLocator
 	{
-	private:
-		ServiceLocator() {}; // only the server can make itself
+		friend class Core;
+	public:
+		ServiceLocator() = default;
 		DISABLE_COPY_MOVE(ServiceLocator)
+		~ServiceLocator() = default;
 
-		ServiceLocator& instance() // only the server can get itself
+		///<summary>
+		/// The locator recieves an already initialised service and is ready to provide it
+		///</summary>
+		template <typename T>
+		void Register(std::shared_ptr<T>& service)
 		{
-			static std::unique_ptr<ServiceLocator> singleton(new ServiceLocator());
-			return *singleton;
+			registry[std::type_index(typeid(T))] = service;
 		}
 
-	public:
 		
-		template <typename T>
-		///<summary>
-		/// The locator creates a shared ptr for the desired service
-		/// The locator owns the service
-		///</summary>
-		static std::shared_ptr<T> Register();
-
-		template <typename T>
 		///<summary>
 		/// Retrieves the desired service from the locator.
 		/// (This can be a null version of the service with no/dummy implementation)
 		///</summary>
-		static std::shared_ptr<T> Get();
+		template <typename T>
+		std::shared_ptr<T> Get()
+		{
+			auto it = registry.find(std::type_index(typeid(T)));
+			DFS_ASSERT_MSG(it != registry.end(), "User requested a service that is not registered.");
+			if (it == registry.end()) return nullptr;
+			return std::static_pointer_cast<T>(it->second);
+		}
+
 	private:
-		std::map<size_t, void*> services;
+
+		/// <summary>
+		/// Flushes all services from the registry.
+		/// Generally called on engine shutdown.
+		/// </summary>
+		void Clear()
+		{
+			registry.clear();
+		}
+	private:
+		std::map<std::type_index, std::shared_ptr<void>> registry;
 	};
 }

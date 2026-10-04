@@ -12,19 +12,17 @@
 
 namespace Defenestrate
 {
-	namespace Logging
+	enum LogLevel
 	{
-		enum LogLevel
-		{
-			LogLevelFatal = 0,
-			LogLevelError = 1,
-			LogLevelWarn = 2,
-			LogLevelInfo = 3,
-			LogLevelDebug = 4,
-			LogLevelTrace = 5
-		};
-
-		void LogOutput(LogLevel level, const char* message, ...);
+		LogLevelFatal = 0,
+		LogLevelError = 1,
+		LogLevelWarn = 2,
+		LogLevelInfo = 3,
+		LogLevelDebug = 4,
+		LogLevelTrace = 5
+	};
+		
+	void LogOutput(LogLevel level, const char* message, ...);
 
 #ifndef DFS_FATAL
 #define DFS_FATAL(message, ...) Defenestrate::LogOutput(LogLevelFatal, message, ##__VA_ARGS__);
@@ -59,5 +57,5 @@ namespace Defenestrate
 #else
 #define DFS_TRACE(message, ...)
 #endif
-	}
+	
 }

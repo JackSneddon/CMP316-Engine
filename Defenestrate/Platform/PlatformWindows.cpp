@@ -22,7 +22,7 @@ namespace Defenestrate
 
 		if(!SDL_Init(SDL_INIT_VIDEO))
 		{
-			std::fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+			DFS_ERROR("SDL_Init: %s", SDL_GetError())
 			return false;
 		}
 
@@ -50,7 +50,7 @@ namespace Defenestrate
 	WindowHandle PlatformWindows::CreateWindow(const WindowDesc& desc)
 	{
 		auto* win = SDL_CreateWindow(desc.title, desc.dimensions.x, desc.dimensions.y, 0);
-		if (!win) assert(1 == 0); // TODO: Replace with proper handling!!!!!!!!!!
+		DFS_ASSERT(win) // if the window doesn't get made then break
 
 		WindowHandle handle = static_cast<WindowHandle>(hasher(std::string(desc.title)));
 		impl->windowRegistry[handle] = win;

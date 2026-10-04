@@ -6,6 +6,8 @@
 // Util
 #include "Defenestrate/macros.h"
 #include "Defenestrate/types.h"
+#include "Defenestrate/Core/Logger.h"
+#include "Defenestrate/Core/Asserts.h"
 
 // Systems
 #include "Defenestrate/Core/Core.h"

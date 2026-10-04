@@ -5,7 +5,7 @@
 #include <stdarg.h>
 
 
-void Defenestrate::Logging::LogOutput(LogLevel level, const char* message, ...)
+void Defenestrate::LogOutput(LogLevel level, const char* message, ...)
 {
 	static const char* levels[6] = { "[DFS FATAL]: ", "[DFS ERROR]: ", "[DFS WARN]: ", "[DFS INFO]: ", "[DFS DEBUG]: ", "[DFS TRACE]: " };
 	bool error = level < 2;
@@ -24,7 +24,7 @@ void Defenestrate::Logging::LogOutput(LogLevel level, const char* message, ...)
 	printf("%s", msg);
 }
 
-void Defenestrate::Logging::ReportAssertionFailure(const char* expression, const char* message, const char* file, int line)
+void Defenestrate::ReportAssertionFailure(const char* expression, const char* message, const char* file, int line)
 {
 	LogOutput(LogLevelFatal, "Assertion Failure: %s | message: '%s' | file: %s | line: %d\n", expression, message, file, line);
 }
