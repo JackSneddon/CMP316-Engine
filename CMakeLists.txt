@@ -39,6 +39,10 @@ add_subdirectory(Application)
 target_link_libraries(Application PRIVATE Engine)
 #target_link_libraries(Application PRIVATE glm::glm)
 
+# For Release/Debug macros
+target_compile_definitions(Engine PRIVATE $<$<CONFIG:Debug>:DEBUG>)
+target_compile_definitions(Engine PRIVATE $<$<CONFIG:Release>:RELEASE>)
+
 if(WIN32)
 	add_custom_target(StageRuntime
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different

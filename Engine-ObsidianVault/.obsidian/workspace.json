@@ -6,7 +6,7 @@
       {
         "id": "913075f85350fbcb",
         "type": "tabs",
-        "dimension": 88.06682577565633,
+        "dimension": 63.663484486873514,
         "children": [
           {
             "id": "bedbaac955c4ef0c",
@@ -18,6 +18,8 @@
                 "kanbanViewState": {
                   "kanban-plugin": "board",
                   "list-collapse": [
+                    null,
+                    false,
                     false,
                     false,
                     false,
@@ -52,7 +54,7 @@
       {
         "id": "6de3258dcb9051a1",
         "type": "tabs",
-        "dimension": 11.933174224343675,
+        "dimension": 36.33651551312649,
         "children": [
           {
             "id": "07432fb8af339e2d",
@@ -237,8 +239,8 @@
   "active": "bedbaac955c4ef0c",
   "lastOpenFiles": [
     "Engine Plan.md",
-    "Useful documents.md",
     "To-Do.md",
+    "Useful documents.md",
     "CMP316-Proposal-Task.docx",
     "To-Do Kanban.md",
     "Welcome.md"

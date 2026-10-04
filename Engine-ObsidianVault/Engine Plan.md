@@ -52,7 +52,6 @@ Note: I am considering using SDL3, if I do then the “Platform” becomes defun
 ·         Timer (for delta time, fixed timestep)
 
 ·         Threads, mutexes and atomics (maybe? I am not committing to this though)
-
 ### (b)    Windows
 
 Program windows are owned by the platform - there will not be a separate window manager. The renderer will be able to receive the native handle to create its swapchains (1 per window), but the platform won’t own the swapchains and the renderer won’t own the windows.

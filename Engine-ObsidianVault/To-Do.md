@@ -4,11 +4,15 @@ kanban-plugin: board
 
 ---
 
+## Stalled
+
+- [ ] Type agnostic Service Locator
+
+
 ## Doing
 
 - [ ] Create Platform Interface #Platform
 - [ ] Begin Work on #Platform
-- [ ] Type agnostic Service Locator
 - [ ] Create the App interface #App
 - [ ] Create engine core #Core
 
@@ -19,6 +23,7 @@ kanban-plugin: board
 - [ ] App Creation #App
 - [ ] Distinction and Coupling of Engine and Application #Engine
 - [ ] Core creation #Core
+- [ ] Create the #Logger
 
 
 ## Core/Application
@@ -34,7 +39,6 @@ kanban-plugin: board
 - [ ] Begin work on #Entities
 - [ ] Begin work on #Resources
 - [ ] Begin work on #Input
-- [ ] Create the #Logger
 
 
 ## Platform
@@ -70,6 +74,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[false,false,false,false,false,false,false,false]}
+{"kanban-plugin":"board","list-collapse":[null,false,false,false,false,false,false,false,false,false]}
 ```
 %%
