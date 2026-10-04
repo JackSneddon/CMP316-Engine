@@ -15,7 +15,7 @@ namespace Defenestrate
 		DISABLE_COPY_MOVE(Core)
 		~Core() = default;
 
-		void Run();
+		int Run();
 	private:
 
 		void Init();

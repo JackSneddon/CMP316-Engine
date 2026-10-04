@@ -9,6 +9,14 @@ namespace Defenestrate
 {
 	Core::Core(App* app)
 	{
+		//Test all prints
+		DFS_FATAL("Fatal Test: %s | %f", __FILE__, __LINE__);
+		DFS_ERROR("Error Test: %s | %f", __FILE__, __LINE__);
+		DFS_WARN("Warn Test: %s | %f", __FILE__, __LINE__);
+		DFS_INFO("Info Test: %s | %f", __FILE__, __LINE__);
+		DFS_DEBUG("Debug Test: %s | %f", __FILE__, __LINE__);
+		DFS_TRACE("Trace Test: %s | %f", __FILE__, __LINE__);
+
 		// THIS IS ESSENTIALLY THE CORES INIT FUNCTION
 		// CREATE AND INIT ALL SYSTEMS IN THE CORRECT ORDER
 		DFS_INFO("Core Initialising...")
@@ -29,14 +37,17 @@ namespace Defenestrate
 	}
 
 
-	void Core::Run()
+	int Core::Run()
 	{
-		if (running) return; // do not run the engine more than once please
+		if (running) return -1; // do not run the engine more than once please
 		running = true;
+		int result = 0;
 
 		try
 		{
+			DFS_INFO("Starting app...");
 			app->StartApp();
+			DFS_INFO("App started succesfully! Starting game loop.");
 			while (running)
 			{
 				app->OnTick(platform->GetDeltaTime());
@@ -47,7 +58,25 @@ namespace Defenestrate
 				app->OnRender();
 			}
 		}
-		catch (const std::exception& e) { std::fprintf(stderr, "Failed to run engine: %s\n", e.what()); }
+		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }
+
+		try {
+			DFS_INFO("Closing App...");
+			app->CloseApp();
+			DFS_INFO("App closed succesfully!");
+
+			DFS_INFO("Engine shutting down...");
+			Shutdown();
+			DFS_INFO("Engine shut down succesfully!")
+		}
+		catch (const std::exception& e)
+		{
+			DFS_FATAL("Application or Engine failed to stop correctly: %s\n", e.what());
+			result = 1;
+		}
+
+		DFS_INFO("Defenestrate shut down. Good bye.");
+		return result;
 	}
 
 
