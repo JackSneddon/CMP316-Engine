@@ -8,17 +8,13 @@ namespace Defenestrate
 		std::map<WindowHandle, SDL_Window*> windowRegistry;
 	};
 
-	PlatformWindows::PlatformWindows() : impl(std::make_unique<Impl>())
-	{
-	}
-
+	PlatformWindows::PlatformWindows() = default;
 	PlatformWindows::~PlatformWindows() = default;
 
 	bool PlatformWindows::Init(const EngineConfig& conf)
 	{
 		if (init) return false; //only init once ever
 		init = true;
-		//impl = std::make_unique<Impl>();
 
 		if(!SDL_Init(SDL_INIT_VIDEO))
 		{
@@ -26,7 +22,13 @@ namespace Defenestrate
 			return false;
 		}
 
+		impl = std::make_unique<Impl>();
 
+		// time stuff
+		previousTime = Clock::now();
+		fixedStep = conf.physicsTimestep;
+
+		return true;
 	}
 
 	void PlatformWindows::Update()
@@ -39,12 +41,22 @@ namespace Defenestrate
 
 	float PlatformWindows::GetDeltaTime()
 	{
-		return 0.0f;
+		auto now = Clock::now();
+		double delta = std::chrono::duration<double>(now - previousTime).count();
+		previousTime = now;
+		timeAccumulator += delta;
+		return delta;
 	}
 
 	float PlatformWindows::GetFixedTimestep()
 	{
-		return 0.0f;
+		return fixedStep;
+	}
+
+	bool PlatformWindows::ShouldDoFixedStep()
+	{
+		if (timeAccumulator >= fixedStep) { timeAccumulator -= fixedStep; return true; }
+		return false;
 	}
 
 	WindowHandle PlatformWindows::CreateWindow(const WindowDesc& desc)

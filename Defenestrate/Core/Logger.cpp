@@ -19,9 +19,7 @@ void Defenestrate::LogOutput(LogLevel level, const char* message, ...)
 	vsnprintf(msg, 16000, message, argPtr);
 	va_end(argPtr);
 
-	sprintf(msg, "%s%s\n", levels[level], msg);
-
-	printf("%s", msg);
+	printf("%s%s\n", levels[level], msg);
 }
 
 void Defenestrate::ReportAssertionFailure(const char* expression, const char* message, const char* file, int line)

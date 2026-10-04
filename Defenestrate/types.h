@@ -22,6 +22,6 @@ namespace Defenestrate
 		/// Fixed time step used by the physics simulation.
 		/// Given in seconds/step E.g. for 60 steps per second give 1/60.
 		/// </summary>
-		float physicsTimestep;
+		double physicsTimestep;
 	};
 }

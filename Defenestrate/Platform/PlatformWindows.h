@@ -16,12 +16,19 @@ namespace Defenestrate
 	public:
 		virtual float GetDeltaTime() final;
 		virtual float GetFixedTimestep() final;
+		virtual bool ShouldDoFixedStep() final;
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;
 		bool init = false;
 
 		std::hash<std::string> hasher;
+
+		// timings
+		Clock::time_point previousTime;
+		double fixedStep = 0.f;
+		double timeAccumulator = 0.f;
+
 	public: // Window management
 		virtual WindowHandle CreateWindow(const WindowDesc& desc) final;
 		virtual void DeleteWindow(const WindowHandle& handle) final;

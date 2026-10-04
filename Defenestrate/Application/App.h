@@ -30,14 +30,14 @@ namespace Defenestrate
 		/// Update your scene, update your entities, go nuts.
 		/// Implemented by user.
 		/// </summary>
-		virtual void OnTick() = 0;
+		virtual void OnTick(const float& dt) = 0;
 
 		/// <summary>
 		/// Called at a fixed timestep.
 		/// Intended for updating the physics system and allowing entity behaviours to run code at the same rate as physics.
 		/// Implemented by user.
 		/// </summary>
-		virtual void OnPhysicsTick() = 0;
+		virtual void OnPhysicsTick(const float& ft) = 0;
 
 		/// <summary>
 		/// Calls all rendering functions.

@@ -10,7 +10,7 @@ public:
 
 protected:
 	virtual void CloseApp() override;
-	virtual void OnTick() override;
-	virtual void OnPhysicsTick() override;
+	virtual void OnTick(const float& dt) override;
+	virtual void OnPhysicsTick(const float& ft) override;
 	virtual void OnRender() override;
 };

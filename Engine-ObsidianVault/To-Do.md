@@ -6,15 +6,14 @@ kanban-plugin: board
 
 ## Stalled
 
+- [ ] Create the App interface #App
+- [ ] Create engine core #Core
 
 
 ## Doing
 
 - [ ] Begin Work on #Platform
 - [ ] Create Platform Interface #Platform
-- [ ] Create the App interface #App
-- [ ] Create engine core #Core
-- [ ] Relocate Service Locator to be owned/encapsulated/part of the Core #Core
 
 
 ## Done
@@ -25,6 +24,7 @@ kanban-plugin: board
 - [ ] Core creation #Core
 - [ ] Create the #Logger
 - [ ] Type agnostic Service Locator
+- [ ] Relocate Service Locator to be owned/encapsulated/part of the Core #Core
 
 
 ## Core/Application

@@ -6,7 +6,7 @@
 Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv)
 {
 	Defenestrate::EngineConfig conf;
-	conf.physicsTimestep = 1.f / 50.f;
+	conf.physicsTimestep = 1.0 / 50.0;
 
 	return new Game(conf);
 }

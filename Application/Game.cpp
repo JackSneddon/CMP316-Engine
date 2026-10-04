@@ -9,11 +9,11 @@ void Game::CloseApp()
 {
 }
 
-void Game::OnTick()
+void Game::OnTick(const float& dt)
 {
 }
 
-void Game::OnPhysicsTick()
+void Game::OnPhysicsTick(const float& ft)
 {
 
 }

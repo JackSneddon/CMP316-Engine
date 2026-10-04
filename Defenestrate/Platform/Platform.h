@@ -2,6 +2,7 @@
 #include "Defenestrate/macros.h"
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
+#include <chrono>
 
 namespace Defenestrate
 {
@@ -15,6 +16,7 @@ namespace Defenestrate
 
 	class Platform
 	{
+		using Clock = std::chrono::steady_clock;
 		friend class Core;
 	public:
 		Platform() = default;
@@ -45,7 +47,11 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>Fixed timestep defined in EngineConfig</returns>
 		virtual float GetFixedTimestep() = 0;
-
+		/// <summary>
+		/// Checks if the elapsed time since the last fixed update is >= the fixed timestep
+		/// </summary>
+		/// <returns>True if time for a fixed update</returns>
+		virtual bool ShouldDoFixedStep() = 0;
 	protected:
 		//struct Impl;
 		//std::unique_ptr<Impl> impl;

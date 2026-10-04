@@ -29,31 +29,31 @@ namespace Defenestrate
 #endif // !DFS_FATAL
 
 #ifndef DFS_ERROR
-#define DFS_ERROR(message, ...) Defenestrate::LogOutput(LogLevelFatal, message, ##__VA_ARGS__);
+#define DFS_ERROR(message, ...) Defenestrate::LogOutput(LogLevelError, message, ##__VA_ARGS__);
 #endif // !DFS_ERROR
 
 		// Warn, Info, Debug, And Trace can be disabled. Fatal and Error cannot
 
 #if DFS_LOG_WARN_ENABLED == 1
-#define DFS_WARN(message, ...) Defenestrate::LogOutput(LogLevelFatal, message, ##__VA_ARGS__);
+#define DFS_WARN(message, ...) Defenestrate::LogOutput(LogLevelWarn, message, ##__VA_ARGS__);
 #else
 #define DFS_WARN(message, ...)
 #endif
 
 #if DFS_LOG_INFO_ENABLED == 1
-#define DFS_INFO(message, ...) Defenestrate::LogOutput(LogLevelFatal, message, ##__VA_ARGS__);
+#define DFS_INFO(message, ...) Defenestrate::LogOutput(LogLevelInfo, message, ##__VA_ARGS__);
 #else
 #define DFS_INFO(message, ...)
 #endif
 
 #if DFS_LOG_DEBUG_ENABLED == 1
-#define DFS_DEBUG(message, ...) Defenestrate::LogOutput(LogLevelFatal, message, ##__VA_ARGS__);
+#define DFS_DEBUG(message, ...) Defenestrate::LogOutput(LogLevelDebug, message, ##__VA_ARGS__);
 #else
 #define DFS_DEBUG(message, ...)
 #endif
 
 #if DFS_LOG_TRACE_ENABLED == 1
-#define DFS_TRACE(message, ...) Defenestrate::LogOutput(LogLevelFatal, message, ##__VA_ARGS__);
+#define DFS_TRACE(message, ...) Defenestrate::LogOutput(LogLevelTrace, message, ##__VA_ARGS__);
 #else
 #define DFS_TRACE(message, ...)
 #endif

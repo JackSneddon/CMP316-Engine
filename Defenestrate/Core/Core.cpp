@@ -34,13 +34,20 @@ namespace Defenestrate
 		if (running) return; // do not run the engine more than once please
 		running = true;
 
-		app->StartApp();
-		while (running)
+		try
 		{
-			app->OnTick();
-			app->OnPhysicsTick();
-			app->OnRender();
+			app->StartApp();
+			while (running)
+			{
+				app->OnTick(platform->GetDeltaTime());
+				while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
+				{
+					app->OnPhysicsTick(platform->GetFixedTimestep());
+				}
+				app->OnRender();
+			}
 		}
+		catch (const std::exception& e) { std::fprintf(stderr, "Failed to run engine: %s\n", e.what()); }
 	}
 
 
