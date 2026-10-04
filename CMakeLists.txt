@@ -34,6 +34,7 @@ FetchContent_MakeAvailable(glm)
 add_subdirectory(Defenestrate)
 target_link_libraries(Engine PRIVATE SDL3::SDL3)
 target_link_libraries(Engine PUBLIC glm::glm)
+target_link_libraries(Engine PRIVATE d3d12.lib)
 
 add_subdirectory(Application)
 target_link_libraries(Application PRIVATE Engine)

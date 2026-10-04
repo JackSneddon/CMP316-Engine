@@ -10,5 +10,6 @@ target_sources(Engine PRIVATE
  "common.h")
 
 add_subdirectory(Core)
+add_subdirectory(Subsystems)
 add_subdirectory(Application)
 add_subdirectory(Platform)

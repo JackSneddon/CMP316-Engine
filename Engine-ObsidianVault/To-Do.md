@@ -6,14 +6,11 @@ kanban-plugin: board
 
 ## Stalled
 
-- [ ] Create the App interface #App
-- [ ] Create engine core #Core
 
 
 ## Doing
 
-- [ ] Begin Work on #Platform
-- [ ] Create Platform Interface #Platform
+- [ ] Begin work on #Rendering
 
 
 ## Done
@@ -25,15 +22,17 @@ kanban-plugin: board
 - [ ] Create the #Logger
 - [ ] Type agnostic Service Locator
 - [ ] Relocate Service Locator to be owned/encapsulated/part of the Core #Core
-
-
-## Core/Application
-
+- [ ] Proper error handling #Platform
+- [ ] Timer #Platform
+- [ ] Window Management #Platform
+- [ ] Create Platform Interface #Platform
+- [ ] Begin Work on #Platform
+- [ ] Create the App interface #App
+- [ ] Create engine core #Core
 
 
 ## Subsystems/Services
 
-- [ ] Begin work on #Rendering
 - [ ] Begin Work on #Physics
 - [ ] Being work on #Scene
 - [ ] Begin work on #Entities
@@ -43,15 +42,17 @@ kanban-plugin: board
 
 ## Platform
 
-- [ ] Timer #Platform
 - [ ] File System #Platform
 - [ ] Event Pump #Platform
-- [ ] Window Management #Platform
-- [ ] Proper error handling #Platform
 
 
 ## Renderer
 
+- [ ] Front end (Meshes, Textures, Materials) #Rendering
+- [ ] Render Passes #Rendering
+- [ ] Back End Renderer API wrapper #Rendering
+- [ ] Backend GPU Upload #Rendering
+- [ ] Backend Draw calls #Rendering
 
 
 ## Physics
@@ -67,6 +68,10 @@ kanban-plugin: board
 
 
 ## User Input
+
+
+
+## Core/Application
 
 
 
