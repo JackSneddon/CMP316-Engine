@@ -11,9 +11,9 @@ namespace Defenestrate
 		DISABLE_COPY_MOVE(RendererBackend_DX12)
 
 	public:
-		virtual void Init() final;
-		virtual void Clear(const float4& colour) final;
+		virtual void Init() override final;
+		virtual void Clear(const float4& colour) override final;
 
-		virtual void DrawIndexed() final;
+		virtual void DrawIndexed() override final;
 	};
 }
