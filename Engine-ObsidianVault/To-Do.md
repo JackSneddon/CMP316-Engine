@@ -11,6 +11,10 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Begin work on #Rendering
+- [ ] Renderer Interface Frontend #Rendering
+- [ ] Render Command #Rendering
+- [ ] Renderer API Abstraction layer interface #Rendering
+- [ ] Back End Renderer API wrapper #Rendering
 
 
 ## Done
@@ -49,8 +53,6 @@ kanban-plugin: board
 ## Renderer
 
 - [ ] Front end (Meshes, Textures, Materials) #Rendering
-- [ ] Render Passes #Rendering
-- [ ] Back End Renderer API wrapper #Rendering
 - [ ] Backend GPU Upload #Rendering
 - [ ] Backend Draw calls #Rendering
 
