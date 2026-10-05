@@ -74,7 +74,7 @@ namespace Defenestrate
 			//TODO: max textures
 
 
-		}
+		};
 
 	};
 }

@@ -1,5 +1,5 @@
 #include "RendererBackend.h"
-#include "Defenestrate/Subsystems/Implementations/RendererBackend_DX12.h"
+#include "Defenestrate/Subsystems/Implementations/Renderer/RendererBackend_DX12.h"
 
 namespace Defenestrate
 {
@@ -18,16 +18,14 @@ namespace Defenestrate
 	{
 		switch (api)
 		{
-		case API::None:
-			DFS_ASSERT_MSG(false, "You cannot create a renderer backend without first choosing an API!");
-			return nullptr;
-			break;
 		case API::DX12:
 			DFS_INFO("Rendering Backend: DX12");
 			return std::unique_ptr<RendererBackend_DX12>();
 			break;
 		default:
+			DFS_ASSERT_MSG(false, "Tried to create a renderer backend withan unsuported API!");
 			return nullptr;
+			break;
 		}
 	}
 

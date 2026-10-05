@@ -1,0 +1,62 @@
+#pragma once
+#include "Defenestrate/types.h"
+#include "Defenestrate/common.h"
+
+
+namespace Defenestrate
+{
+	class BufferLayout
+	{
+	public:
+		BufferLayout() {};
+		template<typename T> BufferLayout()
+		{
+			CalculateOffsetStride<T>();
+		}
+
+		uint32_t GetStride() const { return stride; }
+	private:
+		/// <summary>
+		/// Sets the stride member to the size in bytes of the specified type.
+		/// </summary>
+		/// <typeparam name="T">The type whose size (in bytes) is used to set the stride.</typeparam>
+		template<typename T>
+		void CalculateOffsetStride()
+		{
+			stride = sizeof(T);
+		}
+
+	private:
+		uint32_t stride=0;
+	};
+
+	class VertexBuffer
+	{
+	public:
+		virtual ~VertexBuffer() = default;
+
+		virtual void Bind() = 0;
+		virtual void Unbind() = 0;
+
+		virtual void SetData(const void* data, const uint32_t& count) = 0;
+
+		virtual const BufferLayout& GetLayout() const = 0;
+		virtual void SetLayout(const BufferLayout& layout) = 0;
+
+		static inline std::shared_ptr<VertexBuffer> CreateBuffer(const uint32_t& count);
+		static inline std::shared_ptr<VertexBuffer> CreateBuffer(float* vertices, const uint32_t& count);
+	};
+
+	class IndexBuffer
+	{
+	public:
+		virtual ~IndexBuffer() = default;
+
+		virtual void Bind() const = 0;
+		virtual void Unbind() const = 0;
+
+		virtual uint32_t GetCount() const = 0;
+
+		static inline std::shared_ptr<IndexBuffer> CreateBuffer(uint32_t* indices, const uint32_t& count);
+	};
+}
