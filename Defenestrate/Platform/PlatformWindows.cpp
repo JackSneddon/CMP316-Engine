@@ -98,4 +98,13 @@ namespace Defenestrate
 		auto* win = (*it).second;
 		SDL_SetWindowPosition(win, pos.x, pos.y);
 	}
+	void* PlatformWindows::GetWindowRawHandle(const WindowHandle& handle)
+	{
+		auto it = impl->windowRegistry.find(handle);
+		if (it == impl->windowRegistry.end()) return nullptr;
+		auto* win = (*it).second;
+		
+		auto properties = SDL_GetWindowProperties(win);
+		return SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+	}
 }

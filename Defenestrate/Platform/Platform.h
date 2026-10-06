@@ -80,5 +80,11 @@ namespace Defenestrate
 		/// <param name="handle">The window to move</param>
 		/// <param name="pos">Position to move window to</param>
 		virtual void MoveWindowTo(const WindowHandle& handle, const int2& pos) = 0;
+		/// <summary>
+		/// Returns the appropriate platform specific window handle from the given handle.
+		/// </summary>
+		/// <param name="handle">The window to get the raw handle of</param>
+		/// <returns>Type erased raw handle</returns>
+		virtual void* GetWindowRawHandle(const WindowHandle& handle) = 0;
 	};
 }

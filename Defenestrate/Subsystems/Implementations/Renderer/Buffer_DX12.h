@@ -16,6 +16,9 @@ namespace Defenestrate
 
 		virtual const BufferLayout& GetLayout() const final override;
 		virtual void SetLayout(const BufferLayout& layout) final override;
+	private:
+
+		BufferLayout layout;
 	};
 
 	class IndexBuffer_DX12 final : public IndexBuffer
@@ -28,5 +31,7 @@ namespace Defenestrate
 		virtual void Unbind() const final override;
 
 		virtual uint32_t GetCount() const final override;
+	private:
+		uint32_t count;
 	};
 }

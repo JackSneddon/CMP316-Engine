@@ -34,5 +34,6 @@ namespace Defenestrate
 		virtual void DeleteWindow(const WindowHandle& handle) final;
 		virtual void MoveWindow(const WindowHandle& handle, const int2& dir) final;
 		virtual void MoveWindowTo(const WindowHandle& handle, const int2& pos) final;
+		virtual void* GetWindowRawHandle(const WindowHandle& handle) final;
 	};
 }

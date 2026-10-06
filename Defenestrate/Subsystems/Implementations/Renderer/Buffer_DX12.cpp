@@ -5,9 +5,11 @@ namespace Defenestrate
 	VertexBuffer_DX12::VertexBuffer_DX12(const uint32_t& count)
 	{
 	}
+
 	VertexBuffer_DX12::VertexBuffer_DX12(float* vertices, const uint32_t& count)
 	{
 	}
+
 	VertexBuffer_DX12::~VertexBuffer_DX12()
 	{
 	}
@@ -33,19 +35,29 @@ namespace Defenestrate
 	{
 	}
 
+
+
+
+
+
+
 	IndexBuffer_DX12::IndexBuffer_DX12(uint32_t* indices, const uint32_t& count)
 	{
 
 	}
+
 	IndexBuffer_DX12::~IndexBuffer_DX12()
 	{
 	}
+
 	void IndexBuffer_DX12::Bind() const
 	{
 	}
+
 	void IndexBuffer_DX12::Unbind() const
 	{
 	}
+
 	uint32_t IndexBuffer_DX12::GetCount() const
 	{
 		return 0;
