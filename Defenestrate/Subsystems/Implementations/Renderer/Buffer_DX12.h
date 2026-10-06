@@ -9,6 +9,13 @@ namespace Defenestrate
 		VertexBuffer_DX12(float* vertices, const uint32_t& count);
 		virtual ~VertexBuffer_DX12();
 
+		virtual void Bind() final override;
+		virtual void Unbind() final override;
+
+		virtual void SetData(const void* data, const uint32_t& count) final override;
+
+		virtual const BufferLayout& GetLayout() const final override;
+		virtual void SetLayout(const BufferLayout& layout) final override;
 	};
 
 	class IndexBuffer_DX12 final : public IndexBuffer
@@ -16,5 +23,10 @@ namespace Defenestrate
 	public:
 		IndexBuffer_DX12(uint32_t* indices, const uint32_t& count);
 		virtual ~IndexBuffer_DX12();
+
+		virtual void Bind() const final override;
+		virtual void Unbind() const final override;
+
+		virtual uint32_t GetCount() const final override;
 	};
 }

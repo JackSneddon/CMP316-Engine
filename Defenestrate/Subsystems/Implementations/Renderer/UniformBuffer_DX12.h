@@ -7,5 +7,9 @@ namespace Defenestrate
 	{
 	public:
 		UniformBuffer_DX12(const uint32_t& size, const uint32_t& binding);
+		virtual ~UniformBuffer_DX12();
+
+		virtual void SetData(const void* data, const uint32_t& size, const uint32_t& offset = 0) final override;
+
 	};
 }
