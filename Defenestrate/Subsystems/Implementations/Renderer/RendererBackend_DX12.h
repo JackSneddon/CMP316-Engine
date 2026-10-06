@@ -1,6 +1,8 @@
 #pragma once
 #include "Defenestrate/Subsystems/Renderer/RendererBackend.h"
 
+struct ID3D12Device; //forward decl
+
 namespace Defenestrate
 {
 	class RendererBackend_DX12 final : public RendererBackend
@@ -15,9 +17,11 @@ namespace Defenestrate
 		virtual void Clear(const float4& colour) override final;
 
 		virtual void DrawIndexed() override final;
+
+		static std::shared_ptr<ID3D12Device> GetDevice();
 	private:
 		struct Impl;
-		std::unique_ptr<Impl> impl;
+		static std::unique_ptr<Impl> impl;
 
 		std::shared_ptr<Platform> platform;
 	};

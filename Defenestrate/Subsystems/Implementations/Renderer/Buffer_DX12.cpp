@@ -1,4 +1,5 @@
 #include "Buffer_DX12.h"
+#include "RendererBackend_DX12.h"
 
 namespace Defenestrate
 {
@@ -43,11 +44,58 @@ namespace Defenestrate
 
 	IndexBuffer_DX12::IndexBuffer_DX12(uint32_t* indices, const uint32_t& count)
 	{
-		
+		auto device = RendererBackend_DX12::GetDevice();
+
+		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
+
+		// upload heap
+		D3D12_HEAP_PROPERTIES heapProps = {};
+		heapProps.Type = D3D12_HEAP_TYPE_UPLOAD;
+		heapProps.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+		heapProps.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
+		heapProps.CreationNodeMask = 1;
+		heapProps.VisibleNodeMask = 1;
+
+		D3D12_RESOURCE_DESC desc = {};
+		desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+		desc.Alignment = 0;
+		desc.Width = bufferSize;
+		desc.Height = 1;
+		desc.DepthOrArraySize = 1;
+		desc.MipLevels = 1;
+		desc.Format = DXGI_FORMAT_UNKNOWN;
+		desc.SampleDesc.Count = 1;
+		desc.SampleDesc.Quality = 0;
+		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
+
+		HRESULT hr = device->CreateCommittedResource(
+			&heapProps,
+			D3D12_HEAP_FLAG_NONE,
+			&desc,
+			D3D12_RESOURCE_STATE_GENERIC_READ,
+			nullptr,
+			IID_PPV_ARGS(&indexBuffer)
+		);
+		DFS_ASSERT(SUCCEEDED(hr));
+
+		// copy data into buffer
+		void* mapped = nullptr;
+		D3D12_RANGE readRange = { 0, 0 };
+		hr = indexBuffer->Map(0, &readRange, &mapped);
+		DFS_ASSERT(SUCCEEDED(hr));
+		memcpy(mapped, indices, static_cast<size_t>(bufferSize));
+		indexBuffer->Unmap(0, nullptr);
+
+		// view
+		view.BufferLocation = indexBuffer->GetGPUVirtualAddress();
+		view.SizeInBytes = static_cast<UINT>(bufferSize);
+		view.Format = DXGI_FORMAT_R32_UINT;
 	}
 
 	IndexBuffer_DX12::~IndexBuffer_DX12()
 	{
+		indexBuffer->Release();
 	}
 
 	void IndexBuffer_DX12::Bind() const

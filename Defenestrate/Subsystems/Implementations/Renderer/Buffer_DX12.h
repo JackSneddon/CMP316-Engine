@@ -1,4 +1,6 @@
 #include "Defenestrate/Subsystems/Renderer/Buffer.h"
+#include <d3d12.h>
+#include <dxgi1_6.h>
 
 namespace Defenestrate
 {
@@ -32,6 +34,8 @@ namespace Defenestrate
 
 		virtual uint32_t GetCount() const final override;
 	private:
+		ID3D12Resource* indexBuffer = nullptr;
+		D3D12_INDEX_BUFFER_VIEW view = {};
 		uint32_t count;
 	};
 }

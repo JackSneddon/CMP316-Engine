@@ -7,9 +7,11 @@
 
 namespace Defenestrate
 {
+	std::unique_ptr<RendererBackend_DX12::Impl> RendererBackend_DX12::impl = nullptr;
+
 	struct RendererBackend_DX12::Impl
 	{
-		std::unique_ptr<ID3D12Device> device = nullptr;
+		std::shared_ptr<ID3D12Device> device = nullptr;
 		std::unique_ptr<ID3D12CommandQueue> commandQueue = nullptr;
 		std::unique_ptr<ID3D12CommandAllocator> commandAllocator = nullptr;
 		std::unique_ptr<ID3D12GraphicsCommandList> commandList = nullptr;
@@ -28,6 +30,7 @@ namespace Defenestrate
 		int2 monitorDim = {};
 	};
 
+
 	RendererBackend_DX12::RendererBackend_DX12() : impl(std::make_unique<Impl>())
 	{
 
@@ -39,6 +42,7 @@ namespace Defenestrate
 		impl->renderTargets[1]->Release();
 		delete[] impl->renderTargets;
 	}
+
 	void RendererBackend_DX12::Init(WindowHandle windHandle, std::shared_ptr<Platform> platformPtr)
 	{
 		platform = platformPtr;
@@ -314,5 +318,10 @@ namespace Defenestrate
 
 	void RendererBackend_DX12::DrawIndexed()
 	{
+	}
+
+	std::shared_ptr<ID3D12Device> RendererBackend_DX12::GetDevice()
+	{
+		return impl->device;
 	}
 }
