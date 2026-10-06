@@ -2,7 +2,7 @@
 
 namespace Defenestrate
 {
-	GraphicsContext_DX12::GraphicsContext_DX12()
+	GraphicsContext_DX12::GraphicsContext_DX12(void* window)
 	{
 	}
 	GraphicsContext_DX12::~GraphicsContext_DX12()

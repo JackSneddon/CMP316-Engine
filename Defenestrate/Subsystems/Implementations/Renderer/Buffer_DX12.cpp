@@ -28,7 +28,7 @@ namespace Defenestrate
 
 	const BufferLayout& VertexBuffer_DX12::GetLayout() const
 	{
-		// TODO: insert return statement here
+		return BufferLayout();
 	}
 
 	void VertexBuffer_DX12::SetLayout(const BufferLayout& layout)
@@ -43,7 +43,7 @@ namespace Defenestrate
 
 	IndexBuffer_DX12::IndexBuffer_DX12(uint32_t* indices, const uint32_t& count)
 	{
-
+		
 	}
 
 	IndexBuffer_DX12::~IndexBuffer_DX12()

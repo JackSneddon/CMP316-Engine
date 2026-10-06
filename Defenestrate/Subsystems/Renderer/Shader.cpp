@@ -5,7 +5,7 @@
 
 namespace Defenestrate
 {
-	std::shared_ptr<Shader> Shader::CreateShader(const std::string&& path)
+	std::shared_ptr<Shader> Shader::CreateShader(const std::string& path)
 	{
 		switch (RendererBackend::GetAPI())
 		{

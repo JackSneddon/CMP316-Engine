@@ -13,3 +13,4 @@
 #include "Defenestrate/Core/Core.h"
 #include "Defenestrate/Platform/Platform.h"
 #include "Defenestrate/Application/App.h"
+#include "Defenestrate/Subsystems/Renderer/Renderer.h"

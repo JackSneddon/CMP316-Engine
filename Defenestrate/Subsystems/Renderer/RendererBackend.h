@@ -25,7 +25,7 @@ namespace Defenestrate
 
 		static void SetAPI(const API& chosen);
 		static API GetAPI() { return api; };
-		static inline std::unique_ptr<RendererBackend> Create();
+		static std::shared_ptr<RendererBackend> Create();
 	private:
 		static bool apiSet;
 		static API api;

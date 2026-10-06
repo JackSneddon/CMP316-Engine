@@ -33,7 +33,7 @@ namespace Defenestrate
 
 	const FrameBufferSpec& FrameBuffer_DX12::GetSpec() const
 	{
-		// TODO: insert return statement here
+		return FrameBufferSpec();
 	}
 
 }

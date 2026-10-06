@@ -22,10 +22,10 @@ namespace Defenestrate
 	}
 	const std::vector<std::shared_ptr<VertexBuffer>>& VertexArray_DX12::GetVertexBuffers() const
 	{
-		// TODO: insert return statement here
+		return {};
 	}
 	const std::shared_ptr<IndexBuffer>& VertexArray_DX12::GetIndexBuffer() const
 	{
-		// TODO: insert return statement here
+		return nullptr;
 	}
 }

@@ -12,6 +12,6 @@ namespace Defenestrate
 		virtual void Bind() const = 0;
 		virtual void Unbind() const = 0;
 
-		static std::shared_ptr<Shader> CreateShader(const std::string&& path);
+		static std::shared_ptr<Shader> CreateShader(const std::string& path);
 	};
 }

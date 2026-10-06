@@ -2,7 +2,7 @@
 
 namespace Defenestrate
 {
-	Shader_DX12::Shader_DX12(const std::string&& path)
+	Shader_DX12::Shader_DX12(const std::string& path)
 	{
 	}
 	Shader_DX12::~Shader_DX12()

@@ -14,13 +14,13 @@ namespace Defenestrate
 		api = chosen;
 	}
 
-	inline std::unique_ptr<RendererBackend> RendererBackend::Create()
+	std::shared_ptr<RendererBackend> RendererBackend::Create()
 	{
 		switch (api)
 		{
 		case API::DX12:
 			DFS_INFO("Rendering Backend: DX12");
-			return std::unique_ptr<RendererBackend_DX12>();
+			return std::make_shared<RendererBackend_DX12>();
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a renderer backend withan unsuported API!");

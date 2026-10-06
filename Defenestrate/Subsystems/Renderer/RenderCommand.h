@@ -7,10 +7,10 @@ namespace Defenestrate
 	class RenderCommand
 	{
 	public:
-		static void Init(std::shared_ptr<RendererBackend> impl)
+		static void Init(std::shared_ptr<RendererBackend> impl, WindowHandle windHandle, std::shared_ptr<Platform> platformPtr)
 		{
 			backend = impl;
-			backend->Init();
+			backend->Init(windHandle, platformPtr);
 		}
 		static void Clear(const float4& colour)
 		{

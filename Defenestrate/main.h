@@ -10,5 +10,6 @@ int main(int argc, char** argv)
 {
 	// kickstart the engine
 	std::unique_ptr<Defenestrate::Core> core(Defenestrate::MakeCore(Defenestrate::MakeApp(argc, argv)));
+
 	return core->Run();
 }

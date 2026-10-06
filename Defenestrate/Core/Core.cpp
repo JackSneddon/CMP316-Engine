@@ -1,6 +1,7 @@
 #include "Core.h"
 #include "Defenestrate/Application/App.h"
 #include "Defenestrate/Platform/PlatformWindows.h"
+#include "Defenestrate/Subsystems/Implementations/Renderer/RendererBackend_DX12.h"
 Defenestrate::ServiceLocator Defenestrate::Core::serviceLocator = {};
 
 
@@ -9,31 +10,9 @@ namespace Defenestrate
 {
 	Core::Core(App* app)
 	{
-		//Test all prints
-		DFS_FATAL("Fatal Test: %s | %f", __FILE__, __LINE__);
-		DFS_ERROR("Error Test: %s | %f", __FILE__, __LINE__);
-		DFS_WARN("Warn Test: %s | %f", __FILE__, __LINE__);
-		DFS_INFO("Info Test: %s | %f", __FILE__, __LINE__);
-		DFS_DEBUG("Debug Test: %s | %f", __FILE__, __LINE__);
-		DFS_TRACE("Trace Test: %s | %f", __FILE__, __LINE__);
 
-		// THIS IS ESSENTIALLY THE CORES INIT FUNCTION
-		// CREATE AND INIT ALL SYSTEMS IN THE CORRECT ORDER
-		DFS_INFO("Core Initialising...")
 		this->app.reset(app);
-
-		// CREATE ALL SYSTEMS HERE
-#ifdef _WIN32
-		platform = std::make_shared<PlatformWindows>();
-#endif // _WIN32
-
-		// INIT ALL SYSTEMS HERE
-		DFS_ASSERT(platform->Init(app->GetConfig()));
-
-		// REGISTER ALL SERVICES HERE
-		serviceLocator.Register<Platform>(platform);
-
-		DFS_INFO("Core initialised succesfully.")
+		Init();
 	}
 
 
@@ -56,6 +35,7 @@ namespace Defenestrate
 					app->OnPhysicsTick(platform->GetFixedTimestep());
 				}
 				app->OnRender();
+				renderer->Clear(float4(0.5f, 1.f, 1.f, 1.f));
 			}
 		}
 		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }
@@ -82,6 +62,34 @@ namespace Defenestrate
 
 	void Core::Init()
 	{
+		//Test all prints
+		DFS_FATAL("Fatal Test: %s | %f", __FILE__, __LINE__);
+		DFS_ERROR("Error Test: %s | %f", __FILE__, __LINE__);
+		DFS_WARN("Warn Test: %s | %f", __FILE__, __LINE__);
+		DFS_INFO("Info Test: %s | %f", __FILE__, __LINE__);
+		DFS_DEBUG("Debug Test: %s | %f", __FILE__, __LINE__);
+		DFS_TRACE("Trace Test: %s | %f", __FILE__, __LINE__);
+
+		DFS_INFO("Core Initialising...")
+
+		
+		// CREATE ALL SYSTEMS HERE
+#ifdef _WIN32
+		platform = std::make_shared<PlatformWindows>();
+		RendererBackend::SetAPI(RendererBackend::API::DX12);
+#endif // _WIN32
+
+		renderer = RendererBackend::Create();
+
+		// INIT ALL SYSTEMS HERE
+		DFS_ASSERT(platform->Init(app->GetConfig()));
+		renderer->Init(platform->CreateWindow({ "TEST", {3440,1440} }), platform);
+
+		// REGISTER ALL SERVICES HERE
+		serviceLocator.Register<Platform>(platform);
+		serviceLocator.Register<RendererBackend>(renderer);
+
+		DFS_INFO("Core initialised succesfully.")
 	}
 	void Core::Shutdown()
 	{
