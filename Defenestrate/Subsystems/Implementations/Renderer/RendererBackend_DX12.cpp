@@ -7,15 +7,15 @@
 
 namespace Defenestrate
 {
-	std::unique_ptr<RendererBackend_DX12::Impl> RendererBackend_DX12::impl = nullptr;
+
 
 	struct RendererBackend_DX12::Impl
 	{
 		std::shared_ptr<ID3D12Device> device = nullptr;
-		std::unique_ptr<ID3D12CommandQueue> commandQueue = nullptr;
+		std::shared_ptr<ID3D12CommandQueue> commandQueue = nullptr;
 		std::unique_ptr<ID3D12CommandAllocator> commandAllocator = nullptr;
-		std::unique_ptr<ID3D12GraphicsCommandList> commandList = nullptr;
-		std::unique_ptr<IDXGIFactory4> factory = nullptr;
+		std::shared_ptr<ID3D12GraphicsCommandList> commandList = nullptr;
+		std::shared_ptr<IDXGIFactory4> factory = nullptr;
 		std::unique_ptr<IDXGISwapChain3> swapChain = nullptr;
 		std::unique_ptr<ID3D12DescriptorHeap> rtvHeap = nullptr;
 		std::unique_ptr<ID3D12Fence> fence = nullptr;
@@ -323,5 +323,17 @@ namespace Defenestrate
 	std::shared_ptr<ID3D12Device> RendererBackend_DX12::GetDevice()
 	{
 		return impl->device;
+	}
+	std::shared_ptr<ID3D12CommandQueue> RendererBackend_DX12::GetCommandQueue()
+	{
+		return impl->commandQueue;
+	}
+	std::shared_ptr<ID3D12GraphicsCommandList> RendererBackend_DX12::GetCommandList()
+	{
+		return impl->commandList;
+	}
+	std::shared_ptr<IDXGIFactory4> RendererBackend_DX12::GetFactory()
+	{
+		return impl->factory;
 	}
 }

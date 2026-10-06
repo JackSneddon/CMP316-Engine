@@ -2,6 +2,7 @@
 #include "Defenestrate/Application/App.h"
 #include "Defenestrate/Platform/PlatformWindows.h"
 #include "Defenestrate/Subsystems/Implementations/Renderer/RendererBackend_DX12.h"
+#include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 Defenestrate::ServiceLocator Defenestrate::Core::serviceLocator = {};
 
 
@@ -89,6 +90,7 @@ namespace Defenestrate
 		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);
 		serviceLocator.Register<RendererBackend>(renderer);
+		RenderCommand::Init(renderer);
 
 		DFS_INFO("Core initialised succesfully.")
 	}

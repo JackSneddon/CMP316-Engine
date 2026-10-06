@@ -1,5 +1,6 @@
 #include "Buffer_DX12.h"
 #include "RendererBackend_DX12.h"
+#include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 
 namespace Defenestrate
 {
@@ -44,7 +45,8 @@ namespace Defenestrate
 
 	IndexBuffer_DX12::IndexBuffer_DX12(uint32_t* indices, const uint32_t& count)
 	{
-		auto device = RendererBackend_DX12::GetDevice();
+		this->count = count;
+		auto device = RenderCommand::GetBackendAs<RendererBackend_DX12>()->RendererBackend_DX12::GetDevice();
 
 		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
 
@@ -100,14 +102,17 @@ namespace Defenestrate
 
 	void IndexBuffer_DX12::Bind() const
 	{
+		auto cmdList = RenderCommand::GetBackendAs<RendererBackend_DX12>()->GetCommandList();
+		cmdList->IASetIndexBuffer(&view);
 	}
 
 	void IndexBuffer_DX12::Unbind() const
 	{
+		// you don't explicitly unbind buffers in DX12
 	}
 
 	uint32_t IndexBuffer_DX12::GetCount() const
 	{
-		return 0;
+		return count;
 	}
 }

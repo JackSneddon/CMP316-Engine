@@ -2,6 +2,9 @@
 #include "Defenestrate/Subsystems/Renderer/RendererBackend.h"
 
 struct ID3D12Device; //forward decl
+struct ID3D12CommandQueue;
+struct ID3D12GraphicsCommandList;
+struct IDXGIFactory4;
 
 namespace Defenestrate
 {
@@ -18,10 +21,14 @@ namespace Defenestrate
 
 		virtual void DrawIndexed() override final;
 
-		static std::shared_ptr<ID3D12Device> GetDevice();
+	public: // get DX12 components
+		std::shared_ptr<ID3D12Device> GetDevice();
+		std::shared_ptr<ID3D12CommandQueue> GetCommandQueue();
+		std::shared_ptr<ID3D12GraphicsCommandList> GetCommandList();
+		std::shared_ptr<IDXGIFactory4> GetFactory();
 	private:
 		struct Impl;
-		static std::unique_ptr<Impl> impl;
+		std::unique_ptr<Impl> impl;
 
 		std::shared_ptr<Platform> platform;
 	};
