@@ -85,7 +85,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="desc">Parameters to define the window</param>
 		/// <returns>A handle to request window changes with</returns>
-		virtual WindowHandle CreateWindow(const WindowDesc& desc) = 0;
+		virtual WindowHandle MakeWindow(const WindowDesc& desc) = 0;
 		/// <summary>
 		/// Deletes the given window.
 		/// </summary>

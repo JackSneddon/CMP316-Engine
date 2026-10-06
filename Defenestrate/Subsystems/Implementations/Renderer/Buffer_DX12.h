@@ -14,11 +14,11 @@ namespace Defenestrate
 		virtual void Bind() final override;
 		virtual void Unbind() final override;
 
-		virtual void SetData(const void* data, const uint32_t& count) final override;
-
 		virtual const BufferLayout& GetLayout() const final override;
 		virtual void SetLayout(const BufferLayout& layout) final override;
 	private:
+		ID3D12Resource* vertexBuffer = nullptr;
+		D3D12_VERTEX_BUFFER_VIEW view = {};
 
 		BufferLayout layout;
 	};

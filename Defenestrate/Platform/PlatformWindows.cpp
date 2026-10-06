@@ -59,7 +59,7 @@ namespace Defenestrate
 		return false;
 	}
 
-	WindowHandle PlatformWindows::CreateWindow(const WindowDesc& desc)
+	WindowHandle PlatformWindows::MakeWindow(const WindowDesc& desc)
 	{
 		auto* win = SDL_CreateWindow(desc.title, desc.dimensions.x, desc.dimensions.y, 0);
 		DFS_ASSERT(win) // if the window doesn't get made then break
