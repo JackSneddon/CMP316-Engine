@@ -72,13 +72,14 @@ namespace Defenestrate
 
 		DFS_INFO("Core Initialising...")
 
-		
-		// CREATE ALL SYSTEMS HERE
+
+			// CREATE ALL SYSTEMS HERE
 #ifdef _WIN32
-		platform = std::make_shared<PlatformWindows>();
+		Platform::SetOS(Platform::OS::Windows);
 		RendererBackend::SetAPI(RendererBackend::API::DX12);
 #endif // _WIN32
 
+		platform = Platform::CreatePlatform();
 		renderer = RendererBackend::Create();
 
 		// INIT ALL SYSTEMS HERE

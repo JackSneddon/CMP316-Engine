@@ -23,6 +23,14 @@ namespace Defenestrate
 		DISABLE_COPY_MOVE(Platform)
 		~Platform() = default;
 
+		enum class OS
+		{
+			None = 0,
+			Windows = 1,
+			Linux = 2,
+			Mac = 3,
+		};
+
 	protected:
 		/// <summary>
 		/// Initialise the Platform.
@@ -52,10 +60,25 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>True if time for a fixed update</returns>
 		virtual bool ShouldDoFixedStep() = 0;
-	protected:
-		//struct Impl;
-		//std::unique_ptr<Impl> impl;
-		//bool init = false;
+
+	protected: // OS and creatiion
+		static OS os;
+
+		/// <summary>
+		/// Query the current OS platform selected.
+		/// </summary>
+		/// <returns>OS enum</returns>
+		static OS GetOS();
+		/// <summary>
+		/// Set the platform that should be created.
+		/// </summary>
+		/// <param name="o">OS enum for the current OS</param>
+		static void SetOS(OS o);
+		/// <summary>
+		/// Create a platform based on the selected OS
+		/// </summary>
+		/// <returns>The correct platform for the current OS</returns>
+		static std::shared_ptr<Platform> CreatePlatform();
 	public: // Window management
 		/// <summary>
 		/// Creates a new window.
