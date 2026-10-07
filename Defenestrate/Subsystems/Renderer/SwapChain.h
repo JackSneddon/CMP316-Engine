@@ -1,0 +1,31 @@
+#pragma once
+#include "Defenestrate/types.h"
+#include "Defenestrate/Platform/Platform.h"
+
+namespace Defenestrate
+{
+	struct SwapChainDesc
+	{
+		SwapChainDesc() = default;
+
+		unsigned int bufferCount;
+		uint2 dimensions;
+		WindowHandle windowHandle;
+		void* rawWindowHandle;
+	};
+
+	class SwapChain
+	{
+	public:
+		virtual ~SwapChain() = default;
+
+		virtual void Bind() = 0;
+		virtual void Unbind() = 0;
+
+		virtual void SetScissor(const uint2& pos, const uint2& dim) = 0;
+
+		virtual const SwapChainDesc GetDesc() const = 0;
+
+		static std::shared_ptr<SwapChain> CreateSwapChain(const SwapChainDesc& desc);
+	};
+}

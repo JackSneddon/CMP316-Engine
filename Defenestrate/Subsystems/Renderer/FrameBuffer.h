@@ -177,6 +177,6 @@ namespace Defenestrate
 
 		virtual const FrameBufferSpec& GetSpec() const = 0;
 
-		static inline std::shared_ptr<FrameBuffer> CreateBuffer(const FrameBufferSpec& spec);
+		static std::shared_ptr<FrameBuffer> CreateBuffer(const FrameBufferSpec& spec);
 	};
 }
