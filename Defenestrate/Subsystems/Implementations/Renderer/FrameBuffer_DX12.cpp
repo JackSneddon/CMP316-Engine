@@ -1,9 +1,20 @@
 #include "FrameBuffer_DX12.h"
+#include "RendererBackend_DX12.h"
+#include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 
 namespace Defenestrate
 {
 	FrameBuffer_DX12::FrameBuffer_DX12(const FrameBufferSpec& spec)
 	{
+		auto device = RenderCommand::GetBackendAs<RendererBackend_DX12>()->RendererBackend_DX12::GetDevice();
+		HRESULT hr;
+		this->spec = spec;
+
+		D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
+		rtvHeapDesc.NumDescriptors = spec.sampleCount;
+		rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+		
+		//hr = device->
 	}
 
 	FrameBuffer_DX12::~FrameBuffer_DX12()
@@ -33,7 +44,7 @@ namespace Defenestrate
 
 	const FrameBufferSpec& FrameBuffer_DX12::GetSpec() const
 	{
-		return FrameBufferSpec();
+		return spec;
 	}
 
 }

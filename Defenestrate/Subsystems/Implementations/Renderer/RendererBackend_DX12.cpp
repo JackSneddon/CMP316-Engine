@@ -320,19 +320,19 @@ namespace Defenestrate
 	{
 	}
 
-	std::shared_ptr<ID3D12Device> RendererBackend_DX12::GetDevice()
+	std::weak_ptr<ID3D12Device> RendererBackend_DX12::GetDevice()
 	{
 		return impl->device;
 	}
-	std::shared_ptr<ID3D12CommandQueue> RendererBackend_DX12::GetCommandQueue()
+	std::weak_ptr<ID3D12CommandQueue> RendererBackend_DX12::GetCommandQueue()
 	{
 		return impl->commandQueue;
 	}
-	std::shared_ptr<ID3D12GraphicsCommandList> RendererBackend_DX12::GetCommandList()
+	std::weak_ptr<ID3D12GraphicsCommandList> RendererBackend_DX12::GetCommandList()
 	{
 		return impl->commandList;
 	}
-	std::shared_ptr<IDXGIFactory4> RendererBackend_DX12::GetFactory()
+	std::weak_ptr<IDXGIFactory4> RendererBackend_DX12::GetFactory()
 	{
 		return impl->factory;
 	}

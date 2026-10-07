@@ -85,7 +85,7 @@ namespace Defenestrate
 
 		// INIT ALL SYSTEMS HERE
 		DFS_ASSERT(platform->Init(app->GetConfig()));
-		renderer->Init(platform->MakeWindow({ "TEST", {3440,1440} }), platform);
+		renderer->Init(platform->MakeWindow({ "TEST", {344,144} }), platform);
 
 		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);

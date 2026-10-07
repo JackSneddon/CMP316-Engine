@@ -157,6 +157,7 @@ namespace Defenestrate
 		FrameBufferAttachSpec attachments;
 		uint32_t sampleCount = 1;
 
+		bool hasDSV = false;
 		bool swapchainTarget = false;
 	};
 

@@ -22,10 +22,10 @@ namespace Defenestrate
 		virtual void DrawIndexed() override final;
 
 	public: // get DX12 components
-		std::shared_ptr<ID3D12Device> GetDevice();
-		std::shared_ptr<ID3D12CommandQueue> GetCommandQueue();
-		std::shared_ptr<ID3D12GraphicsCommandList> GetCommandList();
-		std::shared_ptr<IDXGIFactory4> GetFactory();
+		std::weak_ptr<ID3D12Device> GetDevice();
+		std::weak_ptr<ID3D12CommandQueue> GetCommandQueue();
+		std::weak_ptr<ID3D12GraphicsCommandList> GetCommandList();
+		std::weak_ptr<IDXGIFactory4> GetFactory();
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;
