@@ -17,5 +17,8 @@ namespace Defenestrate
 		virtual void SetScissor(const uint2& pos, const uint2& dim);
 
 		virtual const SwapChainDesc GetDesc() const;
+
+	private:
+		SwapChainDesc description;
 	};
 }
