@@ -4,6 +4,7 @@
 
 namespace Defenestrate
 {
+	class SwapChain; // forward decl
 	enum class FrameBufferTextureFormat
 	{
 		DataFormat_UNKNOWN = 0,
@@ -169,11 +170,9 @@ namespace Defenestrate
 		virtual void Bind() = 0;
 		virtual void Unbind() = 0;
 
-		virtual void Resize(const uint2& dims) = 0;
-		
-		virtual void ClearAttachment(const uint32_t& index, int val) = 0;
+		virtual void Clear(const float4& colour) = 0;
 
-		virtual uint32_t GetColourAtachmentRendererID(const uint32_t& index = 0) const = 0;
+		virtual void CreateRenderTargets(SwapChain* swapChain) = 0;
 
 		virtual const FrameBufferSpec& GetSpec() const = 0;
 

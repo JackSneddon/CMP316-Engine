@@ -7,6 +7,7 @@ namespace Defenestrate
 	SwapChain_DX12::SwapChain_DX12(const SwapChainDesc& desc)
 	{
 		description = desc;
+		HRESULT hr;
 
 		auto ctx = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock();
 
@@ -21,8 +22,13 @@ namespace Defenestrate
 		scDesc.SampleDesc.Count = 1;
 		scDesc.Windowed = TRUE;
 
-		auto factory = ctx->GetFactory().lock();
-
+		IDXGISwapChain* tmpSC = nullptr;
+		hr = ctx->GetFactory().lock()->CreateSwapChain(ctx->GetCommandQueue().lock().get(), &scDesc, &tmpSC);
+		IDXGISwapChain3* swapChain = nullptr;
+		hr = tmpSC->QueryInterface(IID_PPV_ARGS(&swapChain));
+		tmpSC->Release();
+		tmpSC = nullptr;
+		swapchain.reset(swapChain);
 	}
 
 	SwapChain_DX12::~SwapChain_DX12()
@@ -39,9 +45,15 @@ namespace Defenestrate
 
 	}
 
+	void SwapChain_DX12::SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf)
+	{
+		frameBuffer = fBuf;
+	}
+
 	void SwapChain_DX12::SetScissor(const uint2& pos, const uint2& dim)
 	{
 	}
+
 	const SwapChainDesc SwapChain_DX12::GetDesc() const
 	{
 		return description;

@@ -1,6 +1,7 @@
 #pragma once
 #include "Defenestrate/types.h"
 #include "Defenestrate/Platform/Platform.h"
+#include "FrameBuffer.h"
 
 namespace Defenestrate
 {
@@ -22,6 +23,7 @@ namespace Defenestrate
 		virtual void Bind() = 0;
 		virtual void Unbind() = 0;
 
+		virtual void SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf) = 0;
 		virtual void SetScissor(const uint2& pos, const uint2& dim) = 0;
 
 		virtual const SwapChainDesc GetDesc() const = 0;
