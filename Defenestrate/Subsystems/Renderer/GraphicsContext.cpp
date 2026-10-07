@@ -5,12 +5,12 @@
 
 namespace Defenestrate
 {
-	inline std::shared_ptr<GraphicsContext> GraphicsContext::CreateContext(void* window)
+	std::shared_ptr<GraphicsContext> GraphicsContext::CreateContext()
 	{
 		switch (RendererBackend::GetAPI())
 		{
 		case RendererBackend::API::DX12:
-			return std::make_unique<GraphicsContext_DX12>(window);
+			return std::make_unique<GraphicsContext_DX12>();
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a graphics context with an unsuported rendering backend selected!");

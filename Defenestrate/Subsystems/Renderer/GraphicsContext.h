@@ -11,6 +11,6 @@ namespace Defenestrate
 		virtual void Init() = 0;
 		virtual void SwapBuffers() = 0;
 
-		static inline std::shared_ptr<GraphicsContext> CreateContext(void* window);
+		static std::shared_ptr<GraphicsContext> CreateContext();
 	};
 }

@@ -1,5 +1,6 @@
 #include "RendererBackend_DX12.h"
 #include "Defenestrate/Platform/PlatformWindows.h"
+#include "Defenestrate/Subsystems/Implementations/Renderer/GraphicsContext_DX12.h"
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -11,11 +12,7 @@ namespace Defenestrate
 
 	struct RendererBackend_DX12::Impl
 	{
-		std::shared_ptr<ID3D12Device> device = nullptr;
-		std::shared_ptr<ID3D12CommandQueue> commandQueue = nullptr;
 		std::unique_ptr<ID3D12CommandAllocator> commandAllocator = nullptr;
-		std::shared_ptr<ID3D12GraphicsCommandList> commandList = nullptr;
-		std::shared_ptr<IDXGIFactory4> factory = nullptr;
 		std::unique_ptr<IDXGISwapChain3> swapChain = nullptr;
 		std::unique_ptr<ID3D12DescriptorHeap> rtvHeap = nullptr;
 		std::unique_ptr<ID3D12Fence> fence = nullptr;
@@ -47,11 +44,13 @@ namespace Defenestrate
 	{
 		platform = platformPtr;
 		HRESULT hr;
+		context = GraphicsContext::CreateContext();
+		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 
 		// create device, virtual GPU representation
 		ID3D12Device* device = nullptr;
 		hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
-		impl->device.reset(device);
+		_context->device.reset(device);
 
 		// create command queue, used to decide order commands should execute
 		ID3D12CommandQueue* commandQueue = nullptr;
@@ -59,7 +58,7 @@ namespace Defenestrate
 		queueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
 		queueDesc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
 		hr = device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&commandQueue));
-		impl->commandQueue.reset(commandQueue);
+		_context->commandQueue.reset(commandQueue);
 
 		// create command allocator, used to allocate memory on GPU for commands
 		ID3D12CommandAllocator* commandAllocator = nullptr;
@@ -71,12 +70,12 @@ namespace Defenestrate
 		ID3D12GraphicsCommandList* commandList = nullptr;
 		hr = device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator, nullptr, IID_PPV_ARGS(&commandList));
 		hr = commandList->Close();
-		impl->commandList.reset(commandList);
+		_context->commandList.reset(commandList);
 
 		// helps create swap chain
 		IDXGIFactory4* factory = nullptr;
 		hr = CreateDXGIFactory1(IID_PPV_ARGS(&factory));
-		impl->factory.reset(factory);
+		_context->factory.reset(factory);
 
 		// get monitor resolution
 		IDXGIAdapter* adapter = nullptr;
@@ -248,8 +247,10 @@ namespace Defenestrate
 	void RendererBackend_DX12::Clear(const float4& colour)
 	{
 		HRESULT hr;
+		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
+
 		hr = impl->commandAllocator->Reset();
-		hr = impl->commandList->Reset(impl->commandAllocator.get(), nullptr);
+		hr = _context->commandList->Reset(impl->commandAllocator.get(), nullptr);
 
 		UINT backBufferIdx = impl->swapChain->GetCurrentBackBufferIndex();
 
@@ -261,7 +262,7 @@ namespace Defenestrate
 			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
 			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
 			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-			impl->commandList->ResourceBarrier(1, &barrier);
+			_context->commandList->ResourceBarrier(1, &barrier);
 		}
 
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = impl->rtvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -269,24 +270,24 @@ namespace Defenestrate
 
 		// clear render target
 		float c[4] = {colour.r, colour.g, colour.b, colour.a};
-		impl->commandList->ClearRenderTargetView(rtvHandle, c, 0, nullptr);
+		_context->commandList->ClearRenderTargetView(rtvHandle, c, 0, nullptr);
 
 		// set viewport and scissor
 		D3D12_VIEWPORT viewport = { 0.0f, 0.0f, static_cast<float>(impl->monitorDim.x) , static_cast<float>(impl->monitorDim.y) };
 		D3D12_RECT scissorRect = { 0,0,impl->monitorDim.x, impl->monitorDim.y };
-		impl->commandList->RSSetViewports(1, &viewport);
-		impl->commandList->RSSetScissorRects(1, &scissorRect);
+		_context->commandList->RSSetViewports(1, &viewport);
+		_context->commandList->RSSetScissorRects(1, &scissorRect);
 
-		impl->commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
-		impl->commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		impl->commandList->SetGraphicsRootSignature(impl->rootSig.get());
-		impl->commandList->SetPipelineState(impl->pipelineState.get());
+		_context->commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
+		_context->commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		_context->commandList->SetGraphicsRootSignature(impl->rootSig.get());
+		_context->commandList->SetPipelineState(impl->pipelineState.get());
 
 		// draw tri
 		static UINT triAngle = 0;
 		triAngle++;
-		impl->commandList->SetGraphicsRoot32BitConstant(0, triAngle, 0);
-		impl->commandList->DrawInstanced(3, 1, 0, 0);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, triAngle, 0);
+		_context->commandList->DrawInstanced(3, 1, 0, 0);
 
 		{
 			D3D12_RESOURCE_BARRIER barrier = {};
@@ -296,19 +297,19 @@ namespace Defenestrate
 			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
 			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-			impl->commandList->ResourceBarrier(1, &barrier);
+			_context->commandList->ResourceBarrier(1, &barrier);
 		}
 
-		hr = impl->commandList->Close();
+		hr = _context->commandList->Close();
 
-		ID3D12CommandList* commandLists[] = { impl->commandList.get()};
-		impl->commandQueue->ExecuteCommandLists(1, commandLists);
+		ID3D12CommandList* commandLists[] = { _context->commandList.get()};
+		_context->commandQueue->ExecuteCommandLists(1, commandLists);
 
 		hr = impl->swapChain->Present(1, 0);
 
 		// Wait on the CPU for the GPU frame to finish
 		const UINT64 currentFenceValue = ++impl->fenceVal;
-		hr = impl->commandQueue->Signal(impl->fence.get(), currentFenceValue);
+		hr = _context->commandQueue->Signal(impl->fence.get(), currentFenceValue);
 
 		if (impl->fence->GetCompletedValue() < currentFenceValue) {
 			hr = impl->fence->SetEventOnCompletion(currentFenceValue, impl->fenceEvent);
@@ -320,20 +321,8 @@ namespace Defenestrate
 	{
 	}
 
-	std::weak_ptr<ID3D12Device> RendererBackend_DX12::GetDevice()
+	std::shared_ptr<GraphicsContext> RendererBackend_DX12::GetContext()
 	{
-		return impl->device;
-	}
-	std::weak_ptr<ID3D12CommandQueue> RendererBackend_DX12::GetCommandQueue()
-	{
-		return impl->commandQueue;
-	}
-	std::weak_ptr<ID3D12GraphicsCommandList> RendererBackend_DX12::GetCommandList()
-	{
-		return impl->commandList;
-	}
-	std::weak_ptr<IDXGIFactory4> RendererBackend_DX12::GetFactory()
-	{
-		return impl->factory;
+		return context;
 	}
 }

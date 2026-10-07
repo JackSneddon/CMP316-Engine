@@ -1,10 +1,6 @@
 #pragma once
 #include "Defenestrate/Subsystems/Renderer/RendererBackend.h"
-
-struct ID3D12Device; //forward decl
-struct ID3D12CommandQueue;
-struct ID3D12GraphicsCommandList;
-struct IDXGIFactory4;
+#include "Defenestrate/Subsystems/Renderer/GraphicsContext.h"
 
 namespace Defenestrate
 {
@@ -22,14 +18,12 @@ namespace Defenestrate
 		virtual void DrawIndexed() override final;
 
 	public: // get DX12 components
-		std::weak_ptr<ID3D12Device> GetDevice();
-		std::weak_ptr<ID3D12CommandQueue> GetCommandQueue();
-		std::weak_ptr<ID3D12GraphicsCommandList> GetCommandList();
-		std::weak_ptr<IDXGIFactory4> GetFactory();
+		std::shared_ptr<GraphicsContext> GetContext() override final;
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;
 
 		std::shared_ptr<Platform> platform;
+		std::shared_ptr<GraphicsContext> context;
 	};
 }

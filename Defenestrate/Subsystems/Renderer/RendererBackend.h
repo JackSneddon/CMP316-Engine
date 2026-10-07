@@ -3,6 +3,7 @@
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
 #include "Defenestrate/Platform/Platform.h"
+#include "Defenestrate/Subsystems/Renderer/GraphicsContext.h"
 
 namespace Defenestrate
 {
@@ -23,9 +24,12 @@ namespace Defenestrate
 		
 		virtual void DrawIndexed() = 0;
 
+		virtual std::shared_ptr<GraphicsContext> GetContext() = 0;
+
 		static void SetAPI(const API& chosen);
 		static API GetAPI() { return api; };
 		static std::shared_ptr<RendererBackend> Create();
+
 	private:
 		static bool apiSet;
 		static API api;

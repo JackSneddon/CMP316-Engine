@@ -1,12 +1,12 @@
 #include "Buffer_DX12.h"
-#include "RendererBackend_DX12.h"
+#include "GraphicsContext_DX12.h"
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 
 namespace Defenestrate
 {
 	VertexBuffer_DX12::VertexBuffer_DX12(const uint32_t& count)
 	{
-		auto device = RenderCommand::GetBackendAs<RendererBackend_DX12>()->RendererBackend_DX12::GetDevice();
+		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 
 		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
 
@@ -57,7 +57,7 @@ namespace Defenestrate
 
 	VertexBuffer_DX12::VertexBuffer_DX12(float* vertices, const uint32_t& count)
 	{
-		auto device = RenderCommand::GetBackendAs<RendererBackend_DX12>()->RendererBackend_DX12::GetDevice();
+		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 
 		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
 
@@ -114,7 +114,7 @@ namespace Defenestrate
 
 	void VertexBuffer_DX12::Bind()
 	{
-		auto cmdList = RenderCommand::GetBackendAs<RendererBackend_DX12>()->GetCommandList();
+		auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
 		cmdList.lock()->IASetVertexBuffers(0,1,&view);
 	}
 
@@ -142,7 +142,7 @@ namespace Defenestrate
 	IndexBuffer_DX12::IndexBuffer_DX12(uint32_t* indices, const uint32_t& count)
 	{
 		this->count = count;
-		auto device = RenderCommand::GetBackendAs<RendererBackend_DX12>()->RendererBackend_DX12::GetDevice();
+		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 
 		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
 
@@ -199,7 +199,7 @@ namespace Defenestrate
 
 	void IndexBuffer_DX12::Bind() const
 	{
-		auto cmdList = RenderCommand::GetBackendAs<RendererBackend_DX12>()->GetCommandList();
+		auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
 		cmdList.lock()->IASetIndexBuffer(&view);
 	}
 

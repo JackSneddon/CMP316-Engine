@@ -1,12 +1,12 @@
 #include "FrameBuffer_DX12.h"
-#include "RendererBackend_DX12.h"
+#include "GraphicsContext_DX12.h"
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 
 namespace Defenestrate
 {
 	FrameBuffer_DX12::FrameBuffer_DX12(const FrameBufferSpec& spec)
 	{
-		auto device = RenderCommand::GetBackendAs<RendererBackend_DX12>()->RendererBackend_DX12::GetDevice();
+		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 		HRESULT hr;
 		this->spec = spec;
 

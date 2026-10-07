@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RendererBackend.h"
+#include <memory>
 
 namespace Defenestrate
 {
@@ -30,11 +31,25 @@ namespace Defenestrate
 		{
 			backend->DrawIndexed();
 		}
-
+		/// <summary>
+		/// Gets the underlying backend implementation.
+		/// </summary>
+		/// <typeparam name="T">Implementation</typeparam>
+		/// <returns>Shared ptr to the backend</returns>
 		template<typename T>
 		static std::shared_ptr<T> GetBackendAs()
 		{
 			return std::reinterpret_pointer_cast<T>(backend);
+		}
+		/// <summary>
+		/// Gets the underlying graphics context implementation.
+		/// </summary>
+		/// <typeparam name="T">Implementation</typeparam>
+		/// <returns>Weak ptr to the context</returns>
+		template<typename T>
+		static std::weak_ptr<T> GetGraphicsContextAs()
+		{
+			return std::reinterpret_pointer_cast<T>(backend->GetContext());
 		}
 	private:
 		static std::shared_ptr<RendererBackend> backend;
