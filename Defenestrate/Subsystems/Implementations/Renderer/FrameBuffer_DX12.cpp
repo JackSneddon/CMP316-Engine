@@ -10,15 +10,34 @@ namespace Defenestrate
 		HRESULT hr;
 		this->spec = spec;
 
+
+		// create descriptor heap
 		D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
 		rtvHeapDesc.NumDescriptors = spec.sampleCount;
 		rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-		
-		//hr = device->
+
+		ID3D12DescriptorHeap* _rtvHeap = nullptr;
+		hr = device.lock()->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&_rtvHeap));
+		DFS_ASSERT(SUCCEEDED(hr));
+		rtvHeap.reset(_rtvHeap);
+
+		// make render targets
+		UINT rtvIncr = device.lock()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+		{
+			D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle(rtvHeap->GetCPUDescriptorHandleForHeapStart());
+
+			for (UINT i = 0; i < spec.sampleCount; i++)
+			{
+				//hr = swap
+				DFS_ASSERT(SUCCEEDED(hr));
+
+			}
+		}
 	}
 
 	FrameBuffer_DX12::~FrameBuffer_DX12()
 	{
+		rtvHeap->Release();
 	}
 
 	void FrameBuffer_DX12::Bind()
