@@ -89,10 +89,11 @@ namespace Defenestrate
 
 
 
-
-		impl->swapChains.resize(2);
+		// create a swap chain for each window
+		impl->swapChains.resize(3);
 
 		uint2 winDim = { 200, 500 };
+		int i = 0;
 		for (auto& sc : impl->swapChains)
 		{
 			WindowDesc winDesc = {};
@@ -118,14 +119,43 @@ namespace Defenestrate
 			auto fb = FrameBuffer::CreateBuffer(fbSpec);
 			fb->CreateRenderTargets(sc.get());
 			sc->SetFrameBuffer(fb);
+			i++;
+			if (i >= 2) break;
+		}
+		{
+			auto& sc = impl->swapChains[2];
+			WindowDesc winDesc = {};
+			winDesc.dimensions = { 600,600 };
+			winDesc.title = "I am a window in the middle for posterity";
+
+			SwapChainDesc desc = {};
+			desc.bufferCount = 2;
+			desc.dimensions = winDesc.dimensions;
+			desc.windowHandle = platform->MakeWindow(winDesc);
+			desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
+
+			platform->MoveWindowTo(desc.windowHandle, impl->monitorDim / 2);
+
+			sc = std::reinterpret_pointer_cast<SwapChain_DX12>(SwapChain::CreateSwapChain(desc));
+			sc->SetScissor(impl->monitorDim/2, winDesc.dimensions);
+
+			FrameBufferSpec fbSpec = {};
+			fbSpec.swapchainTarget = true;
+			fbSpec.dimensions = winDesc.dimensions;
+			fbSpec.sampleCount = 2;
+
+			auto fb = FrameBuffer::CreateBuffer(fbSpec);
+			fb->CreateRenderTargets(sc.get());
+			sc->SetFrameBuffer(fb);
 		}
 
+		// create offscreen buffer
 		FrameBufferSpec fbSpec = {};
 		fbSpec.swapchainTarget = true;
 		fbSpec.dimensions = impl->monitorDim;
 		fbSpec.sampleCount = 2;
 		impl->renderTarget = std::reinterpret_pointer_cast<FrameBuffer_DX12>(FrameBuffer::CreateBuffer(fbSpec));
-
+		impl->renderTarget->CreateOffscreenRenderTargets(impl->monitorDim);
 		// fence 
 		ID3D12Fence* fence = nullptr;
 		hr = device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
@@ -281,22 +311,6 @@ namespace Defenestrate
 		_context->commandList->DrawInstanced(3, 1, 0, 0);
 
 
-		{
-			D3D12_RESOURCE_BARRIER barrier = {};
-			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-			barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-			barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
-			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
-			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
-			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-			_context->commandList->ResourceBarrier(1, &barrier);
-		}
-
-		hr = _context->commandList->Close();
-
-		ID3D12CommandList* commandLists[] = { _context->commandList.get() };
-		_context->commandQueue->ExecuteCommandLists(1, commandLists);
-
 		// display the scene view on each window correctly
 		for (auto& sc : impl->swapChains)
 		{
@@ -307,7 +321,7 @@ namespace Defenestrate
 				barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 				barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
 				barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
-				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_SOURCE;
 				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 				_context->commandList->ResourceBarrier(1, &barrier);
@@ -341,7 +355,7 @@ namespace Defenestrate
 				barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
 				barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
 				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_SOURCE;
-				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
 				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 				_context->commandList->ResourceBarrier(1, &barrier);
 			}
@@ -355,7 +369,17 @@ namespace Defenestrate
 				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 				_context->commandList->ResourceBarrier(1, &barrier);
 			}
+		}
 
+		// close commands
+		hr = _context->commandList->Close();
+
+		ID3D12CommandList* commandLists[] = { _context->commandList.get() };
+		_context->commandQueue->ExecuteCommandLists(1, commandLists);
+
+		// now present
+		for (auto& sc : impl->swapChains)
+		{
 			sc->Present();
 		}
 

@@ -10,7 +10,7 @@ namespace Defenestrate
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 		HRESULT hr;
 		this->spec = spec;
-
+		dim = spec.dimensions;
 
 		// create descriptor heap
 		D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
@@ -71,7 +71,27 @@ namespace Defenestrate
 			hr = swapchain->GetBuffer(i, IID_PPV_ARGS(&rt));
 			DFS_ASSERT(SUCCEEDED(hr));
 			renderTargets[i].reset(rt);
+
+			D3D12_RESOURCE_DESC texDesc = {};
+			texDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+			texDesc.Alignment = 0;
+			texDesc.Width = dim.x;
+			texDesc.Height = dim.y;
+			texDesc.DepthOrArraySize = 1;
+			texDesc.MipLevels = 1;
+			texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+			texDesc.SampleDesc.Count = 1;
+			texDesc.SampleDesc.Quality = 0;
+			texDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+			texDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+
+			D3D12_RENDER_TARGET_VIEW_DESC rtvDesc = {};
+			rtvDesc.Format = texDesc.Format;
+			rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+
+			device.lock()->CreateRenderTargetView(rt, &rtvDesc, rtvHandle);
 			rtvHandle.ptr += incrSize;
+
 		}
 	}
 

@@ -30,5 +30,6 @@ namespace Defenestrate
 		std::vector<std::unique_ptr<ID3D12Resource>> renderTargets;
 		UINT idx = 0;
 		UINT incrSize = 0;
+		uint2 dim;
 	};
 }
