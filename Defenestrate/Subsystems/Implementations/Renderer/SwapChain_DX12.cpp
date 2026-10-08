@@ -107,6 +107,11 @@ namespace Defenestrate
 		return frameBuffer->renderTargets[swapchain->GetCurrentBackBufferIndex()].get();
 	}
 
+	D3D12_BOX* SwapChain_DX12::GetBox()
+	{
+		return &box;
+	}
+
 	const SwapChainDesc SwapChain_DX12::GetDesc() const
 	{
 		return description;

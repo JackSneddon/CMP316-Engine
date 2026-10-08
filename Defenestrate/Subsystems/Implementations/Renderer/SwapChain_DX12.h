@@ -22,6 +22,7 @@ namespace Defenestrate
 		virtual void SetScissor(const uint2& pos, const uint2& dim);
 
 		ID3D12Resource* GetCurrentBackBuffer();
+		D3D12_BOX* GetBox();
 
 		virtual const SwapChainDesc GetDesc() const;
 

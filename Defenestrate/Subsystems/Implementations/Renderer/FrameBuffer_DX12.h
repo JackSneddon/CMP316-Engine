@@ -17,6 +17,11 @@ namespace Defenestrate
 		virtual void Clear(const float4& colour) final override;
 
 		virtual void CreateRenderTargets(SwapChain* swapChain) final override;
+		virtual void CreateOffscreenRenderTargets(const uint2& dim) final override;
+		virtual unsigned int GetCurrentBufferIndex() final override;
+
+		ID3D12Resource* GetCurrentBackBuffer();
+		D3D12_CPU_DESCRIPTOR_HANDLE GetRTVHandle();
 
 		virtual const FrameBufferSpec& GetSpec() const final override;
 	private:

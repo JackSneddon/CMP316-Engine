@@ -173,6 +173,8 @@ namespace Defenestrate
 		virtual void Clear(const float4& colour) = 0;
 
 		virtual void CreateRenderTargets(SwapChain* swapChain) = 0;
+		virtual void CreateOffscreenRenderTargets(const uint2& dim) = 0;
+		virtual unsigned int GetCurrentBufferIndex() =0;
 
 		virtual const FrameBufferSpec& GetSpec() const = 0;
 

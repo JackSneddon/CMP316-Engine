@@ -12,7 +12,7 @@ namespace Defenestrate
 		DISABLE_COPY_MOVE(RendererBackend_DX12)
 
 	public:
-		virtual void Init(WindowHandle windHandle, std::shared_ptr<Platform> platformPtr) override final;
+		virtual void Init(std::shared_ptr<Platform> platformPtr) override final;
 		virtual void Clear(const float4& colour) override final;
 
 		virtual void DrawIndexed() override final;

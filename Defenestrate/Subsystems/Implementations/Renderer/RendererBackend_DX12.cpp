@@ -41,7 +41,7 @@ namespace Defenestrate
 		impl->pipelineState->Release();
 	}
 
-	void RendererBackend_DX12::Init(WindowHandle windHandle, std::shared_ptr<Platform> platformPtr)
+	void RendererBackend_DX12::Init(std::shared_ptr<Platform> platformPtr)
 	{
 		platform = platformPtr;
 		HRESULT hr;
@@ -104,6 +104,8 @@ namespace Defenestrate
 			desc.dimensions = winDesc.dimensions;
 			desc.windowHandle = platform->MakeWindow(winDesc);
 			desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
+
+			platform->MoveWindowTo(desc.windowHandle, winDesc.dimensions);
 
 			sc = std::reinterpret_pointer_cast<SwapChain_DX12>(SwapChain::CreateSwapChain(desc));
 			sc->SetScissor(winDesc.dimensions, winDesc.dimensions);
@@ -247,33 +249,27 @@ namespace Defenestrate
 		hr = _context->commandAllocator->Reset();
 		hr = _context->commandList->Reset(_context->commandAllocator.get(), nullptr);
 
-		UINT backBufferIdx = impl->swapChain->GetCurrentBackBufferIndex();
+		UINT backbufferIdx = impl->renderTarget->GetCurrentBufferIndex();
 
 		{
 			D3D12_RESOURCE_BARRIER barrier = {};
 			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 			barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-			barrier.Transition.pResource = impl->renderTargets[backBufferIdx];
+			barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
 			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
 			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
 			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 			_context->commandList->ResourceBarrier(1, &barrier);
 		}
 
-		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = impl->rtvHeap->GetCPUDescriptorHandleForHeapStart();
-		rtvHandle.ptr += backBufferIdx * impl->rtvIncrementSize;
+		impl->renderTarget->Clear(float4(.2f, .6f, .3f, 1.f));
 
-		// clear render target
-		float c[4] = {colour.r, colour.g, colour.b, colour.a};
-		_context->commandList->ClearRenderTargetView(rtvHandle, c, 0, nullptr);
-
-		// set viewport and scissor
 		D3D12_VIEWPORT viewport = { 0.0f, 0.0f, static_cast<float>(impl->monitorDim.x) , static_cast<float>(impl->monitorDim.y) };
 		D3D12_RECT scissorRect = { 0,0,impl->monitorDim.x, impl->monitorDim.y };
 		_context->commandList->RSSetViewports(1, &viewport);
 		_context->commandList->RSSetScissorRects(1, &scissorRect);
 
-		_context->commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
+		_context->commandList->OMSetRenderTargets(1, &impl->renderTarget->GetRTVHandle(), FALSE, nullptr);
 		_context->commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		_context->commandList->SetGraphicsRootSignature(impl->rootSig.get());
 		_context->commandList->SetPipelineState(impl->pipelineState.get());
@@ -284,11 +280,12 @@ namespace Defenestrate
 		_context->commandList->SetGraphicsRoot32BitConstant(0, triAngle, 0);
 		_context->commandList->DrawInstanced(3, 1, 0, 0);
 
+
 		{
 			D3D12_RESOURCE_BARRIER barrier = {};
 			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 			barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-			barrier.Transition.pResource = impl->renderTargets[backBufferIdx];
+			barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
 			barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 			barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
 			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
@@ -297,10 +294,70 @@ namespace Defenestrate
 
 		hr = _context->commandList->Close();
 
-		ID3D12CommandList* commandLists[] = { _context->commandList.get()};
+		ID3D12CommandList* commandLists[] = { _context->commandList.get() };
 		_context->commandQueue->ExecuteCommandLists(1, commandLists);
 
-		hr = impl->swapChain->Present(1, 0);
+		// display the scene view on each window correctly
+		for (auto& sc : impl->swapChains)
+		{
+			auto* dst = sc->GetCurrentBackBuffer();
+
+			{
+				D3D12_RESOURCE_BARRIER barrier = {};
+				barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+				barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+				barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
+				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_SOURCE;
+				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+				_context->commandList->ResourceBarrier(1, &barrier);
+			}
+			{
+				D3D12_RESOURCE_BARRIER barrier = {};
+				barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+				barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+				barrier.Transition.pResource = dst;
+				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_DEST;
+				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+				_context->commandList->ResourceBarrier(1, &barrier);
+			}
+
+			D3D12_TEXTURE_COPY_LOCATION dstLoc = {};
+			dstLoc.pResource = dst;
+			dstLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+			dstLoc.SubresourceIndex = 0;
+
+			D3D12_TEXTURE_COPY_LOCATION srcLoc = {};
+			srcLoc.pResource = impl->renderTarget->GetCurrentBackBuffer();
+			srcLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+			srcLoc.SubresourceIndex = 0;
+
+			_context->commandList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, sc->GetBox());
+
+			{
+				D3D12_RESOURCE_BARRIER barrier = {};
+				barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+				barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+				barrier.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
+				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_SOURCE;
+				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+				_context->commandList->ResourceBarrier(1, &barrier);
+			}
+			{
+				D3D12_RESOURCE_BARRIER barrier = {};
+				barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+				barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+				barrier.Transition.pResource = dst;
+				barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+				barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+				barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+				_context->commandList->ResourceBarrier(1, &barrier);
+			}
+
+			sc->Present();
+		}
 
 		// Wait on the CPU for the GPU frame to finish
 		const UINT64 currentFenceValue = ++impl->fenceVal;

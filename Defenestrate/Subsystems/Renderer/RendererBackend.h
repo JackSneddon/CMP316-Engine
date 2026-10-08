@@ -19,7 +19,7 @@ namespace Defenestrate
 	public:
 		virtual ~RendererBackend() = default;
 		
-		virtual void Init(WindowHandle windHandle, std::shared_ptr<Platform> platformPtr) = 0;
+		virtual void Init(std::shared_ptr<Platform> platformPtr) = 0;
 		virtual void Clear(const float4& colour) = 0;
 		
 		virtual void DrawIndexed() = 0;

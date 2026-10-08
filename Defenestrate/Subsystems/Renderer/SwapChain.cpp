@@ -9,7 +9,7 @@ namespace Defenestrate
 		switch (RendererBackend::GetAPI())
 		{
 		case RendererBackend::API::DX12:
-			return std::make_unique<SwapChain_DX12>(desc);
+			return std::make_shared<SwapChain_DX12>(desc);
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a swap chain with an unsuported rendering backend selected!");

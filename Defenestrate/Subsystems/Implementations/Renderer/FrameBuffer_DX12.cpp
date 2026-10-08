@@ -54,8 +54,6 @@ namespace Defenestrate
 
 		float c[4] = { colour.r,colour.g,colour.b,colour.a };
 		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->ClearRenderTargetView(handle, c, 0, nullptr);
-
-		idx++; idx = idx >= spec.sampleCount ? 0 : idx;
 	}
 
 	void FrameBuffer_DX12::CreateRenderTargets(SwapChain* swapChain)
@@ -75,6 +73,62 @@ namespace Defenestrate
 			renderTargets[i].reset(rt);
 			rtvHandle.ptr += incrSize;
 		}
+	}
+
+	void FrameBuffer_DX12::CreateOffscreenRenderTargets(const uint2& dim)
+	{
+		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
+		HRESULT hr;
+
+		D3D12_RESOURCE_DESC texDesc = {};
+		texDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+		texDesc.Alignment = 0;
+		texDesc.Width = dim.x;
+		texDesc.Height = dim.y;
+		texDesc.DepthOrArraySize = 1;
+		texDesc.MipLevels = 1;
+		texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+		texDesc.SampleDesc.Count = 1;
+		texDesc.SampleDesc.Quality = 0;
+		texDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+		texDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+
+		D3D12_HEAP_PROPERTIES heapProps = {};
+		heapProps.Type = D3D12_HEAP_TYPE_DEFAULT;
+
+		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc = {};
+		rtvDesc.Format = texDesc.Format;
+		rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+
+		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle(rtvHeap->GetCPUDescriptorHandleForHeapStart());
+
+		for (UINT i = 0; i < spec.sampleCount; i++)
+		{
+			ID3D12Resource* offscreenTarget = nullptr;
+			hr = device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &texDesc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, IID_PPV_ARGS(&offscreenTarget));
+			DFS_ASSERT(SUCCEEDED(hr));
+			renderTargets[i].reset(offscreenTarget);
+
+			device.lock()->CreateRenderTargetView(offscreenTarget, &rtvDesc, rtvHandle);
+			rtvHandle.ptr += incrSize;
+		}
+	}
+
+	unsigned int FrameBuffer_DX12::GetCurrentBufferIndex()
+	{
+		return idx;
+	}
+
+	ID3D12Resource* FrameBuffer_DX12::GetCurrentBackBuffer()
+	{
+		return renderTargets[idx].get();
+	}
+
+	D3D12_CPU_DESCRIPTOR_HANDLE FrameBuffer_DX12::GetRTVHandle()
+	{
+		auto handle = rtvHeap->GetCPUDescriptorHandleForHeapStart();
+		handle.ptr += idx * incrSize;
+		return handle;
 	}
 
 	const FrameBufferSpec& FrameBuffer_DX12::GetSpec() const
