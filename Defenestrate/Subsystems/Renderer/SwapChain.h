@@ -23,6 +23,9 @@ namespace Defenestrate
 		virtual void Bind() = 0;
 		virtual void Unbind() = 0;
 
+		virtual void Clear(const float4& colour) = 0;
+		virtual void Present() = 0;
+
 		virtual void SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf) = 0;
 		virtual void SetScissor(const uint2& pos, const uint2& dim) = 0;
 

@@ -15,6 +15,9 @@ namespace Defenestrate
 		virtual void Bind();
 		virtual void Unbind();
 
+		virtual void Clear(const float4& colour);
+		virtual void Present();
+
 		virtual void SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf);
 		virtual void SetScissor(const uint2& pos, const uint2& dim);
 
@@ -23,6 +26,10 @@ namespace Defenestrate
 	private:
 		SwapChainDesc description;
 		std::unique_ptr<IDXGISwapChain3> swapchain = nullptr;
-		std::shared_ptr<FrameBuffer> frameBuffer = nullptr;
+		std::shared_ptr<FrameBuffer_DX12> frameBuffer = nullptr;
+
+		D3D12_VIEWPORT viewport;
+		D3D12_RECT scissor;
+		D3D12_BOX box;
 	};
 }

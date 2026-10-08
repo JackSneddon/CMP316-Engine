@@ -1,4 +1,5 @@
 #include "SwapChain_DX12.h"
+#include "FrameBuffer_DX12.h"
 #include "GraphicsContext_DX12.h"
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 
@@ -33,25 +34,70 @@ namespace Defenestrate
 
 	SwapChain_DX12::~SwapChain_DX12()
 	{
+		swapchain->Release();
 	}
 
+	// doesn't actually bind the swapchain to the pipeline, since you don't do that, but usage stays consistent with other rendering resources this way
 	void SwapChain_DX12::Bind()
 	{
+		UINT backBufferIdx = swapchain->GetCurrentBackBufferIndex();
 
+		D3D12_RESOURCE_BARRIER barrier = {};
+		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+		barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+		barrier.Transition.pResource = frameBuffer->renderTargets[backBufferIdx].get();
+		barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+
+		auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
+		cmdList.lock()->ResourceBarrier(1, &barrier);
+		cmdList.lock()->RSSetViewports(1, &viewport);
+		cmdList.lock()->RSSetScissorRects(1, &scissor);
+
+
+		frameBuffer->Bind();
 	}
 
 	void SwapChain_DX12::Unbind()
 	{
+		UINT backBufferIdx = swapchain->GetCurrentBackBufferIndex();
 
+		D3D12_RESOURCE_BARRIER barrier = {};
+		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+		barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+		barrier.Transition.pResource = frameBuffer->renderTargets[backBufferIdx].get();
+		barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->ResourceBarrier(1, &barrier);
+
+		frameBuffer->Unbind();
+	}
+
+	void SwapChain_DX12::Clear(const float4& colour)
+	{
+		frameBuffer->Clear(colour);
+	}
+
+
+	void SwapChain_DX12::Present()
+	{
+		swapchain->Present(1, 0);
 	}
 
 	void SwapChain_DX12::SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf)
 	{
-		frameBuffer = fBuf;
+		frameBuffer = std::reinterpret_pointer_cast<FrameBuffer_DX12>(fBuf);
 	}
 
 	void SwapChain_DX12::SetScissor(const uint2& pos, const uint2& dim)
 	{
+		float2 fPos = pos;
+		float2 fDim = dim;
+		viewport = { fPos.x, fPos.y, fDim.x, fDim.y };
+		scissor = { static_cast<long>(pos.x),static_cast<long>(pos.y),static_cast<long>(pos.x+dim.x),static_cast<long>(pos.y+dim.y) };
+		box = { pos.x, pos.y, 0, pos.x + dim.x, pos.y + dim.y, 1 };
 	}
 
 	const SwapChainDesc SwapChain_DX12::GetDesc() const

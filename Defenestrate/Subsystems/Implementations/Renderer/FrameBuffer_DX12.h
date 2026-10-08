@@ -6,6 +6,7 @@ namespace Defenestrate
 {
 	class FrameBuffer_DX12 final : public FrameBuffer
 	{
+		friend class SwapChain_DX12;
 	public:
 		FrameBuffer_DX12(const FrameBufferSpec& spec);
 		virtual ~FrameBuffer_DX12();
