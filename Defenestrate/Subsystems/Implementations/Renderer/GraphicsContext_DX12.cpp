@@ -11,6 +11,7 @@ namespace Defenestrate
 		commandQueue->Release();
 		commandList->Release();
 		factory->Release();
+		commandAllocator->Release();
 	}
 
 	void GraphicsContext_DX12::Init()
@@ -31,6 +32,10 @@ namespace Defenestrate
 	std::weak_ptr<ID3D12GraphicsCommandList> GraphicsContext_DX12::GetCommandList()
 	{
 		return commandList;
+	}
+	std::shared_ptr<ID3D12CommandAllocator> GraphicsContext_DX12::GetAllocator()
+	{
+		return commandAllocator;
 	}
 	std::weak_ptr<IDXGIFactory4> GraphicsContext_DX12::GetFactory()
 	{

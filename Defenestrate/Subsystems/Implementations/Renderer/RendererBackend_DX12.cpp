@@ -1,6 +1,8 @@
 #include "RendererBackend_DX12.h"
 #include "Defenestrate/Platform/PlatformWindows.h"
 #include "Defenestrate/Subsystems/Implementations/Renderer/GraphicsContext_DX12.h"
+#include "FrameBuffer_DX12.h"
+#include "SwapChain_DX12.h"
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -12,19 +14,18 @@ namespace Defenestrate
 
 	struct RendererBackend_DX12::Impl
 	{
-		std::unique_ptr<ID3D12CommandAllocator> commandAllocator = nullptr;
-		std::unique_ptr<IDXGISwapChain3> swapChain = nullptr;
-		std::unique_ptr<ID3D12DescriptorHeap> rtvHeap = nullptr;
 		std::unique_ptr<ID3D12Fence> fence = nullptr;
 		std::unique_ptr<ID3D12RootSignature> rootSig = nullptr;
 		std::unique_ptr<ID3D12PipelineState> pipelineState = nullptr;
-		ID3D12Resource* renderTargets[2];
 		D3D12_ROOT_PARAMETER rootParameters[1];
 
 		HANDLE fenceEvent;
 		UINT fenceVal = 0;
-		UINT rtvIncrementSize = 0;
 		int2 monitorDim = {};
+
+
+		std::vector<std::shared_ptr<SwapChain_DX12>> swapChains;
+		std::shared_ptr<FrameBuffer_DX12> renderTarget;
 	};
 
 
@@ -35,9 +36,9 @@ namespace Defenestrate
 
 	RendererBackend_DX12::~RendererBackend_DX12()
 	{
-		impl->renderTargets[0]->Release();
-		impl->renderTargets[1]->Release();
-		delete[] impl->renderTargets;
+		impl->fence->Release();
+		impl->rootSig->Release();
+		impl->pipelineState->Release();
 	}
 
 	void RendererBackend_DX12::Init(WindowHandle windHandle, std::shared_ptr<Platform> platformPtr)
@@ -64,7 +65,7 @@ namespace Defenestrate
 		ID3D12CommandAllocator* commandAllocator = nullptr;
 		hr = device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator));
 		hr = commandAllocator->Reset();
-		impl->commandAllocator.reset(commandAllocator);
+		_context->commandAllocator.reset(commandAllocator);
 
 		// create command list, stores a list of commands to run on GPU
 		ID3D12GraphicsCommandList* commandList = nullptr;
@@ -86,48 +87,42 @@ namespace Defenestrate
 		adapterOutput->GetDesc(&d);
 		impl->monitorDim = { d.DesktopCoordinates.right - d.DesktopCoordinates.left, d.DesktopCoordinates.bottom - d.DesktopCoordinates.top };
 
-		// create swap chain
-		DXGI_SWAP_CHAIN_DESC swapChainDesc = {};
-		swapChainDesc.BufferCount = 2;
-		swapChainDesc.BufferDesc.Width = impl->monitorDim.x;
-		swapChainDesc.BufferDesc.Height = impl->monitorDim.y;
-		swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-		swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-		swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-		swapChainDesc.OutputWindow = (HWND)platform->GetWindowRawHandle(windHandle);
-		swapChainDesc.SampleDesc.Count = 1;
-		swapChainDesc.Windowed = TRUE;
 
-		IDXGISwapChain* tmpSC = nullptr;
-		hr = factory->CreateSwapChain(commandQueue, &swapChainDesc, &tmpSC);
 
-		// upgrade swapchain
-		IDXGISwapChain3* swapChain = nullptr;
-		hr = tmpSC->QueryInterface(IID_PPV_ARGS(&swapChain));
-		tmpSC->Release();
-		tmpSC = nullptr;
-		impl->swapChain.reset(swapChain);
 
-		// create memory descriptor heap, stores RTVs and interprerates resource memory
-		ID3D12DescriptorHeap* rtvHeap = nullptr;
-		D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
-		rtvHeapDesc.NumDescriptors = 2;
-		rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-		hr = device->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&rtvHeap));
-		impl->rtvHeap.reset(rtvHeap);
+		impl->swapChains.resize(2);
 
-		// make render targets
-		UINT rtvIncrementSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-		impl->rtvIncrementSize = rtvIncrementSize;
+		uint2 winDim = { 200, 500 };
+		for (auto& sc : impl->swapChains)
 		{
-			D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle(rtvHeap->GetCPUDescriptorHandleForHeapStart());
-			for (UINT i = 0; i < 2; i++)
-			{
-				hr = swapChain->GetBuffer(i, IID_PPV_ARGS(&impl->renderTargets[i]));
-				device->CreateRenderTargetView(impl->renderTargets[i], nullptr, rtvHandle);
-				rtvHandle.ptr += rtvIncrementSize;
-			}
+			WindowDesc winDesc = {};
+			winDesc.dimensions = winDim; std::swap(winDim.x, winDim.y);
+			winDesc.title = "I am a window";
+
+			SwapChainDesc desc = {};
+			desc.bufferCount = 2;
+			desc.dimensions = winDesc.dimensions;
+			desc.windowHandle = platform->MakeWindow(winDesc);
+			desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
+
+			sc = std::reinterpret_pointer_cast<SwapChain_DX12>(SwapChain::CreateSwapChain(desc));
+			sc->SetScissor(winDesc.dimensions, winDesc.dimensions);
+
+			FrameBufferSpec fbSpec = {};
+			fbSpec.swapchainTarget = true;
+			fbSpec.dimensions = winDesc.dimensions;
+			fbSpec.sampleCount = 2;
+
+			auto fb = FrameBuffer::CreateBuffer(fbSpec);
+			fb->CreateRenderTargets(sc.get());
+			sc->SetFrameBuffer(fb);
 		}
+
+		FrameBufferSpec fbSpec = {};
+		fbSpec.swapchainTarget = true;
+		fbSpec.dimensions = impl->monitorDim;
+		fbSpec.sampleCount = 2;
+		impl->renderTarget = std::reinterpret_pointer_cast<FrameBuffer_DX12>(FrameBuffer::CreateBuffer(fbSpec));
 
 		// fence 
 		ID3D12Fence* fence = nullptr;
@@ -249,8 +244,8 @@ namespace Defenestrate
 		HRESULT hr;
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 
-		hr = impl->commandAllocator->Reset();
-		hr = _context->commandList->Reset(impl->commandAllocator.get(), nullptr);
+		hr = _context->commandAllocator->Reset();
+		hr = _context->commandList->Reset(_context->commandAllocator.get(), nullptr);
 
 		UINT backBufferIdx = impl->swapChain->GetCurrentBackBufferIndex();
 

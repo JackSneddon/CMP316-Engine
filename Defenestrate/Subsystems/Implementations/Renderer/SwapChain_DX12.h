@@ -16,10 +16,12 @@ namespace Defenestrate
 		virtual void Unbind();
 
 		virtual void Clear(const float4& colour);
-		virtual void Present();
+		virtual void Present() final override;
 
 		virtual void SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf);
 		virtual void SetScissor(const uint2& pos, const uint2& dim);
+
+		ID3D12Resource* GetCurrentBackBuffer();
 
 		virtual const SwapChainDesc GetDesc() const;
 

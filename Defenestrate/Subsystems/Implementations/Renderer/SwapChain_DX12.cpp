@@ -30,6 +30,8 @@ namespace Defenestrate
 		tmpSC->Release();
 		tmpSC = nullptr;
 		swapchain.reset(swapChain);
+
+		SetScissor({ 0,0 }, description.dimensions);
 	}
 
 	SwapChain_DX12::~SwapChain_DX12()
@@ -98,6 +100,11 @@ namespace Defenestrate
 		viewport = { fPos.x, fPos.y, fDim.x, fDim.y };
 		scissor = { static_cast<long>(pos.x),static_cast<long>(pos.y),static_cast<long>(pos.x+dim.x),static_cast<long>(pos.y+dim.y) };
 		box = { pos.x, pos.y, 0, pos.x + dim.x, pos.y + dim.y, 1 };
+	}
+
+	ID3D12Resource* SwapChain_DX12::GetCurrentBackBuffer()
+	{
+		return frameBuffer->renderTargets[swapchain->GetCurrentBackBufferIndex()].get();
 	}
 
 	const SwapChainDesc SwapChain_DX12::GetDesc() const

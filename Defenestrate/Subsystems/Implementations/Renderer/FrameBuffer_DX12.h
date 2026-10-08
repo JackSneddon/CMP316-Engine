@@ -14,7 +14,7 @@ namespace Defenestrate
 		virtual void Bind() final override;
 		virtual void Unbind() final override;
 
-		virtual void Clear(const float4& colour);
+		virtual void Clear(const float4& colour) final override;
 
 		virtual void CreateRenderTargets(SwapChain* swapChain) final override;
 
