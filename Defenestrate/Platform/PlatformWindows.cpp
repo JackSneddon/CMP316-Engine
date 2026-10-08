@@ -1,4 +1,5 @@
 #include "PlatformWindows.h"
+#include "Defenestrate/Core/Core.h"
 #include <SDL3/SDL.h>
 
 namespace Defenestrate
@@ -11,9 +12,14 @@ namespace Defenestrate
 	PlatformWindows::PlatformWindows() = default;
 	PlatformWindows::~PlatformWindows() = default;
 
-	SDL_AppResult SDL_AppIterate(void* appstate)
+	static bool SDLCALL LiveRedrawWatch(void* userdata, SDL_Event* event)
 	{
-		return SDL_APP_CONTINUE;
+		if (event->type == SDL_EVENT_WINDOW_EXPOSED)
+		{
+			Core::serviceLocator.Get<RendererBackend>()->Clear(float4(0.5f, 1.f, 1.f, 1.f));
+			//((void(*)())userdata)(); // this mess calls the redraw function
+		}
+		return true;
 	}
 
 	bool PlatformWindows::Init(const EngineConfig& conf)
@@ -32,6 +38,8 @@ namespace Defenestrate
 		// time stuff
 		previousTime = Clock::now();
 		fixedStep = conf.physicsTimestep;
+
+		SDL_AddEventWatch(LiveRedrawWatch, nullptr);
 
 
 		return true;

@@ -292,7 +292,7 @@ namespace Defenestrate
 			_context->commandList->ResourceBarrier(1, &barrier);
 		}
 
-		impl->renderTarget->Clear(float4(.2f, .6f, .3f, 1.f));
+		impl->renderTarget->Clear(colour);
 
 		D3D12_VIEWPORT viewport = { 0.0f, 0.0f, static_cast<float>(impl->monitorDim.x) , static_cast<float>(impl->monitorDim.y) };
 		D3D12_RECT scissorRect = { 0,0,impl->monitorDim.x, impl->monitorDim.y };

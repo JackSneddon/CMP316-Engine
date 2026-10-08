@@ -13,7 +13,6 @@ namespace Defenestrate
 		virtual bool Init(const EngineConfig& conf) final;
 		virtual void Update() final;
 		virtual void PollEvents() final;
-
 	public:
 		virtual float GetDeltaTime() final;
 		virtual float GetFixedTimestep() final;
