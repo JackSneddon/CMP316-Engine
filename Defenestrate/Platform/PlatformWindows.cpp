@@ -11,6 +11,11 @@ namespace Defenestrate
 	PlatformWindows::PlatformWindows() = default;
 	PlatformWindows::~PlatformWindows() = default;
 
+	SDL_AppResult SDL_AppIterate(void* appstate)
+	{
+		return SDL_APP_CONTINUE;
+	}
+
 	bool PlatformWindows::Init(const EngineConfig& conf)
 	{
 		if (init) return false; //only init once ever
@@ -28,6 +33,7 @@ namespace Defenestrate
 		previousTime = Clock::now();
 		fixedStep = conf.physicsTimestep;
 
+
 		return true;
 	}
 
@@ -37,6 +43,11 @@ namespace Defenestrate
 
 	void PlatformWindows::PollEvents()
 	{
+		SDL_Event event;
+		while (SDL_PollEvent(&event))
+		{
+			// do stuff
+		}
 	}
 
 	float PlatformWindows::GetDeltaTime()

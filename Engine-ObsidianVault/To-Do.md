@@ -10,10 +10,6 @@ kanban-plugin: board
 
 ## Doing
 
-- [ ] Begin work on #Rendering
-- [ ] Renderer Interface Frontend #Rendering
-- [ ] Render Command #Rendering
-- [ ] Renderer API Abstraction layer interface #Rendering
 - [ ] Back End Renderer API wrapper #Rendering
 
 
@@ -33,6 +29,10 @@ kanban-plugin: board
 - [ ] Begin Work on #Platform
 - [ ] Create the App interface #App
 - [ ] Create engine core #Core
+- [ ] Begin work on #Rendering
+- [ ] Renderer API Abstraction layer interface #Rendering
+- [ ] Render Command #Rendering
+- [ ] Renderer Interface Frontend #Rendering
 
 
 ## Subsystems/Services

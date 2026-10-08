@@ -109,6 +109,10 @@ namespace Defenestrate
 
 	D3D12_BOX* SwapChain_DX12::GetBox()
 	{
+		RECT r = {};
+		GetWindowRect((HWND)description.rawWindowHandle, &r);
+		SetScissor({ r.left, r.top }, description.dimensions);
+
 		return &box;
 	}
 

@@ -30,6 +30,9 @@ namespace Defenestrate
 			DFS_INFO("App started succesfully! Starting game loop.");
 			while (running)
 			{
+				platform->PollEvents();
+				platform->Update();
+
 				app->OnTick(platform->GetDeltaTime());
 				while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
 				{
