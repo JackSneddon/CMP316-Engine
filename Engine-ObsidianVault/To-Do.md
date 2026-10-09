@@ -11,6 +11,8 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Back End Renderer API wrapper #Rendering
+- [ ] Backend Draw calls #Rendering
+- [ ] Backend GPU Upload #Rendering
 
 
 ## Done
@@ -53,8 +55,6 @@ kanban-plugin: board
 ## Renderer
 
 - [ ] Front end (Meshes, Textures, Materials) #Rendering
-- [ ] Backend GPU Upload #Rendering
-- [ ] Backend Draw calls #Rendering
 
 
 ## Physics

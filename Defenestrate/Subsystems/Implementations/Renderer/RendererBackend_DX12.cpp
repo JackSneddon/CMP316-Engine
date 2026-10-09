@@ -271,6 +271,10 @@ namespace Defenestrate
 
 	}
 
+	void RendererBackend_DX12::BeginFrame()
+	{
+	}
+
 	void RendererBackend_DX12::Clear(const float4& colour)
 	{
 		HRESULT hr;
@@ -393,7 +397,23 @@ namespace Defenestrate
 		}
 	}
 
-	void RendererBackend_DX12::DrawIndexed()
+	void RendererBackend_DX12::SetSceneTarget(std::shared_ptr<FrameBuffer> target)
+	{
+	}
+
+	void RendererBackend_DX12::DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance)
+	{
+	}
+
+	void RendererBackend_DX12::DrawInstanced(const uint& vertsPerInstance, const uint& instanceCount, const uint& startVertex, const uint& startInstance)
+	{
+	}
+
+	void RendererBackend_DX12::CopySceneCutout(std::shared_ptr<SwapChain> swapChain, std::shared_ptr<FrameBuffer> scene)
+	{
+	}
+
+	void RendererBackend_DX12::EndFrame()
 	{
 	}
 

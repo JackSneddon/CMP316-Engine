@@ -14,6 +14,8 @@ typedef glm::uvec4 uint4;
 typedef glm::vec4 vector;
 typedef glm::mat4 mat4;
 
+typedef unsigned int uint;
+
 
 namespace Defenestrate
 {
