@@ -31,7 +31,7 @@ PSInput main(unsigned int index : SV_VertexID)
     float2 input_pos = positions[index];
     
     // Compute the rotation matrix
-    float rotation_speed = -0.01f;
+    float rotation_speed = -0.0035f;
     
     float cosTheta = cos(angle * rotation_speed);
     float sinTheta = sin(angle * rotation_speed);

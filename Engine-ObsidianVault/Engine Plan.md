@@ -124,7 +124,7 @@ The goal is for multiple renderers to be able to run in parallel. E.g. a static 
 A scenes OnRender() function is called at the end of the frame (2.06). The scene will get all its renderable component pools and hand them to the appropriate renderers. The renderers will then sort and cull and do renderer things. The scene doesn’t draw anything itself.
 ####                   (i)     Frontend Flow
 A frontend renderer will have the overview of the render flow and be responsible for deciding what is happening and when. It's given or gathers all renderable objects, sets GPU state, uploads buffers, all without implementing any of the logic, working purely with render commands.
-Commands will generally run in the order: BeginFrame(), ClearFrames(), SetRenderTarget(), DrawCalls, CopyToRTV() for each swapchain, EndFrame(), 
+Commands will generally run in the order: ClearFrames(), BeginFrame(), SetRenderTarget(), DrawCalls, CopyToRTV() for each swapchain, EndFrame(), 
 
 ## Section 2.05                  Game Object/Entity Management
 

@@ -14,10 +14,9 @@ namespace Defenestrate
 	protected:
 		/// <summary>
 		/// Should only be called by the engine.
-		/// Starts the game loop running.
-		/// The user cannot change how the gameloop is laid out, only how each step is implemented.
+		/// Initialises app members.
 		/// </summary>
-		virtual void StartApp() final;
+		virtual void StartApp();
 
 		/// <summary>
 		/// Runs after the game loop exits.

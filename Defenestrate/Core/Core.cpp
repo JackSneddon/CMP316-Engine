@@ -39,7 +39,6 @@ namespace Defenestrate
 					app->OnPhysicsTick(platform->GetFixedTimestep());
 				}
 				app->OnRender();
-				renderer->Clear(float4(0.5f, 1.f, 1.f, 1.f));
 			}
 		}
 		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }

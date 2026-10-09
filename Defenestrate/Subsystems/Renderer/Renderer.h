@@ -2,6 +2,14 @@
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
 #include "Defenestrate/macros.h"
+#include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
+#include "Buffer.h"
+#include "FrameBuffer.h"
+#include "GraphicsContext.h"
+#include "Shader.h"
+#include "SwapChain.h"
+#include "UniformBuffer.h"
+#include "VertexArray.h"
 
 namespace Defenestrate
 {

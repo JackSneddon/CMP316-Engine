@@ -16,7 +16,7 @@ namespace Defenestrate
 	{
 		if (event->type == SDL_EVENT_WINDOW_EXPOSED)
 		{
-			Core::serviceLocator.Get<RendererBackend>()->Clear(float4(0.5f, 1.f, 1.f, 1.f));
+			//Core::serviceLocator.Get<RendererBackend>()->Clear(float4(0.5f, 1.f, 1.f, 1.f));
 			//((void(*)())userdata)(); // this mess calls the redraw function
 		}
 
@@ -77,6 +77,12 @@ namespace Defenestrate
 	{
 		if (timeAccumulator >= fixedStep) { timeAccumulator -= fixedStep; return true; }
 		return false;
+	}
+
+	uint2 PlatformWindows::GetDesktopSize()
+	{
+		auto* dm = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+		return uint2(dm->w, dm->h);
 	}
 
 	WindowHandle PlatformWindows::MakeWindow(const WindowDesc& desc)
