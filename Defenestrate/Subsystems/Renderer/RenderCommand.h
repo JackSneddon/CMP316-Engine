@@ -26,7 +26,7 @@ namespace Defenestrate
 		}
 		/// <summary>
 		/// Clears all windows and render targets.
-		/// MAKE SURE TO CALL THIS BEFORE BeginFrame() !!
+		/// MAKE SURE TO CALL THIS AFTER SetSceneTarget() !!
 		/// </summary>
 		/// <param name="colour">Colour to clear with</param>
 		static void Clear(const float4& colour)

@@ -95,9 +95,9 @@ void Game::OnPhysicsTick(const float& ft)
 
 void Game::OnRender()
 {
-	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
 	Defenestrate::RenderCommand::BeginFrame();
 	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
+	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
 	for (int i{};i<10;i++){ Defenestrate::RenderCommand::DrawInstanced(3, 1, 0, 0); }
 	for (auto& sc : swapChains)
 	{
