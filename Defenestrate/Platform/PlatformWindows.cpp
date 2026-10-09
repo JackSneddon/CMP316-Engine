@@ -19,6 +19,7 @@ namespace Defenestrate
 			Core::serviceLocator.Get<RendererBackend>()->Clear(float4(0.5f, 1.f, 1.f, 1.f));
 			//((void(*)())userdata)(); // this mess calls the redraw function
 		}
+
 		return true;
 	}
 

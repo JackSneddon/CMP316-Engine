@@ -22,6 +22,7 @@ namespace Defenestrate
 		HANDLE fenceEvent;
 		UINT fenceVal = 0;
 		int2 monitorDim = {};
+		RECT monitorRect = {};
 
 
 		std::vector<std::shared_ptr<SwapChain_DX12>> swapChains;
@@ -85,6 +86,7 @@ namespace Defenestrate
 		hr = factory->EnumAdapters(0, &adapter);
 		hr = adapter->EnumOutputs(0, &adapterOutput);
 		adapterOutput->GetDesc(&d);
+		impl->monitorRect = d.DesktopCoordinates;
 		impl->monitorDim = { d.DesktopCoordinates.right - d.DesktopCoordinates.left, d.DesktopCoordinates.bottom - d.DesktopCoordinates.top };
 
 
@@ -351,7 +353,14 @@ namespace Defenestrate
 			srcLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
 			srcLoc.SubresourceIndex = 0;
 
-			_context->commandList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, sc->GetBox());
+			auto box = *sc->GetBox();
+			box.left = max(box.left, impl->monitorRect.left);
+			box.top = max(box.top, impl->monitorRect.top);
+			box.right = min(box.right, impl->monitorRect.right);
+			box.bottom = min(box.bottom, impl->monitorRect.bottom);
+
+			
+			_context->commandList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, &box);
 
 			{
 				D3D12_RESOURCE_BARRIER barrier = {};

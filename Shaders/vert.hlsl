@@ -36,11 +36,15 @@ PSInput main(unsigned int index : SV_VertexID)
     float cosTheta = cos(angle * rotation_speed);
     float sinTheta = sin(angle * rotation_speed);
     
+    input_pos.x += cosTheta;
+    input_pos.y += sinTheta;
+    
     float2 rotated_pos;
     rotated_pos.x = input_pos.x * cosTheta - input_pos.y * sinTheta;
     rotated_pos.y = input_pos.x * sinTheta + input_pos.y * cosTheta;
     
     output.position = float4(rotated_pos.x, rotated_pos.y, 0.0f, 1.0f);
     output.color = colors[index];
+
     return output;
 }
