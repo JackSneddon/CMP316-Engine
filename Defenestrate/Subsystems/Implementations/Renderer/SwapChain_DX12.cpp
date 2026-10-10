@@ -116,6 +116,16 @@ namespace Defenestrate
 		return &box;
 	}
 
+	RECT SwapChain_DX12::GetRect()
+	{
+		HWND h = (HWND)description.rawWindowHandle;
+		RECT cr = {};
+		GetClientRect(h, &cr);
+		POINT tl = { 0, 0 };
+		ClientToScreen(h, &tl);
+		return { tl.x, tl.y, tl.x + cr.right, tl.y + cr.bottom };
+	}
+
 	const SwapChainDesc SwapChain_DX12::GetDesc() const
 	{
 		return description;

@@ -28,7 +28,7 @@ VS_OUT main(VS_IN input, uint instanceID : SV_InstanceID)
     rotated_pos.x = output.pos.x * cosTheta - output.pos.y * sinTheta;
     rotated_pos.y = output.pos.x * sinTheta + output.pos.y * cosTheta;
     
-    output.pos = float4(rotated_pos.x, rotated_pos.y, 0.0f, 1.0f);
+    output.pos = float4(input.pos.xyz, 1.0f);
     output.worldPos = output.pos;
 
     return output;

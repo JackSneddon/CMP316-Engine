@@ -3,5 +3,5 @@
 
 float4 main(VS_OUT input) : SV_TARGET
 {
-    return float4(input.pos.xyz, 1.0);
+    return float4(1.f,0.f,0.f, 1.0);
 }

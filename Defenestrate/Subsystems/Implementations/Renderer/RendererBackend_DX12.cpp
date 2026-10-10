@@ -49,6 +49,10 @@ namespace Defenestrate
 		context = GraphicsContext::CreateContext();
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 
+		//ID3D12Debug* debug = nullptr;
+		//if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debug))))
+		//	debug->EnableDebugLayer();
+
 		// create device, virtual GPU representation
 		ID3D12Device* device = nullptr;
 		hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
@@ -263,7 +267,7 @@ namespace Defenestrate
 		}
 
 
-		D3D12_VIEWPORT viewport = { 0.0f, 0.0f, static_cast<float>(impl->monitorDim.x) , static_cast<float>(impl->monitorDim.y) };
+		D3D12_VIEWPORT viewport = { 0.0f, 0.0f, static_cast<float>(impl->monitorDim.x) , static_cast<float>(impl->monitorDim.y), 0.f, 1.f };
 		D3D12_RECT scissorRect = { 0,0,impl->monitorDim.x, impl->monitorDim.y };
 		_context->commandList->RSSetViewports(1, &viewport);
 		_context->commandList->RSSetScissorRects(1, &scissorRect);
@@ -274,14 +278,14 @@ namespace Defenestrate
 	void RendererBackend_DX12::DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		_context->commandList->SetGraphicsRoot32BitConstant(0, 0, 0);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, startInstance, 0);
 		_context->commandList->DrawIndexedInstanced(indicesPerInstance, instanceCount, startIndex, startVertex, startInstance);
 	}
 
 	void RendererBackend_DX12::DrawInstanced(const uint& vertsPerInstance, const uint& instanceCount, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		_context->commandList->SetGraphicsRoot32BitConstant(0, 0, 0);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, startInstance, 0);
 		_context->commandList->DrawInstanced(vertsPerInstance, instanceCount, startVertex, startInstance);
 	}
 
@@ -322,14 +326,20 @@ namespace Defenestrate
 		srcLoc.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
 		srcLoc.SubresourceIndex = 0;
 
-		auto box = *impl->swapChains.back()->GetBox();
-		box.left = max(box.left, impl->monitorRect.left);
-		box.top = max(box.top, impl->monitorRect.top);
-		box.right = min(box.right, impl->monitorRect.right);
-		box.bottom = min(box.bottom, impl->monitorRect.bottom);
+		RECT w = impl->swapChains.back()->GetRect();
+		const RECT& m = impl->monitorRect;
 
+		LONG l = (std::max)(w.left, m.left);
+		LONG t = (std::max)(w.top, m.top);
+		LONG r = (std::min)(w.right, m.right);
+		LONG b = (std::min)(w.bottom, m.bottom);
+		if (r <= l || b <= t) return;   // the window isnt on this monitor, skip before any barriers
 
-		_context->commandList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, &box);
+		// source box is relative to the scene target, origin is the monitors topleft
+		D3D12_BOX box = { (UINT)(l - m.left), (UINT)(t - m.top), 0, (UINT)(r - m.left), (UINT)(b - m.top), 1 };
+		UINT dstX = (UINT)(l - w.left);   // shift if the left edge was clipped
+		UINT dstY = (UINT)(t - w.top);
+		_context->commandList->CopyTextureRegion(&dstLoc, dstX, dstY, 0, &srcLoc, &box);
 
 		{
 			D3D12_RESOURCE_BARRIER barrier = {};
@@ -357,6 +367,17 @@ namespace Defenestrate
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 		HRESULT hr;
+
+		if (impl->renderTarget) {
+			D3D12_RESOURCE_BARRIER b = {};
+			b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+			b.Transition.pResource = impl->renderTarget->GetCurrentBackBuffer();
+			b.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+			b.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+			b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+			_context->commandList->ResourceBarrier(1, &b);
+		}
+
 		hr = _context->commandList->Close();
 		DFS_ASSERT(SUCCEEDED(hr));
 
@@ -377,6 +398,19 @@ namespace Defenestrate
 			hr = impl->fence->SetEventOnCompletion(currentFenceValue, impl->fenceEvent);
 			WaitForSingleObject(impl->fenceEvent, INFINITE);
 		}
+
+		/*ID3D12InfoQueue* iq = nullptr;
+		_context->device->QueryInterface(IID_PPV_ARGS(&iq));
+		UINT64 n = iq->GetNumStoredMessages();
+		for (UINT64 i{}; i < n; i++)
+		{
+			SIZE_T len = 0;
+			iq->GetMessage(i, nullptr, &len);
+			auto* msg = (D3D12_MESSAGE*)malloc(len);
+			iq->GetMessage(i, msg, &len);
+			DFS_DEBUG("... %s", msg->pDescription);
+			free(msg);
+		}*/
 	}
 
 	std::shared_ptr<GraphicsContext> RendererBackend_DX12::GetContext()

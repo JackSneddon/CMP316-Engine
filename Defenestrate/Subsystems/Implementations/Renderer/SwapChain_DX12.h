@@ -23,6 +23,7 @@ namespace Defenestrate
 
 		ID3D12Resource* GetCurrentBackBuffer();
 		D3D12_BOX* GetBox();
+		RECT GetRect();
 
 		virtual const SwapChainDesc GetDesc() const;
 
