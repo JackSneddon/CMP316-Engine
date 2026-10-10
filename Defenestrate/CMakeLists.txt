@@ -7,7 +7,8 @@ target_sources(Engine PRIVATE
 	Defenestrate.h
 	macros.h
 	types.h
- "common.h")
+ "common.h"
+"../Shaders/RendererCommon.h")
 
 add_subdirectory(Core)
 add_subdirectory(Subsystems)

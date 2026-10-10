@@ -46,6 +46,10 @@ target_link_libraries(Application PRIVATE Engine)
 target_compile_definitions(Engine PRIVATE $<$<CONFIG:Debug>:DEBUG>)
 target_compile_definitions(Engine PRIVATE $<$<CONFIG:Release>:RELEASE>)
 
+if ((MSVC) AND (MSVC_VERSION GREATER_EQUAL 1914))
+    target_compile_options(Engine INTERFACE "/Zc:__cplusplus")
+    target_compile_options(Application INTERFACE "/Zc:__cplusplus")
+endif()
 if(WIN32)
 	add_custom_target(StageRuntime
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different

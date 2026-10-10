@@ -55,11 +55,11 @@ namespace Defenestrate
 		view.StrideInBytes = static_cast <UINT>(sizeof(float) * 3);
 	}
 
-	VertexBuffer_DX12::VertexBuffer_DX12(float* vertices, const uint32_t& count)
+	VertexBuffer_DX12::VertexBuffer_DX12(VS_IN* vertices, const uint32_t& count)
 	{
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 
-		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
+		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(VS_IN);
 
 		// upload heap
 		D3D12_HEAP_PROPERTIES heapProps = {};
@@ -76,7 +76,7 @@ namespace Defenestrate
 		desc.Height = 1;
 		desc.DepthOrArraySize = 1;
 		desc.MipLevels = 1;
-		desc.Format = DXGI_FORMAT_R32G32B32_FLOAT;
+		desc.Format = DXGI_FORMAT_UNKNOWN;
 		desc.SampleDesc.Count = 1;
 		desc.SampleDesc.Quality = 0;
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
@@ -103,13 +103,12 @@ namespace Defenestrate
 		// view
 		view.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
 		view.SizeInBytes = static_cast<UINT>(bufferSize);
-		view.StrideInBytes = static_cast <UINT>(sizeof(float) * 3);
+		view.StrideInBytes = static_cast <UINT>(sizeof(VS_IN));
 	}
 
 	VertexBuffer_DX12::~VertexBuffer_DX12()
 	{
 		vertexBuffer->Release();
-		delete vertexBuffer;
 	}
 
 	void VertexBuffer_DX12::Bind()
@@ -161,7 +160,7 @@ namespace Defenestrate
 		desc.Height = 1;
 		desc.DepthOrArraySize = 1;
 		desc.MipLevels = 1;
-		desc.Format = DXGI_FORMAT_R8_UINT;
+		desc.Format = DXGI_FORMAT_UNKNOWN;
 		desc.SampleDesc.Count = 1;
 		desc.SampleDesc.Quality = 0;
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
@@ -194,7 +193,6 @@ namespace Defenestrate
 	IndexBuffer_DX12::~IndexBuffer_DX12()
 	{
 		indexBuffer->Release();
-		delete indexBuffer;
 	}
 
 	void IndexBuffer_DX12::Bind() const

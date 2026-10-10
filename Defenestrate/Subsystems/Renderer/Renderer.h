@@ -10,6 +10,7 @@
 #include "SwapChain.h"
 #include "UniformBuffer.h"
 #include "VertexArray.h"
+#include <Defenestrate/../Shaders/RendererCommon.h>
 
 namespace Defenestrate
 {

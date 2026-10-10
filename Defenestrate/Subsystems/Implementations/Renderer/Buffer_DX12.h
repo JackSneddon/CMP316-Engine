@@ -8,7 +8,7 @@ namespace Defenestrate
 	{
 	public:
 		VertexBuffer_DX12(const uint32_t& count);
-		VertexBuffer_DX12(float* vertices, const uint32_t& count);
+		VertexBuffer_DX12(VS_IN* vertices, const uint32_t& count);
 		virtual ~VertexBuffer_DX12();
 
 		virtual void Bind() final override;

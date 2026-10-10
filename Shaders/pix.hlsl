@@ -1,10 +1,7 @@
-struct PSInput
-{
-    float4 position : SV_POSITION;
-    float3 color : COLOR;
-};
+#define __HLSL__ 1
+#include "RendererCommon.h"
 
-float4 main(PSInput input) : SV_TARGET
+float4 main(VS_OUT input) : SV_TARGET
 {
-    return float4(input.color.r, input.color.g, input.color.b, 1.0);
+    return float4(input.pos.xyz, 1.0);
 }

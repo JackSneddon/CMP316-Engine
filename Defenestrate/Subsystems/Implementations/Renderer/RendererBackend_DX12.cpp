@@ -125,9 +125,13 @@ namespace Defenestrate
 		// compile shaders
 		ID3DBlob* vertexShader = nullptr;
 		ID3DBlob* pixelShader = nullptr;
-		hr = D3DCompileFromFile(L"Shaders/vert.hlsl", nullptr, nullptr, "main", "vs_5_0", 0, 0, &vertexShader, nullptr);
-		hr = D3DCompileFromFile(L"Shaders/pix.hlsl", nullptr, nullptr, "main", "ps_5_0", 0, 0, &pixelShader, nullptr);
+		hr = D3DCompileFromFile(L"Shaders/vert.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "vs_5_0", 0, 0, &vertexShader, &errorBlob);
+		DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
+		hr = D3DCompileFromFile(L"Shaders/pix.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_0", 0, 0, &pixelShader, &errorBlob);
+		DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
+		if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };
+		if (errorBlob) { errorBlob->Release(); errorBlob = nullptr; };
 
 		// pipeline state
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
@@ -185,8 +189,10 @@ namespace Defenestrate
 		psoDesc.DepthStencilState.BackFace.StencilPassOp = D3D12_STENCIL_OP_KEEP;
 		psoDesc.DepthStencilState.BackFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
 
-		psoDesc.InputLayout.pInputElementDescs = nullptr;
-		psoDesc.InputLayout.NumElements = 0;
+		D3D12_INPUT_ELEMENT_DESC elems[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+		};
+		psoDesc.InputLayout = { elems, _countof(elems) };
 		psoDesc.IBStripCutValue = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED;
 		psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 		psoDesc.NumRenderTargets = 1;
@@ -196,6 +202,7 @@ namespace Defenestrate
 
 		ID3D12PipelineState* pipelineState = nullptr;
 		hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pipelineState));
+		DFS_ASSERT(SUCCEEDED(hr));
 		impl->pipelineState.reset(pipelineState);
 
 		vertexShader->Release();
@@ -267,16 +274,14 @@ namespace Defenestrate
 	void RendererBackend_DX12::DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		//_context->commandList->SetGraphicsRoot32BitConstant(0, triAngle + i * 50, 0);
-		_context->commandList->DrawIndexedInstanced(indicesPerInstance, instanceCount, startIndex, startVertex, startIndex);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, 0, 0);
+		_context->commandList->DrawIndexedInstanced(indicesPerInstance, instanceCount, startIndex, startVertex, startInstance);
 	}
 
 	void RendererBackend_DX12::DrawInstanced(const uint& vertsPerInstance, const uint& instanceCount, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		static int triAngle = 0;
-		triAngle++;
-		_context->commandList->SetGraphicsRoot32BitConstant(0, triAngle, 0);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, 0, 0);
 		_context->commandList->DrawInstanced(vertsPerInstance, instanceCount, startVertex, startInstance);
 	}
 

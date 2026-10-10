@@ -5,12 +5,12 @@
 
 namespace Defenestrate
 {
-	inline VertexBufferRef VertexBuffer::CreateBuffer(const uint32_t& count)
+	 VertexBufferRef VertexBuffer::CreateBuffer(const uint32_t& count)
 	{
 		switch (RendererBackend::GetAPI())
 		{
 		case RendererBackend::API::DX12:
-			return std::make_unique<VertexBuffer_DX12>(count);
+			return std::make_shared<VertexBuffer_DX12>(count);
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a vertex buffer with an unsuported rendering backend selected!");
@@ -18,13 +18,13 @@ namespace Defenestrate
 			break;
 		}
 	}
-	inline VertexBufferRef VertexBuffer::CreateBuffer(float* vertices, const uint32_t& count)
+	VertexBufferRef VertexBuffer::CreateBuffer(VS_IN* vertices, const uint32_t& count)
 	{
 		switch (RendererBackend::GetAPI())
 		{
 
 		case RendererBackend::API::DX12:
-			return std::make_unique<VertexBuffer_DX12>(vertices, count);
+			return std::make_shared<VertexBuffer_DX12>(vertices, count);
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a vertex buffer with an unsuported rendering backend selected!");
@@ -32,12 +32,12 @@ namespace Defenestrate
 			break;
 		}
 	}
-	inline IndexBufferRef IndexBuffer::CreateBuffer(uint32_t* indices, const uint32_t& count)
+	IndexBufferRef IndexBuffer::CreateBuffer(uint32_t* indices, const uint32_t& count)
 	{
 		switch (RendererBackend::GetAPI())
 		{
 		case RendererBackend::API::DX12:
-			return std::make_unique<IndexBuffer_DX12>(indices, count);
+			return std::make_shared<IndexBuffer_DX12>(indices, count);
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create an index buffer with an unsuported rendering backend selected!");
