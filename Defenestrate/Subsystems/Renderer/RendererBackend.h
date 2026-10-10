@@ -25,12 +25,12 @@ namespace Defenestrate
 
 		virtual void BeginFrame() = 0;
 		virtual void Clear(const float4& colour) = 0;
-		virtual void SetSceneTarget(std::shared_ptr<FrameBuffer> target) = 0;
+		virtual void SetSceneTarget(FrameBufferRef target) = 0;
 		
 		virtual void DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance) = 0;
 		virtual void DrawInstanced(const uint& vertsPerInstance, const uint& instanceCount, const uint& startVertex, const uint& startInstance) = 0;
 
-		virtual void CopySceneCutout(std::shared_ptr<SwapChain> swapChain, std::shared_ptr<FrameBuffer> scene) = 0;
+		virtual void CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene) = 0;
 		virtual void EndFrame() = 0;
 
 		virtual std::shared_ptr<GraphicsContext> GetContext() = 0;

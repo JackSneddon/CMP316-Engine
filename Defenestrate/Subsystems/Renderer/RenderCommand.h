@@ -38,7 +38,7 @@ namespace Defenestrate
 		/// Should be the same size as the primary monitor.
 		/// </summary>
 		/// <param name="target">Frame buffer to render to</param>
-		static void SetSceneTarget(std::shared_ptr<FrameBuffer> target)
+		static void SetSceneTarget(FrameBufferRef target)
 		{
 			backend->SetSceneTarget(target);
 		}
@@ -70,7 +70,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="swapChain">Swapchain to copy to.</param>
 		/// <param name="scene">Scene buffer to copy from.</param>
-		static void CopySceneCutout(std::shared_ptr<SwapChain> swapChain, std::shared_ptr<FrameBuffer> scene)
+		static void CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene)
 		{
 			backend->CopySceneCutout(swapChain, scene);
 		}

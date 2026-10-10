@@ -32,6 +32,7 @@ namespace Defenestrate
 
 	class VertexBuffer
 	{
+		using VertexBufferRef = std::shared_ptr<VertexBuffer>;
 	public:
 		virtual ~VertexBuffer() = default;
 
@@ -41,12 +42,14 @@ namespace Defenestrate
 		virtual const BufferLayout& GetLayout() const = 0;
 		virtual void SetLayout(const BufferLayout& layout) = 0;
 
-		static inline std::shared_ptr<VertexBuffer> CreateBuffer(const uint32_t& count);
-		static inline std::shared_ptr<VertexBuffer> CreateBuffer(float* vertices, const uint32_t& count);
+		static inline VertexBufferRef CreateBuffer(const uint32_t& count);
+		static inline VertexBufferRef CreateBuffer(float* vertices, const uint32_t& count);
 	};
+	using VertexBufferRef = std::shared_ptr<VertexBuffer>;
 
 	class IndexBuffer
 	{
+		using IndexBufferRef = std::shared_ptr<IndexBuffer>;
 	public:
 		virtual ~IndexBuffer() = default;
 
@@ -55,6 +58,8 @@ namespace Defenestrate
 
 		virtual uint32_t GetCount() const = 0;
 
-		static inline std::shared_ptr<IndexBuffer> CreateBuffer(uint32_t* indices, const uint32_t& count);
+		static inline IndexBufferRef CreateBuffer(uint32_t* indices, const uint32_t& count);
 	};
+	using IndexBufferRef = std::shared_ptr<IndexBuffer>;
+
 }

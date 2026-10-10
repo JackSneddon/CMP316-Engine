@@ -5,7 +5,7 @@
 
 namespace Defenestrate
 {
-	std::shared_ptr<FrameBuffer> FrameBuffer::CreateBuffer(const FrameBufferSpec& spec)
+	FrameBufferRef FrameBuffer::CreateBuffer(const FrameBufferSpec& spec)
 	{
 		switch (RendererBackend::GetAPI())
 		{

@@ -164,6 +164,7 @@ namespace Defenestrate
 
 	class FrameBuffer
 	{
+		using FrameBufferRef = std::shared_ptr<FrameBuffer>;
 	public:
 		virtual ~FrameBuffer() = default;
 
@@ -178,6 +179,7 @@ namespace Defenestrate
 
 		virtual const FrameBufferSpec& GetSpec() const = 0;
 
-		static std::shared_ptr<FrameBuffer> CreateBuffer(const FrameBufferSpec& spec);
+		static FrameBufferRef CreateBuffer(const FrameBufferSpec& spec);
 	};
+	using FrameBufferRef = std::shared_ptr<FrameBuffer>;
 }

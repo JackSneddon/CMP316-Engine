@@ -88,7 +88,7 @@ namespace Defenestrate
 		swapchain->Present(1, 0);
 	}
 
-	void SwapChain_DX12::SetFrameBuffer(std::shared_ptr<FrameBuffer>& fBuf)
+	void SwapChain_DX12::SetFrameBuffer(FrameBufferRef& fBuf)
 	{
 		frameBuffer = std::reinterpret_pointer_cast<FrameBuffer_DX12>(fBuf);
 	}

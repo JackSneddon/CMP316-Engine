@@ -6,12 +6,14 @@ namespace Defenestrate
 {
 	class Shader
 	{
+		using ShaderRef = std::shared_ptr<Shader>;
 	public:
 		virtual ~Shader() = default;
 
 		virtual void Bind() const = 0;
 		virtual void Unbind() const = 0;
 
-		static std::shared_ptr<Shader> CreateShader(const std::string& path);
+		static ShaderRef CreateShader(const std::string& path);
 	};
+	using ShaderRef = std::shared_ptr<Shader>;
 }

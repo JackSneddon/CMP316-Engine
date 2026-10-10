@@ -5,12 +5,12 @@
 
 namespace Defenestrate
 {
-	std::shared_ptr<VertexArray> VertexArray::CreateVertexArray()
+	VertexArrayRef VertexArray::CreateVertexArray()
 	{
 		switch (RendererBackend::GetAPI())
 		{
 		case RendererBackend::API::DX12:
-			return std::make_unique<VertexArray_DX12>();
+			return std::make_shared<VertexArray_DX12>();
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a vertex array with an unsuported rendering backend selected!");

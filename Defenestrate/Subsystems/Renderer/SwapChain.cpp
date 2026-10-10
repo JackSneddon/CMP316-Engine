@@ -4,7 +4,7 @@
 
 namespace Defenestrate
 {
-	std::shared_ptr<SwapChain> SwapChain::CreateSwapChain(const SwapChainDesc& desc)
+	SwapChainRef SwapChain::CreateSwapChain(const SwapChainDesc& desc)
 	{
 		switch (RendererBackend::GetAPI())
 		{

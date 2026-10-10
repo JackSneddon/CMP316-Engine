@@ -236,7 +236,7 @@ namespace Defenestrate
 		}
 	}
 
-	void RendererBackend_DX12::SetSceneTarget(std::shared_ptr<FrameBuffer> target)
+	void RendererBackend_DX12::SetSceneTarget(FrameBufferRef target)
 	{
 		HRESULT hr;
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
@@ -280,7 +280,7 @@ namespace Defenestrate
 		_context->commandList->DrawInstanced(vertsPerInstance, instanceCount, startVertex, startInstance);
 	}
 
-	void RendererBackend_DX12::CopySceneCutout(std::shared_ptr<SwapChain> swapChain, std::shared_ptr<FrameBuffer> scene)
+	void RendererBackend_DX12::CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 		impl->swapChains.push_back(std::reinterpret_pointer_cast<SwapChain_DX12>(swapChain));

@@ -5,7 +5,7 @@
 
 namespace Defenestrate
 {
-	inline std::shared_ptr<VertexBuffer> VertexBuffer::CreateBuffer(const uint32_t& count)
+	inline VertexBufferRef VertexBuffer::CreateBuffer(const uint32_t& count)
 	{
 		switch (RendererBackend::GetAPI())
 		{
@@ -18,7 +18,7 @@ namespace Defenestrate
 			break;
 		}
 	}
-	inline std::shared_ptr<VertexBuffer> VertexBuffer::CreateBuffer(float* vertices, const uint32_t& count)
+	inline VertexBufferRef VertexBuffer::CreateBuffer(float* vertices, const uint32_t& count)
 	{
 		switch (RendererBackend::GetAPI())
 		{
@@ -32,7 +32,7 @@ namespace Defenestrate
 			break;
 		}
 	}
-	inline std::shared_ptr<IndexBuffer> IndexBuffer::CreateBuffer(uint32_t* indices, const uint32_t& count)
+	inline IndexBufferRef IndexBuffer::CreateBuffer(uint32_t* indices, const uint32_t& count)
 	{
 		switch (RendererBackend::GetAPI())
 		{

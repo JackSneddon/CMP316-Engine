@@ -12,10 +12,10 @@ namespace Defenestrate
 		virtual void Bind() final override;
 		virtual void Unbind() final override;
 
-		virtual void AddVertexBuffer(const std::shared_ptr<VertexBuffer>& buffer) final override;
-		virtual void SetIndexBuffer(const std::shared_ptr<IndexBuffer>& buffer) final override;
+		virtual void AddVertexBuffer(const VertexBufferRef& buffer) final override;
+		virtual void SetIndexBuffer(const IndexBufferRef& buffer) final override;
 
-		virtual const std::vector<std::shared_ptr<VertexBuffer>>& GetVertexBuffers() const final override;
-		virtual const std::shared_ptr<IndexBuffer>& GetIndexBuffer() const final override;
+		virtual const std::vector<VertexBufferRef>& GetVertexBuffers() const final override;
+		virtual const IndexBufferRef& GetIndexBuffer() const final override;
 	};
 }
