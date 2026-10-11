@@ -16,7 +16,7 @@ namespace Defenestrate
 		virtual void Unbind() final override;
 
 		virtual void SetData(const void* data, const uint32_t& size, const uint32_t& offset = 0) final override;
-		virtual void SetData(const uint32_t& size, const uint32_t& offset = 0, std::function<void(void*)> writer) final override;
+		virtual void SetData(const uint32_t& size, const uint32_t& offset, std::function<void(void*)> writer) final override;
 
 
 	private:

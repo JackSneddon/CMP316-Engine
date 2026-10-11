@@ -17,7 +17,7 @@ namespace Defenestrate
 		std::unique_ptr<ID3D12Fence> fence = nullptr;
 		std::unique_ptr<ID3D12RootSignature> rootSig = nullptr;
 		std::unique_ptr<ID3D12PipelineState> pipelineState = nullptr;
-		D3D12_ROOT_PARAMETER rootParameters[1];
+		D3D12_ROOT_PARAMETER rootParameters[2];
 
 		HANDLE fenceEvent;
 		UINT fenceVal = 0;
@@ -109,6 +109,11 @@ namespace Defenestrate
 		impl->rootParameters[0].Constants.RegisterSpace = 0;
 		impl->rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
 
+		impl->rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+		impl->rootParameters[1].Descriptor.RegisterSpace = 0;
+		impl->rootParameters[1].Descriptor.ShaderRegister = 0;
+		impl->rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+
 		ID3D12RootSignature* rootSig = nullptr;
 		D3D12_ROOT_SIGNATURE_DESC rsd = {};
 		rsd.NumParameters = _countof(impl->rootParameters);
@@ -129,9 +134,9 @@ namespace Defenestrate
 		// compile shaders
 		ID3DBlob* vertexShader = nullptr;
 		ID3DBlob* pixelShader = nullptr;
-		hr = D3DCompileFromFile(L"Shaders/vert.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "vs_5_0", 0, 0, &vertexShader, &errorBlob);
+		hr = D3DCompileFromFile(L"Shaders/vert.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "vs_5_1", 0, 0, &vertexShader, &errorBlob);
 		DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
-		hr = D3DCompileFromFile(L"Shaders/pix.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_0", 0, 0, &pixelShader, &errorBlob);
+		hr = D3DCompileFromFile(L"Shaders/pix.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_1", 0, 0, &pixelShader, &errorBlob);
 		DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
 		if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };

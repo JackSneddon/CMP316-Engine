@@ -55,6 +55,8 @@ kanban-plugin: board
 ## Renderer
 
 - [ ] Front end (Meshes, Textures, Materials) #Rendering
+- [ ] Make Pipeline State Object wrapped and createable by user #Rendering
+- [ ] Make RootSig Creatable by user #Rendering
 
 
 ## Physics

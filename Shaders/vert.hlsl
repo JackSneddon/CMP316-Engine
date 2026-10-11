@@ -1,35 +1,23 @@
 #define __HLSL__ 1
 #include "RendererCommon.h"
 
+StructuredBuffer<InstanceData> Instances : register(t0, space0);
+
 cbuffer cb0 : register(b0)
 {
     uint StartInstance;
 }
 
 // Vertex Shader
-VS_OUT main(VS_IN input, uint instanceID : SV_InstanceID)
+VS_OUT main(uint vertID : SV_VertexID, uint instanceID : SV_InstanceID)
 {
     VS_OUT output;
     
     uint idx = StartInstance + instanceID;
     output.instanceID = idx;
-    output.pos = float4(input.pos, 1.f);
     
-    // Compute the rotation matrix
-    float rotation_speed = -0.00035f;
-    
-    float cosTheta = cos(instanceID * rotation_speed);
-    float sinTheta = sin(instanceID * rotation_speed);
-    
-    output.pos.x += cosTheta;
-    output.pos.y += sinTheta;
-    
-    float2 rotated_pos;
-    rotated_pos.x = output.pos.x * cosTheta - output.pos.y * sinTheta;
-    rotated_pos.y = output.pos.x * sinTheta + output.pos.y * cosTheta;
-    
-    output.pos = float4(input.pos.xyz, 1.0f);
-    output.worldPos = output.pos;
+    output.pos = mul(Instances[idx].transform, float4(Quad[vertID], 0, 1));
+    output.UV = saturate(Quad[vertID]);
 
     return output;
 }

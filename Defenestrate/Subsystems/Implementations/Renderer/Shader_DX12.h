@@ -1,3 +1,4 @@
+#pragma once
 #include "Defenestrate/Subsystems/Renderer/Shader.h"
 
 namespace Defenestrate

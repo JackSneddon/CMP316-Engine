@@ -10,7 +10,7 @@ namespace Defenestrate
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 		HRESULT hr;
 
-		const size_t bufferSize = ROUNDUP(size, GraphicsConstants::CONSTANT_BUFFER_ALIGNMENT);
+		const size_t bufferSize = ROUNDUP(size, 65536);
 		slot = binding;
 
 		// create heap

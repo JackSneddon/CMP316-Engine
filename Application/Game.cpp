@@ -79,6 +79,21 @@ void Game::StartApp()
 	sceneTarget = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
 	sceneTarget->CreateOffscreenRenderTargets(monitorDim);
 
+	instanceBufferSize = ROUNDUP(instanceBufferSize, 65536);
+	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 0);
+
+	srand(time(0));
+	instances.resize(maxInstances);
+	for (auto& data : instances)
+	{
+		srand(i);
+		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f); 
+		data.colour.r /= 255.f;
+		data.colour.g /= 255.f;
+		data.colour.b /= 255.f;
+
+		data.transform = glm::translate(float3(1.f / (float)rand(), 1.f / (float)rand(), 1.f / (float)rand())) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3(1.f / (float)(rand() % 10)));
+	}
 }
 
 void Game::CloseApp()
@@ -99,8 +114,20 @@ void Game::OnRender()
 	Defenestrate::RenderCommand::BeginFrame();
 	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
 	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
+	instanceDataBuffer->Bind();
+	instanceCount = 0;
+	instanceDataBuffer->SetData(0, instanceBufferSize, [&](void* dest) {
+		for (auto& inst : instances)
+		{
+			if (instanceCount > maxInstances) return;
+			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
+			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
 
-	Defenestrate::RenderCommand::DrawIndexedInstanced(6,1,0,0,0); 
+			instanceCount++;
+		}
+		});
+
+	Defenestrate::RenderCommand::DrawIndexedInstanced(6,instanceCount,0,0,1); 
 	for (auto& sc : swapChains)
 	{
 		Defenestrate::RenderCommand::CopySceneCutout(sc, sceneTarget);
