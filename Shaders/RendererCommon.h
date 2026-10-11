@@ -14,6 +14,36 @@
 
 #endif
 
+static float2 Quad[6] =
+{
+		float2(0, 0),
+		float2(0, -1),
+		float2(1, -1),
+		float2(1, -1),
+		float2(1, 0),
+		float2(0, 0)
+};
+
+static float2 QuadOffset[6] =
+{
+		float2(-0.5,  0.5)	,
+		float2(-0.5, -0.5),
+		float2(0.5, -0.5),
+		float2(0.5, -0.5),
+		float2(0.5, 0.5),
+		float2(-0.5, 0.5)
+};
+
+struct InstanceData
+{
+	//uint textureID;
+	float4 colour;
+
+	/*float2 UVScale;
+	float2 UVOffset;*/
+
+	matrix transform;
+};
 
 struct VS_IN
 {
@@ -24,7 +54,8 @@ struct VS_OUT
 {
 	float4 pos SEMANTIC(SV_POSITION)
 	float3 worldPos SEMANTIC(WORLD)
-	int instanceID SEMANTIC(INSTANCE_ID)
+	float2 UV SEMANTIC(TEXCOORD)
+	int instanceID SEMANTIC(SV_InstanceID)
 };
 
 #endif

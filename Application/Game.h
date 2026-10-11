@@ -17,7 +17,4 @@ protected:
 private:
 	std::vector<std::shared_ptr<Defenestrate::SwapChain>> swapChains;
 	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;
-	Defenestrate::VertexBufferRef vBuff;
-	Defenestrate::IndexBufferRef iBuff;
-	Defenestrate::IndexBufferRef iBuff2;
 };

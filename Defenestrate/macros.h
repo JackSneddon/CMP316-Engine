@@ -12,4 +12,10 @@
 #define DISABLE_COPY_MOVE(C) DISABLE_MOVE(C) DISABLE_COPY(C)
 #endif // !DISABLE_COPY_MOVE
 
-
+constexpr size_t ROUNDUP(const size_t& toRound, const size_t& multiple)
+{
+	if (multiple == 0) return toRound;
+	size_t remainder = toRound % multiple;
+	if (remainder == 0)return toRound;
+	return toRound + multiple - remainder;
+}

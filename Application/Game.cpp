@@ -79,20 +79,6 @@ void Game::StartApp()
 	sceneTarget = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
 	sceneTarget->CreateOffscreenRenderTargets(monitorDim);
 
-
-
-	VS_IN vertices[] = {
-		// x,    y,    z
-		{{0.0f, 0.0f, 0.0f}},  // Vertex 0: bottom-left
-		{{1.f, 0.0f, 0.0f}},  // Vertex 1: bottom-right
-		{{0.0f, 1.f, 0.0f}},  // Vertex 2: top-left
-		{{1.f, 1.f, 0.0f}}   // Vertex 3: top-right
-	};
-	uint32_t indices[] = { 0,2,1, 2,3,1 };
-	uint32_t indices2[] = { 0,1,2, 2,1,3 };
-	vBuff = Defenestrate::VertexBuffer::CreateBuffer(vertices, sizeof(vertices) / sizeof(VS_IN));
-	iBuff = Defenestrate::IndexBuffer::CreateBuffer(indices, sizeof(indices) / sizeof(uint32_t));
-	iBuff2 = Defenestrate::IndexBuffer::CreateBuffer(indices2, sizeof(indices) / sizeof(uint32_t));
 }
 
 void Game::CloseApp()
@@ -113,14 +99,8 @@ void Game::OnRender()
 	Defenestrate::RenderCommand::BeginFrame();
 	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
 	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
-	vBuff->Bind();
-	
-	for (int i{};i<10;i++)
-	{ 
-		if (i % 2) iBuff2->Bind();
-		else iBuff->Bind();
-		Defenestrate::RenderCommand::DrawIndexedInstanced(6,1,0,0,0); 
-	}
+
+	Defenestrate::RenderCommand::DrawIndexedInstanced(6,1,0,0,0); 
 	for (auto& sc : swapChains)
 	{
 		Defenestrate::RenderCommand::CopySceneCutout(sc, sceneTarget);

@@ -13,6 +13,7 @@ typedef glm::uvec3 uint3;
 typedef glm::uvec4 uint4;
 typedef glm::vec4 vector;
 typedef glm::mat4 mat4;
+typedef glm::mat4 matrix;
 
 typedef unsigned int uint;
 
