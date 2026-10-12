@@ -80,7 +80,7 @@ void Game::StartApp()
 	sceneTarget->CreateOffscreenRenderTargets(monitorDim);
 
 	instanceBufferSize = ROUNDUP(instanceBufferSize, 65536);
-	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 1);
+	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 1, Defenestrate::UniformBuffer::BufferType::ShaderResource);
 
 	srand(time(0));
 	instances.resize(maxInstances);

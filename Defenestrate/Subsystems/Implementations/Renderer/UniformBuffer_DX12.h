@@ -9,7 +9,7 @@ namespace Defenestrate
 	class UniformBuffer_DX12 final : public UniformBuffer
 	{
 	public:
-		UniformBuffer_DX12(const uint32_t& size, const uint32_t& binding);
+		UniformBuffer_DX12(const uint32_t& size, const uint32_t& binding, const BufferType& type);
 		virtual ~UniformBuffer_DX12();
 
 		virtual void Bind() final override;
@@ -22,6 +22,7 @@ namespace Defenestrate
 	private:
 		uint32_t slot = 0;
 		ID3D12DescriptorHeap* heap = nullptr;
-		ID3D12Resource* constantBuffer = nullptr;
+		ID3D12Resource* buffer = nullptr;
+		BufferType bufferType;
 	};
 }

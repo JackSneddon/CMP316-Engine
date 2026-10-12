@@ -5,13 +5,14 @@
 
 namespace Defenestrate
 {
-	UniformBuffer_DX12::UniformBuffer_DX12(const uint32_t& size, const uint32_t& binding)
+	UniformBuffer_DX12::UniformBuffer_DX12(const uint32_t& size, const uint32_t& binding, const BufferType& type)
 	{
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 		HRESULT hr;
 
 		const size_t bufferSize = ROUNDUP(size, 65536);
 		slot = binding;
+		bufferType = type; 
 
 		// create heap
 		D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
@@ -44,11 +45,11 @@ namespace Defenestrate
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-		hr = device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&constantBuffer));
+		hr = device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&buffer));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 		D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc = {};
-		cbvDesc.BufferLocation = constantBuffer->GetGPUVirtualAddress();
+		cbvDesc.BufferLocation = buffer->GetGPUVirtualAddress();
 		cbvDesc.SizeInBytes = bufferSize;
 
 		device.lock()->CreateConstantBufferView(&cbvDesc, heap->GetCPUDescriptorHandleForHeapStart());
@@ -56,13 +57,25 @@ namespace Defenestrate
 
 	UniformBuffer_DX12::~UniformBuffer_DX12()
 	{
-		constantBuffer->Release();
+		buffer->Release();
 		heap->Release();
 	}
 
 	void UniformBuffer_DX12::Bind()
 	{
-		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootShaderResourceView(slot, constantBuffer->GetGPUVirtualAddress());
+		switch (bufferType)
+		{
+		case BufferType::ConstantBuffer:
+			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootConstantBufferView(slot, buffer->GetGPUVirtualAddress());
+			break;
+		case BufferType::ShaderResource:
+			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootShaderResourceView(slot, buffer->GetGPUVirtualAddress());
+			break;
+		case BufferType::UnorderedAccess:
+			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootUnorderedAccessView(slot, buffer->GetGPUVirtualAddress());
+			break;
+		}
+
 	}
 
 	void UniformBuffer_DX12::Unbind()
@@ -75,10 +88,10 @@ namespace Defenestrate
 		HRESULT hr;
 		UINT8* mappedData = nullptr;
 		D3D12_RANGE readRange = { 0,0 }; // not reading on the CPU
-		hr = constantBuffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
+		hr = buffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
 		DFS_ASSERT(SUCCEEDED(hr));
 		memcpy(mappedData+offset, data, size);
-		constantBuffer->Unmap(0, nullptr);
+		buffer->Unmap(0, nullptr);
 
 	}
 
@@ -87,9 +100,9 @@ namespace Defenestrate
 		HRESULT hr;
 		UINT8* mappedData = nullptr;
 		D3D12_RANGE readRange = { 0,0 }; // not reading on the CPU
-		hr = constantBuffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
+		hr = buffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
 		DFS_ASSERT(SUCCEEDED(hr));
 		writer(mappedData + offset);
-		constantBuffer->Unmap(0, nullptr);
+		buffer->Unmap(0, nullptr);
 	}
 }
