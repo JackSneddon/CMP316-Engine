@@ -172,7 +172,7 @@ namespace Defenestrate
 		psoDesc.RasterizerState = {};
 		psoDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
 		psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
-		psoDesc.RasterizerState.FrontCounterClockwise = FALSE;
+		psoDesc.RasterizerState.FrontCounterClockwise = TRUE;
 		psoDesc.RasterizerState.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
 		psoDesc.RasterizerState.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
 		psoDesc.RasterizerState.SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
@@ -239,6 +239,8 @@ namespace Defenestrate
 		_context->commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		_context->commandList->SetGraphicsRootSignature(impl->rootSig.get());
 		_context->commandList->SetPipelineState(impl->pipelineState.get());
+		_context->commandList->SetGraphicsRoot32BitConstant(0, 0, 0);
+
 	}
 
 	void RendererBackend_DX12::Clear(const float4& colour)
@@ -285,14 +287,12 @@ namespace Defenestrate
 	void RendererBackend_DX12::DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		_context->commandList->SetGraphicsRoot32BitConstant(0, startInstance, 0);
 		_context->commandList->DrawIndexedInstanced(indicesPerInstance, instanceCount, startIndex, startVertex, startInstance);
 	}
 
 	void RendererBackend_DX12::DrawInstanced(const uint& vertsPerInstance, const uint& instanceCount, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		_context->commandList->SetGraphicsRoot32BitConstant(0, startInstance, 0);
 		_context->commandList->DrawInstanced(vertsPerInstance, instanceCount, startVertex, startInstance);
 	}
 
@@ -406,18 +406,18 @@ namespace Defenestrate
 			WaitForSingleObject(impl->fenceEvent, INFINITE);
 		}
 
-		/*ID3D12InfoQueue* iq = nullptr;
-		_context->device->QueryInterface(IID_PPV_ARGS(&iq));
-		UINT64 n = iq->GetNumStoredMessages();
-		for (UINT64 i{}; i < n; i++)
-		{
-			SIZE_T len = 0;
-			iq->GetMessage(i, nullptr, &len);
-			auto* msg = (D3D12_MESSAGE*)malloc(len);
-			iq->GetMessage(i, msg, &len);
-			DFS_DEBUG("... %s", msg->pDescription);
-			free(msg);
-		}*/
+		//ID3D12InfoQueue* iq = nullptr;
+		//_context->device->QueryInterface(IID_PPV_ARGS(&iq));
+		//UINT64 n = iq->GetNumStoredMessages();
+		//for (UINT64 i{}; i < n; i++)
+		//{
+		//	SIZE_T len = 0;
+		//	iq->GetMessage(i, nullptr, &len);
+		//	auto* msg = (D3D12_MESSAGE*)malloc(len);
+		//	iq->GetMessage(i, msg, &len);
+		//	DFS_DEBUG("... %s", msg->pDescription);
+		//	free(msg);
+		//}
 	}
 
 	std::shared_ptr<GraphicsContext> RendererBackend_DX12::GetContext()

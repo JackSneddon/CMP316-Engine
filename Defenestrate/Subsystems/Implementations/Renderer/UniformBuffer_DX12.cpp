@@ -17,6 +17,7 @@ namespace Defenestrate
 		D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
 		heapDesc.NumDescriptors = 1;
 		heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
+		heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
 		hr = device.lock()->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&heap));
 		DFS_ASSERT(SUCCEEDED(hr));
@@ -43,7 +44,8 @@ namespace Defenestrate
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-		device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&constantBuffer));
+		hr = device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&constantBuffer));
+		DFS_ASSERT(SUCCEEDED(hr));
 
 		D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc = {};
 		cbvDesc.BufferLocation = constantBuffer->GetGPUVirtualAddress();
@@ -71,7 +73,7 @@ namespace Defenestrate
 	void UniformBuffer_DX12::SetData(const void* data, const uint32_t& size, const uint32_t& offset)
 	{
 		HRESULT hr;
-		uint8_t* mappedData = nullptr;
+		UINT8* mappedData = nullptr;
 		D3D12_RANGE readRange = { 0,0 }; // not reading on the CPU
 		hr = constantBuffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
 		DFS_ASSERT(SUCCEEDED(hr));
@@ -83,7 +85,7 @@ namespace Defenestrate
 	void UniformBuffer_DX12::SetData(const uint32_t& size, const uint32_t& offset, std::function<void(void*)> writer)
 	{
 		HRESULT hr;
-		uint8_t* mappedData = nullptr;
+		UINT8* mappedData = nullptr;
 		D3D12_RANGE readRange = { 0,0 }; // not reading on the CPU
 		hr = constantBuffer->Map(0, &readRange, reinterpret_cast<void**>(&mappedData));
 		DFS_ASSERT(SUCCEEDED(hr));
