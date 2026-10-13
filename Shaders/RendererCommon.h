@@ -45,6 +45,12 @@ struct InstanceData
 	matrix transform;
 };
 
+struct FrameData
+{
+	matrix view;
+	matrix projection;
+};
+
 struct VS_IN
 {
 	float3 pos SEMANTIC(POSITION)

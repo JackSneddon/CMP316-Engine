@@ -18,6 +18,7 @@ namespace Defenestrate
 		virtual float GetFixedTimestep() final;
 		virtual bool ShouldDoFixedStep() final;
 		virtual uint2 GetDesktopSize() final;
+		virtual float GetDesktopAspectRatio() final;
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;

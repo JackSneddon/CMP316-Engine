@@ -23,4 +23,8 @@ private:
 	uint32_t maxInstances = instanceBufferSize / sizeof(InstanceData);
 	uint32_t instanceCount = 0;
 	Defenestrate::PipelineStateRef pipelineState;
+	Defenestrate::UniformBufferRef frameDataBuffer;
+	uint32_t frameDataBufferSize = 0;
+	FrameData frameData;
+	
 };

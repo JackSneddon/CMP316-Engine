@@ -65,6 +65,11 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>Monitor dimensions in px</returns>
 		virtual uint2 GetDesktopSize() = 0;
+		/// <summary>
+		/// Gets the aspect ratio of the primary display.
+		/// </summary>
+		/// <returns>Aspect ratio.</returns>
+		virtual float GetDesktopAspectRatio() = 0;
 	protected: // OS and creatiion
 		static OS os;
 

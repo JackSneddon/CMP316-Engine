@@ -82,6 +82,9 @@ void Game::StartApp()
 	instanceBufferSize = ROUNDUP(instanceBufferSize, 65536);
 	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 1, Defenestrate::UniformBuffer::BufferType::ShaderResource);
 
+	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
+	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
+
 	//srand(time(0));
 	srand(8);
 	instances.resize(maxInstances);
@@ -95,9 +98,13 @@ void Game::StartApp()
 		data.transform = glm::translate(float3(1.f / (float)rand(), 1.f / (float)rand(), 1.f / (float)rand())) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3(1.f / (float)(rand() % 10)));
 	}
 
+	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
+	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+
 	Defenestrate::InputLayoutDescription shaderLayout = {};
 	shaderLayout.AddRootConstant(1, 0);
 	shaderLayout.AddSRV(0);
+	shaderLayout.AddCBV(1);
 	
 	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
 	pipelineDesc.SetVertexShader(L"vert");
@@ -123,9 +130,13 @@ void Game::OnRender()
 {
 	Defenestrate::RenderCommand::BeginFrame();
 	pipelineState->Bind();
+
 	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
 	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
+
 	instanceDataBuffer->Bind();
+	frameDataBuffer->Bind();
+
 	instanceCount = 0;
 	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
 		for (auto& inst : instances)
@@ -137,8 +148,10 @@ void Game::OnRender()
 			instanceCount++;
 		}
 		});
+	frameDataBuffer->SetData(&frameData, frameDataBufferSize, 0);
 
 	Defenestrate::RenderCommand::DrawInstanced(6,instanceCount,0,0); 
+
 	for (auto& sc : swapChains)
 	{
 		Defenestrate::RenderCommand::CopySceneCutout(sc, sceneTarget);

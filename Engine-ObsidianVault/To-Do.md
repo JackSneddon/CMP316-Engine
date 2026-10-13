@@ -11,6 +11,7 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Back End Renderer API wrapper #Rendering
+- [ ] Texture support #Rendering
 
 
 ## Done

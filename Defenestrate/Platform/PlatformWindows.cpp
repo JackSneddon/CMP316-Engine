@@ -85,6 +85,12 @@ namespace Defenestrate
 		return uint2(dm->w, dm->h);
 	}
 
+	float PlatformWindows::GetDesktopAspectRatio()
+	{
+		auto d = GetDesktopSize();
+		return (float)d.x/(float)d.y;
+	}
+
 	WindowHandle PlatformWindows::MakeWindow(const WindowDesc& desc)
 	{
 		auto* win = SDL_CreateWindow(desc.title, desc.dimensions.x, desc.dimensions.y, 0);
