@@ -10,7 +10,7 @@ namespace Defenestrate
 
 	struct WindowDesc
 	{
-		char* title;
+		const char* title;
 		int2 dimensions;
 	};
 

@@ -82,7 +82,8 @@ void Game::StartApp()
 	instanceBufferSize = ROUNDUP(instanceBufferSize, 65536);
 	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 1, Defenestrate::UniformBuffer::BufferType::ShaderResource);
 
-	srand(time(0));
+	//srand(time(0));
+	srand(8);
 	instances.resize(maxInstances);
 	for (auto& data : instances)
 	{
