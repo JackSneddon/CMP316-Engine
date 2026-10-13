@@ -22,4 +22,5 @@ private:
 	uint32_t instanceBufferSize=1024;
 	uint32_t maxInstances = instanceBufferSize / sizeof(InstanceData);
 	uint32_t instanceCount = 0;
+	Defenestrate::PipelineStateRef pipelineState;
 };

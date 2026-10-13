@@ -11,7 +11,6 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Back End Renderer API wrapper #Rendering
-- [ ] Abstract pipline #Rendering
 
 
 ## Done
@@ -35,6 +34,7 @@ kanban-plugin: board
 - [ ] Render Command #Rendering
 - [ ] Renderer Interface Frontend #Rendering
 - [ ] Backend Draw calls #Rendering
+- [ ] Abstract pipline #Rendering
 - [ ] Backend GPU Upload #Rendering
 
 

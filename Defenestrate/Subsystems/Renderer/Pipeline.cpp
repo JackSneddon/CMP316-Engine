@@ -45,7 +45,7 @@ namespace Defenestrate
 
 
 
-	ShaderInputLayoutRef ShaderInputLayout::MakeInputLayout(InputLayoutDescription&& layout)
+	ShaderInputLayoutRef ShaderInputLayout::MakeInputLayout(InputLayoutDescription& layout)
 	{
 		switch (RendererBackend::GetAPI())
 		{
@@ -58,7 +58,7 @@ namespace Defenestrate
 			break;
 		}
 	}
-	PipelineStateRef PipelineState::MakePipeline(PipelineDescription&& desc, ShaderInputLayoutRef inputLayout)
+	PipelineStateRef PipelineState::MakePipeline(PipelineDescription& desc, ShaderInputLayoutRef inputLayout)
 	{
 		switch (RendererBackend::GetAPI())
 		{

@@ -15,9 +15,6 @@ namespace Defenestrate
 	struct RendererBackend_DX12::Impl
 	{
 		std::unique_ptr<ID3D12Fence> fence = nullptr;
-		std::unique_ptr<ID3D12RootSignature> rootSig = nullptr;
-		std::unique_ptr<ID3D12PipelineState> pipelineState = nullptr;
-		D3D12_ROOT_PARAMETER rootParameters[2];
 
 		HANDLE fenceEvent;
 		UINT fenceVal = 0;
@@ -38,8 +35,6 @@ namespace Defenestrate
 	RendererBackend_DX12::~RendererBackend_DX12()
 	{
 		impl->fence->Release();
-		impl->rootSig->Release();
-		impl->pipelineState->Release();
 	}
 
 	void RendererBackend_DX12::Init(std::shared_ptr<Platform> platformPtr)
@@ -100,126 +95,6 @@ namespace Defenestrate
 
 		impl->fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 		impl->fence.reset(fence);
-		
-
-		// root sig
-		impl->rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-		impl->rootParameters[0].Constants.Num32BitValues = 1;
-		impl->rootParameters[0].Constants.ShaderRegister = 0;
-		impl->rootParameters[0].Constants.RegisterSpace = 0;
-		impl->rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
-
-		impl->rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
-		impl->rootParameters[1].Descriptor.RegisterSpace = 0;
-		impl->rootParameters[1].Descriptor.ShaderRegister = 0;
-		impl->rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-
-		ID3D12RootSignature* rootSig = nullptr;
-		D3D12_ROOT_SIGNATURE_DESC rsd = {};
-		rsd.NumParameters = _countof(impl->rootParameters);
-		rsd.pParameters = impl->rootParameters;
-		rsd.NumStaticSamplers = 0;
-		rsd.pStaticSamplers = nullptr;
-		rsd.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
-
-		ID3DBlob* signatureBlob = nullptr;
-		ID3DBlob* errorBlob = nullptr;
-		hr = D3D12SerializeRootSignature(&rsd, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-		hr = device->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSig));
-		impl->rootSig.reset(rootSig);
-
-		if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };
-		if (errorBlob) { errorBlob->Release(); errorBlob = nullptr; };
-
-		// compile shaders
-		ID3DBlob* vertexShader = nullptr;
-		ID3DBlob* pixelShader = nullptr;
-		hr = D3DCompileFromFile(L"Shaders/vert.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "vs_5_1", 0, 0, &vertexShader, &errorBlob);
-		DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
-		hr = D3DCompileFromFile(L"Shaders/pix.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_1", 0, 0, &pixelShader, &errorBlob);
-		DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
-
-		if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };
-		if (errorBlob) { errorBlob->Release(); errorBlob = nullptr; };
-
-		// pipeline state
-		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
-		psoDesc.pRootSignature = rootSig;
-		psoDesc.VS.pShaderBytecode = vertexShader->GetBufferPointer();
-		psoDesc.VS.BytecodeLength = vertexShader->GetBufferSize();
-		psoDesc.PS.pShaderBytecode = pixelShader->GetBufferPointer();
-		psoDesc.PS.BytecodeLength = pixelShader->GetBufferSize();
-		psoDesc.SampleMask = UINT_MAX;
-
-		psoDesc.BlendState = {};
-		psoDesc.BlendState.AlphaToCoverageEnable = FALSE;
-		psoDesc.BlendState.IndependentBlendEnable = FALSE;
-		D3D12_RENDER_TARGET_BLEND_DESC defaultRTBDesc = {};
-		defaultRTBDesc.BlendEnable = FALSE;
-		defaultRTBDesc.LogicOpEnable = FALSE;
-		defaultRTBDesc.SrcBlend = D3D12_BLEND_ONE;
-		defaultRTBDesc.DestBlend = D3D12_BLEND_ZERO;
-		defaultRTBDesc.BlendOp = D3D12_BLEND_OP_ADD;
-		defaultRTBDesc.SrcBlendAlpha = D3D12_BLEND_ONE;
-		defaultRTBDesc.DestBlendAlpha = D3D12_BLEND_ZERO;
-		defaultRTBDesc.BlendOpAlpha = D3D12_BLEND_OP_ADD;
-		defaultRTBDesc.LogicOp = D3D12_LOGIC_OP_NOOP;
-		defaultRTBDesc.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
-		for (UINT i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; i++) {
-			psoDesc.BlendState.RenderTarget[i] = defaultRTBDesc;
-		}
-
-		psoDesc.RasterizerState = {};
-		psoDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
-		psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
-		psoDesc.RasterizerState.FrontCounterClockwise = TRUE;
-		psoDesc.RasterizerState.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
-		psoDesc.RasterizerState.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
-		psoDesc.RasterizerState.SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
-		psoDesc.RasterizerState.DepthClipEnable = TRUE;
-		psoDesc.RasterizerState.MultisampleEnable = FALSE;
-		psoDesc.RasterizerState.AntialiasedLineEnable = FALSE;
-		psoDesc.RasterizerState.ForcedSampleCount = 0;
-		psoDesc.RasterizerState.ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
-
-		psoDesc.DepthStencilState = {};
-		psoDesc.DepthStencilState.DepthEnable = FALSE;
-		psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
-		psoDesc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_GREATER;
-		psoDesc.DepthStencilState.StencilEnable = FALSE;
-		psoDesc.DepthStencilState.StencilReadMask = D3D12_DEFAULT_STENCIL_READ_MASK;
-		psoDesc.DepthStencilState.StencilWriteMask = D3D12_DEFAULT_STENCIL_WRITE_MASK;
-		psoDesc.DepthStencilState.FrontFace.StencilFailOp = D3D12_STENCIL_OP_KEEP;
-		psoDesc.DepthStencilState.FrontFace.StencilDepthFailOp = D3D12_STENCIL_OP_KEEP;
-		psoDesc.DepthStencilState.FrontFace.StencilPassOp = D3D12_STENCIL_OP_KEEP;
-		psoDesc.DepthStencilState.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
-		psoDesc.DepthStencilState.BackFace.StencilFailOp = D3D12_STENCIL_OP_KEEP;
-		psoDesc.DepthStencilState.BackFace.StencilDepthFailOp = D3D12_STENCIL_OP_KEEP;
-		psoDesc.DepthStencilState.BackFace.StencilPassOp = D3D12_STENCIL_OP_KEEP;
-		psoDesc.DepthStencilState.BackFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
-
-		/*D3D12_INPUT_ELEMENT_DESC elems[] = {
-			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
-		};
-		psoDesc.InputLayout = { elems, _countof(elems) };*/
-		psoDesc.InputLayout.NumElements = 0;
-		psoDesc.InputLayout.pInputElementDescs = nullptr;
-		psoDesc.IBStripCutValue = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED;
-		psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-		psoDesc.NumRenderTargets = 1;
-		psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
-		psoDesc.SampleDesc.Count = 1;
-		psoDesc.SampleDesc.Quality = 0;
-
-		ID3D12PipelineState* pipelineState = nullptr;
-		hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pipelineState));
-		DFS_ASSERT(SUCCEEDED(hr));
-		impl->pipelineState.reset(pipelineState);
-
-		vertexShader->Release();
-		vertexShader = nullptr;
-		pixelShader->Release();
-		pixelShader = nullptr;
 
 	}
 
@@ -237,10 +112,6 @@ namespace Defenestrate
 		hr = _context->commandList->Reset(_context->commandAllocator.get(), nullptr); DFS_ASSERT(SUCCEEDED(hr));
 
 		_context->commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		_context->commandList->SetGraphicsRootSignature(impl->rootSig.get());
-		_context->commandList->SetPipelineState(impl->pipelineState.get());
-		_context->commandList->SetGraphicsRoot32BitConstant(0, 0, 0);
-
 	}
 
 	void RendererBackend_DX12::Clear(const float4& colour)

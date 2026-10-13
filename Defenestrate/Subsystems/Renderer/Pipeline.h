@@ -8,7 +8,6 @@ namespace Defenestrate
 	// -=-=-=-=-=-=-=-= SHADER INPUT LAYOUT -=-=-=-=-=-=-=-= 
 	enum class ShaderElement
 	{
-		NONE,
 		RootConstant,
 		ConstantBuffer,
 		ShaderResource,
@@ -41,9 +40,8 @@ namespace Defenestrate
 		using ShaderInputLayoutRef = std::shared_ptr<ShaderInputLayout>;
 	public:
 		virtual ~ShaderInputLayout() = default;
-		DISABLE_COPY_MOVE(ShaderInputLayout)
 
-		static ShaderInputLayoutRef MakeInputLayout(InputLayoutDescription&& layout);
+		static ShaderInputLayoutRef MakeInputLayout(InputLayoutDescription& layout);
 	};
 	using ShaderInputLayoutRef = std::shared_ptr<ShaderInputLayout>;
 
@@ -52,9 +50,9 @@ namespace Defenestrate
 
 	enum class Cull
 	{
-		NONE = 0,
-		FRONT = 1,
-		BACK = 2,
+		NONE = 1,
+		FRONT = 2,
+		BACK = 3,
 	};
 
 	enum class Operation
@@ -254,13 +252,14 @@ namespace Defenestrate
 		bool multisampleEnabled = false;
 		bool antialiasedLineEnabled = false;
 
-		int forcedSampleCount = 0;
+		uint32_t forcedSampleCount = 0;
 		bool conservativeRaster = false; 
 	};
 
 	struct BlendDescription
 	{
 		bool aphaToCoverageEnabled = false;
+		bool blendEnabled = false;
 		bool logicOpEnabled = false;
 		Blend sourceBlend = Blend::ONE;
 		Blend destinationBlend = Blend::ZERO;
@@ -274,7 +273,7 @@ namespace Defenestrate
 	struct ShaderDescription
 	{
 		const wchar_t* fileName;
-		const wchar_t* entrypoint;
+		const char* entrypoint;
 	};
 
 	struct PipelineDescription
@@ -290,8 +289,8 @@ namespace Defenestrate
 		uint32_t sampleQuality = 0;
 
 		// shaders
-		ShaderDescription vertexShader; void SetVertexShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { vertexShader.fileName = fileName; vertexShader.entrypoint = entrypoint; };
-		ShaderDescription pixelShader; void SetPixelShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { pixelShader.fileName = fileName; pixelShader.entrypoint = entrypoint; };
+		ShaderDescription vertexShader; void SetVertexShader(const wchar_t* fileName, const char* entrypoint = "main") { vertexShader.fileName = fileName; vertexShader.entrypoint = entrypoint; };
+		ShaderDescription pixelShader; void SetPixelShader(const wchar_t* fileName, const char* entrypoint = "main") { pixelShader.fileName = fileName; pixelShader.entrypoint = entrypoint; };
 	};
 
 	class PipelineState
@@ -300,9 +299,10 @@ namespace Defenestrate
 	public:
 		virtual ~PipelineState() = default;
 
-		static PipelineStateRef MakePipeline(PipelineDescription&& desc, ShaderInputLayoutRef inputLayout);
-	protected:
-		ShaderInputLayoutRef inputLayout;
+		virtual void Bind() = 0;
+		virtual void UnBind() = 0;
+
+		static PipelineStateRef MakePipeline(PipelineDescription& desc, ShaderInputLayoutRef inputLayout);
 	};
 	using PipelineStateRef = std::shared_ptr<PipelineState>;
 

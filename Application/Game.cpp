@@ -94,6 +94,16 @@ void Game::StartApp()
 
 		data.transform = glm::translate(float3(1.f / (float)rand(), 1.f / (float)rand(), 1.f / (float)rand())) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3(1.f / (float)(rand() % 10)));
 	}
+
+	Defenestrate::InputLayoutDescription shaderLayout = {};
+	shaderLayout.AddRootConstant(1, 0);
+	shaderLayout.AddSRV(0);
+	
+	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
+	pipelineDesc.SetVertexShader(L"vert");
+	pipelineDesc.SetPixelShader(L"pix");
+
+	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
 }
 
 void Game::CloseApp()
@@ -112,6 +122,7 @@ void Game::OnPhysicsTick(const float& ft)
 void Game::OnRender()
 {
 	Defenestrate::RenderCommand::BeginFrame();
+	pipelineState->Bind();
 	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
 	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
 	instanceDataBuffer->Bind();
