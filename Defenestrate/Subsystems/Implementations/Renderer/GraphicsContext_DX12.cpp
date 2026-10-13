@@ -17,9 +17,6 @@ namespace Defenestrate
 	void GraphicsContext_DX12::Init()
 	{
 	}
-	void GraphicsContext_DX12::SwapBuffers()
-	{
-	}
 
 	std::weak_ptr<ID3D12Device> GraphicsContext_DX12::GetDevice()
 	{

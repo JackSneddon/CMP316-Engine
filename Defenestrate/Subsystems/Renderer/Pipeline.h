@@ -1,6 +1,7 @@
 #pragma once
 #include "Defenestrate/common.h"
 #include "Defenestrate/types.h"
+#include "Defenestrate/macros.h"
 
 namespace Defenestrate
 {
@@ -35,7 +36,18 @@ namespace Defenestrate
 		std::vector<ResourceDesc> inputs;
 	};
 
-	
+	class ShaderInputLayout
+	{
+		using ShaderInputLayoutRef = std::shared_ptr<ShaderInputLayout>;
+	public:
+		virtual ~ShaderInputLayout() = default;
+		DISABLE_COPY_MOVE(ShaderInputLayout)
+
+		static ShaderInputLayoutRef MakeInputLayout(InputLayoutDescription&& layout);
+	};
+	using ShaderInputLayoutRef = std::shared_ptr<ShaderInputLayout>;
+
+
 	// -=-=-=-=-=-=-=-= PIPELINE STATE DESCRIPTION -=-=-=-=-=-=-=-= 
 
 	enum class Cull
@@ -281,4 +293,17 @@ namespace Defenestrate
 		ShaderDescription vertexShader; void SetVertexShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { vertexShader.fileName = fileName; vertexShader.entrypoint = entrypoint; };
 		ShaderDescription pixelShader; void SetPixelShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { pixelShader.fileName = fileName; pixelShader.entrypoint = entrypoint; };
 	};
+
+	class PipelineState
+	{
+		using PipelineStateRef = std::shared_ptr<PipelineState>;
+	public:
+		virtual ~PipelineState() = default;
+
+		static PipelineStateRef MakePipeline(PipelineDescription&& desc, ShaderInputLayoutRef inputLayout);
+	protected:
+		ShaderInputLayoutRef inputLayout;
+	};
+	using PipelineStateRef = std::shared_ptr<PipelineState>;
+
 }

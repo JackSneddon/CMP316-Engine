@@ -13,7 +13,6 @@ namespace Defenestrate
 		virtual ~GraphicsContext_DX12();
 
 		virtual void Init() final override;
-		virtual void SwapBuffers() final override;
 
 		std::weak_ptr<ID3D12Device> GetDevice();
 		std::weak_ptr<ID3D12CommandQueue> GetCommandQueue();
