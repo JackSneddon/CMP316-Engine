@@ -11,8 +11,7 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Back End Renderer API wrapper #Rendering
-- [ ] Backend Draw calls #Rendering
-- [ ] Backend GPU Upload #Rendering
+- [ ] Abstract pipline #Rendering
 
 
 ## Done
@@ -35,6 +34,8 @@ kanban-plugin: board
 - [ ] Renderer API Abstraction layer interface #Rendering
 - [ ] Render Command #Rendering
 - [ ] Renderer Interface Frontend #Rendering
+- [ ] Backend Draw calls #Rendering
+- [ ] Backend GPU Upload #Rendering
 
 
 ## Subsystems/Services
@@ -44,6 +45,7 @@ kanban-plugin: board
 - [ ] Begin work on #Entities
 - [ ] Begin work on #Resources
 - [ ] Begin work on #Input
+- [ ] Wrap glm in #Mathematics
 
 
 ## Platform
