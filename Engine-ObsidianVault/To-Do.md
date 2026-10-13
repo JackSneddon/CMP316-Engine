@@ -10,6 +10,8 @@ kanban-plugin: board
 
 ## Doing
 
+- [ ] Texture Manager #Resources
+- [ ] Resource manager base #Resources
 - [ ] Back End Renderer API wrapper #Rendering
 - [ ] Texture support #Rendering
 

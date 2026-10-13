@@ -83,16 +83,16 @@ namespace Defenestrate
 #endif // _WIN32
 
 		platform = Platform::CreatePlatform();
-		renderer = RendererBackend::Create();
-		RenderCommand::Init(renderer);
+		auto renderBackend = RendererBackend::Create();
 
 		// INIT ALL SYSTEMS HERE
 		DFS_ASSERT(platform->Init(app->GetConfig()));
-		renderer->Init(platform);
+		renderBackend->Init(platform);
 
 		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);
-		serviceLocator.Register<RendererBackend>(renderer);
+		RenderCommand::Init(renderBackend);
+
 
 		DFS_INFO("Core initialised succesfully.")
 	}

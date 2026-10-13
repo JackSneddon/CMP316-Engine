@@ -29,7 +29,6 @@ namespace Defenestrate
 		bool running = false;
 
 		std::shared_ptr<Platform> platform;
-		std::shared_ptr<RendererBackend> renderer;
 		std::unique_ptr<App> app;
 
 	public:

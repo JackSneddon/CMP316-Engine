@@ -85,8 +85,8 @@ void Game::StartApp()
 	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
 	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
 
-	//srand(time(0));
-	srand(8);
+	srand(time(0));
+	//srand(8);
 	instances.resize(maxInstances);
 	for (auto& data : instances)
 	{
