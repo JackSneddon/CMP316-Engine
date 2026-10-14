@@ -14,6 +14,14 @@ set(SDL_STATIC OFF CACHE BOOL "Do not build static SDL3" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "Do not build SDL3 test support" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "Do not build SDL3 tests" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "Do not build SDL3 examples" FORCE)
+set(SDL3IMAGE_INSTALL OFF)
+set(BUILD_SHARED_LIBS OFF)
+set(SDL3IMAGE_AVIF OFF CACHE BOOL "" FORCE)
+set(SDL3IMAGE_JXL OFF CACHE BOOL "" FORCE)
+set(SDL3IMAGE_TIF OFF CACHE BOOL "" FORCE)
+set(SDL3IMAGE_WEBP OFF CACHE BOOL "" FORCE)
+set(SDL3IMAGE_SAMPLES OFF CACHE BOOL "" FORCE)
+set(SDL3IMAGE_TESTS OFF CACHE BOOL "" FORCE)
 
 # FetchContent will download SDL3 from the specified Git repository
 # and tag, and make it available for linking in our project.
@@ -22,6 +30,8 @@ set(SDL_EXAMPLES OFF CACHE BOOL "Do not build SDL3 examples" FORCE)
 
 FetchContent_Declare( SDL3 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git GIT_TAG release-3.4.16 GIT_SHALLOW TRUE )
 FetchContent_MakeAvailable(SDL3)
+FetchContent_Declare(SDL3_image GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git GIT_TAG release-3.4.8 GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(SDL3_image)
 
 FetchContent_Declare(
 	glm
@@ -33,6 +43,7 @@ FetchContent_MakeAvailable(glm)
 
 add_subdirectory(Defenestrate)
 target_link_libraries(Engine PRIVATE SDL3::SDL3)
+target_link_libraries(Engine PRIVATE SDL3_image::SDL3_image)
 target_link_libraries(Engine PUBLIC glm::glm)
 target_link_libraries(Engine PRIVATE d3d12.lib)
 target_link_libraries(Engine PRIVATE dxgi)
@@ -57,6 +68,11 @@ if(WIN32)
 	add_custom_target(StageRuntime
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different
 			$<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:Application>
+		VERBATIM)
+	add_dependencies(Application StageRuntime)
+	add_custom_target(StageRuntime
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different
+			$<TARGET_FILE:SDL3_image::SDL3_image> $<TARGET_FILE_DIR:Application>
 		VERBATIM)
 	add_dependencies(Application StageRuntime)
 endif()

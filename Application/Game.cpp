@@ -47,7 +47,7 @@ void Game::StartApp()
 	{
 		auto& sc = swapChains[2];
 		Defenestrate::WindowDesc winDesc = {};
-		winDesc.dimensions = { 1920,1080};
+		winDesc.dimensions = { 640,480};
 		winDesc.title = "I am a window in the middle for posterity";
 
 		Defenestrate::SwapChainDesc desc = {};
