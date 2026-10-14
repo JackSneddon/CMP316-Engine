@@ -1,9 +1,9 @@
 #pragma once
 #include "ResourceModule.h"
+#include "Defenestrate/Subsystems/Renderer/Texture.h"
 
 namespace Defenestrate
 {
-	using TextureID = unsigned int;
 	class TextureSubManager : public ResourceModule
 	{
 	public:
@@ -13,6 +13,6 @@ namespace Defenestrate
 		virtual void* Get(ResourceHandle handle) override = 0;
 
 	protected:
-		std::map<ResourceHandle, TextureID> registry;
+		std::map<ResourceHandle, TextureRef> registry;
 	};
 }
