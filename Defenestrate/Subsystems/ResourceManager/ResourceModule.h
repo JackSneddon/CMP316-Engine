@@ -14,7 +14,7 @@ namespace Defenestrate
 	public:
 		virtual ~ResourceModule() = default;
 
-		virtual ResourceHandle Load(const char* name, const wchar_t* filepath) = 0;
+		virtual ResourceHandle Load(const char* name, const char* filepath) = 0;
 		virtual void* Get(ResourceHandle handle) = 0;
 		void* Get(const char* name) { return Get(MakeHandle(name)); }
 	protected:

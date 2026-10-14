@@ -8,7 +8,10 @@ namespace Defenestrate
 	public:
 		TextureSubManager_Window();
 
-		virtual ResourceHandle Load(const char* name, const wchar_t* filepath) override final;
+		virtual ResourceHandle Load(const char* name, const char* filepath) override final;
 		virtual void* Get(ResourceHandle handle) override final;
+
+	private:
+		DataFormat SDLFormatToDFS(uint32_t sdl);
 	};
 }

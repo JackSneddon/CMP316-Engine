@@ -6,12 +6,60 @@ namespace Defenestrate
 	TextureSubManager_Window::TextureSubManager_Window()
 	{
 	}
-	ResourceHandle TextureSubManager_Window::Load(const char* name, const wchar_t* filepath)
+	ResourceHandle TextureSubManager_Window::Load(const char* name, const char* filepath)
 	{
-		return ResourceHandle();
+		ResourceHandle handle = MakeHandle(name);
+		SDL_Surface* surface = IMG_Load(filepath);
+		DFS_ASSERT(surface, "Failed to load texture, is the filepath correct?");
+
+		TextureDescription desc;
+		desc.dimensions = { surface->w, surface->h };
+		desc.rawTexture = (void*)surface;
+		desc.pitch = surface->pitch;
+		desc.format = SDLFormatToDFS(surface->format);
+
+		registry[handle] = Texture::CreateTexture(desc);
+
+		return handle;
 	}
+
 	void* TextureSubManager_Window::Get(ResourceHandle handle)
 	{
-		return nullptr;
+		auto it = registry.find(handle);
+		if (it == registry.end())
+		{
+			DFS_ERROR("Requested texture could not be found from the handle (%i) provided! Did you provide the wrong one?", handle);
+			return nullptr;
+		}
+
+		//TODO: change resource manager to return shared ptrs
+		return it->second.get();
+	}
+
+	DataFormat TextureSubManager_Window::SDLFormatToDFS(uint32_t sdl)
+	{
+        switch (sdl) {
+        case SDL_PIXELFORMAT_RGBA8888:
+            return DataFormat::R8G8B8A8_UNORM; // 32-bit RGBA
+        case SDL_PIXELFORMAT_ARGB8888:
+            return DataFormat::B8G8R8A8_UNORM; // 32-bit BGRA
+        case SDL_PIXELFORMAT_RGBX8888:
+            return DataFormat::R8G8B8A8_UNORM; // Alpha ignored
+        case SDL_PIXELFORMAT_BGRX8888:
+            return DataFormat::B8G8R8X8_UNORM; // Alpha ignored
+        case SDL_PIXELFORMAT_RGB565:
+            return DataFormat::B5G6R5_UNORM;
+        case SDL_PIXELFORMAT_BGR565:
+            return DataFormat::B5G6R5_UNORM; // Same bit layout
+        case SDL_PIXELFORMAT_RGBA4444:
+            return DataFormat::B4G4R4A4_UNORM;
+        case SDL_PIXELFORMAT_ABGR4444:
+            return DataFormat::B4G4R4A4_UNORM; // Needs swizzle
+        case SDL_PIXELFORMAT_INDEX8:
+            // No direct DXGI format; requires palette expansion
+            return DataFormat::UNKNOWN;
+        default:
+            return DataFormat::UNKNOWN; // Unsupported or needs conversion
+        }
 	}
 }

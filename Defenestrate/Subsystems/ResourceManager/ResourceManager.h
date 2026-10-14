@@ -37,7 +37,7 @@ namespace Defenestrate
 		/// <param name="filepath">Path from working directory to file.</param>
 		/// <returns>A handle to request the resource with.</returns>
 		template <typename T>
-		ResourceHandle Load(const char* name, const wchar_t* filepath)
+		ResourceHandle Load(const char* name, const char* filepath)
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 			static_assert(it != subManagers.end(), "The requested resource does not have an associated sub manager");
