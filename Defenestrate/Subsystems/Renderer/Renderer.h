@@ -6,7 +6,6 @@
 #include "Buffer.h"
 #include "FrameBuffer.h"
 #include "GraphicsContext.h"
-#include "Shader.h"
 #include "SwapChain.h"
 #include "UniformBuffer.h"
 #include "VertexArray.h"

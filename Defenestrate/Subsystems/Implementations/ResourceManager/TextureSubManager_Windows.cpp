@@ -12,11 +12,18 @@ namespace Defenestrate
 		SDL_Surface* surface = IMG_Load(filepath);
 		DFS_ASSERT(surface, "Failed to load texture, is the filepath correct?");
 
+		if (SDLFormatToDFS(surface->format) != DataFormat::R8G8B8A8_UNORM)
+		{
+			SDL_ConvertSurface(surface, SDL_PIXELFORMAT_RGBA8888);
+		}
+
 		TextureDescription desc;
 		desc.dimensions = { surface->w, surface->h };
 		desc.rawTexture = (void*)surface;
 		desc.pitch = surface->pitch;
-		desc.format = SDLFormatToDFS(surface->format);
+		desc.format = DataFormat::R8G8B8A8_UNORM;
+
+		
 
 		registry[handle] = Texture::CreateTexture(desc);
 
