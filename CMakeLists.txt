@@ -14,14 +14,15 @@ set(SDL_STATIC OFF CACHE BOOL "Do not build static SDL3" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "Do not build SDL3 test support" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "Do not build SDL3 tests" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "Do not build SDL3 examples" FORCE)
-set(SDL3IMAGE_INSTALL OFF)
+set(SDLIMAGE_INSTALL OFF)
 set(BUILD_SHARED_LIBS OFF)
-set(SDL3IMAGE_AVIF OFF CACHE BOOL "" FORCE)
-set(SDL3IMAGE_JXL OFF CACHE BOOL "" FORCE)
-set(SDL3IMAGE_TIF OFF CACHE BOOL "" FORCE)
-set(SDL3IMAGE_WEBP OFF CACHE BOOL "" FORCE)
-set(SDL3IMAGE_SAMPLES OFF CACHE BOOL "" FORCE)
-set(SDL3IMAGE_TESTS OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_AVIF OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_JXL OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_TIF OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_WEBP OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_SAMPLES OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_TESTS OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_TESTS OFF CACHE BOOL "" FORCE)
 
 # FetchContent will download SDL3 from the specified Git repository
 # and tag, and make it available for linking in our project.
@@ -68,11 +69,6 @@ if(WIN32)
 	add_custom_target(StageRuntime
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different
 			$<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:Application>
-		VERBATIM)
-	add_dependencies(Application StageRuntime)
-	add_custom_target(StageRuntime
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different
-			$<TARGET_FILE:SDL3_image::SDL3_image> $<TARGET_FILE_DIR:Application>
 		VERBATIM)
 	add_dependencies(Application StageRuntime)
 endif()
