@@ -3,7 +3,7 @@
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 #include <string.h>
 #include <d3dcompiler.h>
-
+#include "Texture_DX12.h"
 
 namespace Defenestrate
 {
@@ -204,6 +204,8 @@ namespace Defenestrate
     void PipelineState_DX12::Bind()
     {
         auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock();
+        ID3D12DescriptorHeap* heaps[] = { Texture_DX12::Heap() };
+        cmdList->SetDescriptorHeaps(1, heaps);
         cmdList->SetGraphicsRootSignature(shaderInputLayout->rootSig);
         cmdList->SetPipelineState(pipelineState);
 
