@@ -104,21 +104,32 @@ void Game::StartApp()
 
 	// create default texture
 	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
-	defaultTextureHandle = resourceManager->Load<Defenestrate::Texture>("DefaultTexture", "Resources/Textures/default.png");
-	uint32_t textureIndex = resourceManager->Get<Defenestrate::Texture>(defaultTextureHandle)->heapIndex;
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("DefaultTexture", "Resources/Textures/default.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("ant", "Resources/Textures/antIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("caterpillar", "Resources/Textures/caterpillarIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("cicada", "Resources/Textures/cicadaIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("earwig", "Resources/Textures/earwigIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("jewelWaps", "Resources/Textures/jewelWaspIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mantis", "Resources/Textures/mantisIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Resources/Textures/mudDauberIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Resources/Textures/slaterIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Resources/Textures/stickInsectIcon.png"));
+	
 
 	srand(time(0));
 	//srand(8);
 	instances.resize(maxInstances);
+	int j = 0;
 	for (auto& data : instances)
 	{
-		data.textureID = textureIndex;
+		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[j++ % textureHandles.size()])->heapIndex;
+
 		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f);
 		data.colour.r /= 255.f;
 		data.colour.g /= 255.f;
 		data.colour.b /= 255.f;
 
-		data.transform = glm::translate(float3(1.f / (float)rand(), 1.f / (float)rand(), 1.f / (float)rand())) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3(1.f / (float)(rand() % 10)));
+		data.transform = glm::translate(float3((rand() % 15) -7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
 	}
 
 	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
@@ -156,6 +167,7 @@ void Game::OnRender()
 			if (instanceCount >= maxInstances) return;
 			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
 			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
+			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
 
 			instanceCount++;
 		}
