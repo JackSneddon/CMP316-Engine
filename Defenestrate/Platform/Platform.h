@@ -72,12 +72,6 @@ namespace Defenestrate
 		virtual float GetDesktopAspectRatio() = 0;
 	protected: // OS and creatiion
 		static OS os;
-
-		/// <summary>
-		/// Query the current OS platform selected.
-		/// </summary>
-		/// <returns>OS enum</returns>
-		static OS GetOS();
 		/// <summary>
 		/// Set the platform that should be created.
 		/// </summary>
@@ -88,6 +82,12 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>The correct platform for the current OS</returns>
 		static std::shared_ptr<Platform> CreatePlatform();
+	public:
+		/// <summary>
+		/// Query the current OS platform selected.
+		/// </summary>
+		/// <returns>OS enum</returns>
+		static OS GetOS();
 	public: // Window management
 		/// <summary>
 		/// Creates a new window.

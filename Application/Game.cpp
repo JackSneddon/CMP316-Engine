@@ -10,6 +10,22 @@ void Game::StartApp()
 {
 	App::StartApp();
 
+
+
+	Defenestrate::InputLayoutDescription shaderLayout = {};
+	shaderLayout.AddRootConstant(1, 0);
+	shaderLayout.AddSRV(0);
+	shaderLayout.AddCBV(1);
+	shaderLayout.AddStaticSampler(0, false, Defenestrate::TextureAddressMode::WRAP);
+	
+	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
+	pipelineDesc.SetVertexShader(L"vert");
+	pipelineDesc.SetPixelShader(L"pix");
+
+	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
+
+
+
 	// create a swap chain for each window
 	swapChains.resize(3);
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
@@ -47,7 +63,7 @@ void Game::StartApp()
 	{
 		auto& sc = swapChains[2];
 		Defenestrate::WindowDesc winDesc = {};
-		winDesc.dimensions = { 640,480};
+		winDesc.dimensions = { 640,480 };
 		winDesc.title = "I am a window in the middle for posterity";
 
 		Defenestrate::SwapChainDesc desc = {};
@@ -56,7 +72,7 @@ void Game::StartApp()
 		desc.windowHandle = platform->MakeWindow(winDesc);
 		desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
 
-		platform->MoveWindowTo(desc.windowHandle, {100,100});
+		platform->MoveWindowTo(desc.windowHandle, { 100,100 });
 
 		sc = Defenestrate::SwapChain::CreateSwapChain(desc);
 		sc->SetScissor(monitorDim / 2, winDesc.dimensions);
@@ -85,12 +101,19 @@ void Game::StartApp()
 	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
 	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
 
+
+	// create default texture
+	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
+	defaultTextureHandle = resourceManager->Load<Defenestrate::Texture>("DefaultTexture", "Resources/Textures/default.png");
+	uint32_t textureIndex = resourceManager->Get<Defenestrate::Texture>(defaultTextureHandle)->heapIndex;
+
 	srand(time(0));
 	//srand(8);
 	instances.resize(maxInstances);
 	for (auto& data : instances)
 	{
-		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f); 
+		data.textureID = textureIndex;
+		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f);
 		data.colour.r /= 255.f;
 		data.colour.g /= 255.f;
 		data.colour.b /= 255.f;
@@ -100,17 +123,6 @@ void Game::StartApp()
 
 	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
 	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-
-	Defenestrate::InputLayoutDescription shaderLayout = {};
-	shaderLayout.AddRootConstant(1, 0);
-	shaderLayout.AddSRV(0);
-	shaderLayout.AddCBV(1);
-	
-	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
-	pipelineDesc.SetVertexShader(L"vert");
-	pipelineDesc.SetPixelShader(L"pix");
-
-	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
 }
 
 void Game::CloseApp()

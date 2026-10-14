@@ -3,10 +3,10 @@
 
 namespace Defenestrate
 {
-	class TextureSubManager_Window final : public TextureSubManager
+	class TextureSubManager_Windows final : public TextureSubManager
 	{
 	public:
-		TextureSubManager_Window();
+		TextureSubManager_Windows();
 
 		virtual ResourceHandle Load(const char* name, const char* filepath) override final;
 		virtual void* Get(ResourceHandle handle) override final;

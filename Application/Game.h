@@ -27,4 +27,5 @@ private:
 	uint32_t frameDataBufferSize = 0;
 	FrameData frameData;
 	
+	Defenestrate::ResourceHandle defaultTextureHandle;
 };

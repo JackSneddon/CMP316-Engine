@@ -1,7 +1,7 @@
 #pragma once
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
-#include <Defenestrate/../Shaders/RendererCommon.h>
+#include <Defenestrate/../Resources/Shaders/RendererCommon.h>
 
 namespace Defenestrate
 {

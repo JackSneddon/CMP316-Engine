@@ -3,10 +3,10 @@
 
 namespace Defenestrate
 {
-	TextureSubManager_Window::TextureSubManager_Window()
+	TextureSubManager_Windows::TextureSubManager_Windows()
 	{
 	}
-	ResourceHandle TextureSubManager_Window::Load(const char* name, const char* filepath)
+	ResourceHandle TextureSubManager_Windows::Load(const char* name, const char* filepath)
 	{
 		ResourceHandle handle = MakeHandle(name);
 		SDL_Surface* loaded = IMG_Load(filepath);
@@ -30,7 +30,7 @@ namespace Defenestrate
 		return handle;
 	}
 
-	void* TextureSubManager_Window::Get(ResourceHandle handle)
+	void* TextureSubManager_Windows::Get(ResourceHandle handle)
 	{
 		auto it = registry.find(handle);
 		if (it == registry.end())
@@ -43,7 +43,7 @@ namespace Defenestrate
 		return it->second.get();
 	}
 
-	DataFormat TextureSubManager_Window::SDLFormatToDFS(uint32_t sdl)
+	DataFormat TextureSubManager_Windows::SDLFormatToDFS(uint32_t sdl)
 	{
         switch (sdl) {
         case SDL_PIXELFORMAT_RGBA8888:

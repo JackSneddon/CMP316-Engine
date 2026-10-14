@@ -45,8 +45,8 @@ namespace Defenestrate
 	{
 		samplers.emplace_back(
 			register_,
-			smoothSample,
-			addressMode
+			addressMode,
+			smoothSample
 		);
 	}
 

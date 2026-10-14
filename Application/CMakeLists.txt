@@ -3,9 +3,14 @@ target_sources(Application PRIVATE
 "Configuration.cpp"
 Game.cpp
  "Game.h"
-"../Shaders/RendererCommon.h")
+"../Resources/Shaders/RendererCommon.h")
 
  
 # Copy shaders
-file(REMOVE_RECURSE $<TARGET_FILE_DIR:Application>/Shaders)
-add_custom_command(TARGET Application POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/Shaders $<TARGET_FILE_DIR:Application>/Shaders)
+add_custom_target(CopyResources ALL
+    COMMAND ${CMAKE_COMMAND} -E rm -rf $<TARGET_FILE_DIR:Application>/Resources
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/Resources
+            $<TARGET_FILE_DIR:Application>/Resources
+    VERBATIM)
+add_custom_command(TARGET Application POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/Resources/ $<TARGET_FILE_DIR:Application>/Resources/)

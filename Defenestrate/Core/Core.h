@@ -2,6 +2,7 @@
 #include "Defenestrate/macros.h"
 #include "Defenestrate/Platform/Platform.h"
 #include "Defenestrate/Core/ServiceLocator.h"
+#include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
 #include <memory>
 
 //TODO: REMOVE THIS
@@ -29,6 +30,7 @@ namespace Defenestrate
 		bool running = false;
 
 		std::shared_ptr<Platform> platform;
+		std::shared_ptr<ResourceManager> resourceManager;
 		std::unique_ptr<App> app;
 
 	public:

@@ -14,3 +14,5 @@
 #include "Defenestrate/Platform/Platform.h"
 #include "Defenestrate/Application/App.h"
 #include "Defenestrate/Subsystems/Renderer/Renderer.h"
+#include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
+#include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"

@@ -7,6 +7,7 @@
 #include <Defenestrate/types.h>
 
 #define SEMANTIC(name) ;
+#define nointerpolation 
 
 #else // hlsl
 
@@ -36,7 +37,7 @@ static float2 QuadOffset[6] =
 
 struct InstanceData
 {
-	//uint textureID;
+	uint textureID;
 	float4 colour;
 
 	/*float2 UVScale;
@@ -61,7 +62,7 @@ struct VS_OUT
 	float4 pos SEMANTIC(SV_POSITION)
 	float3 worldPos SEMANTIC(WORLD)
 	float2 UV SEMANTIC(TEXCOORD)
-	int instanceID SEMANTIC(SV_InstanceID)
+	nointerpolation int instanceID SEMANTIC(SV_InstanceID)
 };
 
 #endif

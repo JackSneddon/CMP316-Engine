@@ -11,10 +11,10 @@ namespace Defenestrate
 	class ResourceManager
 	{
 		friend class Core;
-	protected:
-		ResourceManager() = default;
+	public:
 		~ResourceManager() = default;
-
+		ResourceManager() = default;
+	protected:
 		void Init();
 	public:
 		/// <summary>
@@ -26,7 +26,7 @@ namespace Defenestrate
 		template<typename M, typename R> requires std::derived_from<M, ResourceModule>
 		void RegisterSubManager(std::shared_ptr<M> subman)
 		{
-			subManagers[std::type_index(typeid(R))] = M;
+			subManagers[std::type_index(typeid(R))] = std::reinterpret_pointer_cast<ResourceModule>(subman);
 		}
 
 		/// <summary>
@@ -40,8 +40,11 @@ namespace Defenestrate
 		ResourceHandle Load(const char* name, const char* filepath)
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
-			static_assert(it != subManagers.end(), "The requested resource does not have an associated sub manager");
-			if (it == subManagers.end()) return nullptr;
+			if (it == subManagers.end())
+			{
+				Defenestrate::LogOutput(LogLevelError, "Resource creation failed. No resource manager found for resource: %s", typeid(T).name());;
+				return 0u;
+			}
 
 			return it->second->Load(name, filepath);
 		}
@@ -56,8 +59,12 @@ namespace Defenestrate
 		T* Get(ResourceHandle handle)
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
-			static_assert(it != subManagers.end(), "The requested resource does not have an associated sub manager");
-			if (it == subManagers.end()) return nullptr;
+			
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Resource fetch failed. No resource manager found for resource: %s", typeid(T).name());
+				return 0u;
+			}
 
 			return (T*)it->second->Get(handle);
 		}

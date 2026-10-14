@@ -10,6 +10,7 @@ namespace Defenestrate
 		auto* sdlSurface = (SDL_Surface*)desc.rawTexture;
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 		auto commandList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
+		auto commandQueue = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandQueue();
 		HRESULT hr;
 
 		D3D12_HEAP_PROPERTIES defaultHeap = { D3D12_HEAP_TYPE_DEFAULT };
@@ -43,7 +44,7 @@ namespace Defenestrate
 		bd.SampleDesc.Count = 1;
 		bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-		hr = device.lock()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&upload)));
+		hr = device.lock()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&upload));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 		// copy
@@ -67,15 +68,37 @@ namespace Defenestrate
 		srcLoc.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
 		srcLoc.PlacedFootprint = footprint;
 
-		commandList.lock()->CopyTextureRegion(&dst, 0, 0, 0, &srcLoc, nullptr);
+		ID3D12CommandAllocator* alloc = nullptr;
+		ID3D12GraphicsCommandList* list = nullptr;
+		device.lock()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&alloc));
+		device.lock()->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc, nullptr, IID_PPV_ARGS(&list)); // starts in recording state
 
+		list->CopyTextureRegion(&dst, 0, 0, 0, &srcLoc, nullptr);
 		D3D12_RESOURCE_BARRIER b = {};
 		b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 		b.Transition.pResource = tex;
 		b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 		b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
 		b.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-		commandList.lock()->ResourceBarrier(1, &b);
+		list->ResourceBarrier(1, &b);
+		list->Close();
+
+		ID3D12CommandList* lists[] = { list };
+		commandQueue.lock()->ExecuteCommandLists(1, lists);
+
+		ID3D12Fence* fence = nullptr;
+		device.lock()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
+		HANDLE ev = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+		commandQueue.lock()->Signal(fence, 1);
+		fence->SetEventOnCompletion(1, ev);
+		WaitForSingleObject(ev, INFINITE);
+		CloseHandle(ev);
+
+		fence->Release(); list->Release(); alloc->Release();
+		upload->Release(); upload = nullptr; // safe now that the GPU has finished
+
+
+
 
 		// make srv
 		if (!freelist.empty())
@@ -84,7 +107,7 @@ namespace Defenestrate
 			freelist.pop_back();
 			heapIndex = i;
 		}
-		else if (next > capacity) { DFS_WARN("Texture Descriptor heap is full! stop adding textures!") return; }
+		else if (next >= capacity) { DFS_WARN("Texture Descriptor heap is full! stop adding textures!") return; }
 		else { heapIndex = next++; }
 
 
@@ -120,7 +143,6 @@ namespace Defenestrate
 	void Texture_DX12::Init()
 	{
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
-		auto commandList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
 		HRESULT hr;
 
 		D3D12_DESCRIPTOR_HEAP_DESC desc = {};
@@ -131,6 +153,7 @@ namespace Defenestrate
 		hr = device.lock()->CreateDescriptorHeap(&desc, IID_PPV_ARGS(&heap));
 		DFS_ASSERT(SUCCEEDED(hr));
 
+		firstTextureCreated = true;
 		increment = device.lock()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 		cpuStart = heap->GetCPUDescriptorHandleForHeapStart();
 	}

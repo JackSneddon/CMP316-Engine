@@ -2,8 +2,8 @@
 #include "GraphicsContext_DX12.h"
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 #include <string.h>
-#include <d3dcompiler.h>
 #include "Texture_DX12.h"
+#include <filesystem>
 
 namespace Defenestrate
 {
@@ -54,25 +54,26 @@ namespace Defenestrate
             desc.MaxLOD = D3D12_FLOAT32_MAX;
             desc.ShaderRegister = sampler.register_;
             desc.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-
+            staticSamplers.emplace_back(desc);
         }
 
         D3D12_ROOT_SIGNATURE_DESC desc = {};
-        desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT | D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED;
+        desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+        desc.Flags |= D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED;
 
   
         desc.NumParameters = rootParams.size();
         desc.pParameters = rootParams.data();
 
         desc.NumStaticSamplers = staticSamplers.size();
-        desc.pStaticSamplers = staticSamplers.data();
+        desc.pStaticSamplers = staticSamplers.size() > 0 ? staticSamplers.data() : nullptr;
 
         ID3DBlob* signatureBlob = nullptr;
         ID3DBlob* errorBlob = nullptr;
-        hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-        DFS_ASSERT(SUCCEEDED(hr));
+        hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1_0, &signatureBlob, &errorBlob);
+        DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
         hr = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice().lock()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSig));
-        DFS_ASSERT(SUCCEEDED(hr));
+        DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
         if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };
         if (errorBlob) { errorBlob->Release(); errorBlob = nullptr; };
@@ -90,21 +91,19 @@ namespace Defenestrate
 
 
         // compile shaders
-        ID3DBlob* signatureBlob = nullptr;
-        ID3DBlob* errorBlob = nullptr;
-        ID3DBlob* vertexShader = nullptr;
-        ID3DBlob* pixelShader = nullptr;
+        IDxcBlob* vertexShader = nullptr;
+        IDxcBlob* pixelShader = nullptr;
 
-        std::wstring path(desc.vertexShader.fileName); path = L"Shaders/" + path + L".hlsl";
-        hr = D3DCompileFromFile(path.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, desc.vertexShader.entrypoint, "vs_5_1", 0, 0, &vertexShader, &errorBlob);
-        DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
+        std::wstring path(desc.vertexShader.fileName); path = L"Resources/Shaders/" + path + L".hlsl";
+        vertexShader = CompileShader(path.c_str(), desc.vertexShader.entrypoint, L"vs_6_6");
+        //hr = D3DCompileFromFile(path.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, desc.vertexShader.entrypoint, "vs_6_6", 0, 0, &vertexShader, &errorBlob);
+        //DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
-        path = desc.pixelShader.fileName; path = L"Shaders/" + path + L".hlsl";
-        hr = D3DCompileFromFile(path.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, desc.pixelShader.entrypoint, "ps_5_1", 0, 0, &pixelShader, &errorBlob);
-        DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
+        path = desc.pixelShader.fileName; path = L"Resources/Shaders/" + path + L".hlsl";
+        pixelShader = CompileShader(path.c_str(), desc.pixelShader.entrypoint, L"ps_6_6");
+        //hr = D3DCompileFromFile(path.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, desc.pixelShader.entrypoint, "ps_6_6", 0, 0, &pixelShader, &errorBlob);
+        //DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
-        if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };
-        if (errorBlob) { errorBlob->Release(); errorBlob = nullptr; };
 
         D3D12_GRAPHICS_PIPELINE_STATE_DESC psDesc = {};        
 
@@ -213,5 +212,51 @@ namespace Defenestrate
 
     void PipelineState_DX12::UnBind()
     {
+    }
+
+
+    IDxcBlob* PipelineState_DX12::CompileShader(const std::wstring& path, const std::wstring& entry, const std::wstring& target)
+    {
+        IDxcUtils* utils;
+        IDxcCompiler3* compiler;
+        HRESULT hr;
+        DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&utils));
+        DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&compiler));
+
+        std::filesystem::path shaderPath(path);
+        std::wstring includeDir = shaderPath.parent_path().wstring();
+
+        IDxcIncludeHandler* includes;
+        utils->CreateDefaultIncludeHandler(&includes);
+
+        IDxcBlobEncoding* source;
+        hr = utils->LoadFile(path.c_str(), nullptr, &source);
+        DFS_ASSERT_MSG(SUCCEEDED(hr), "Failed to load shader file");
+
+        DxcBuffer buf = { source->GetBufferPointer(), source->GetBufferSize(), DXC_CP_ACP };
+
+        LPCWSTR args[] = { L"-E", entry.c_str(), L"-T", target.c_str(), L"-I", includeDir.c_str()};
+
+        IDxcResult* result;
+        compiler->Compile(&buf, args, _countof(args), includes, IID_PPV_ARGS(&result));
+
+        IDxcBlobUtf8* errors;
+        result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&errors), nullptr);
+        if (errors && errors->GetStringLength() > 0) DFS_ERROR("Error compiling shader: %s", errors->GetStringPointer());
+
+        result->GetStatus(&hr);
+        DFS_ASSERT_MSG(SUCCEEDED(hr), "Shader compile failed");
+
+        IDxcBlob* object;
+        result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&object), nullptr);
+
+        utils->Release();
+        compiler->Release();
+        includes->Release();
+        source->Release();
+        result->Release();
+        errors->Release();
+
+        return object;   // GetBufferPointer()/GetBufferSize() go into the PSO desc
     }
 }

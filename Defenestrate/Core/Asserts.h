@@ -1,7 +1,7 @@
 #pragma once
 
 
-#ifdef DEBUG
+#ifdef _DEBUG
 #define DFS_ASSERTIONS_ENABLED
 #endif
 
@@ -23,7 +23,7 @@ namespace Defenestrate {void ReportAssertionFailure(const char* expression, cons
 #else
 
 #define DFS_ASSERT(expr)
-#define DFS_ASSERT_MSG(expr)
+#define DFS_ASSERT_MSG(expr, msg)
 #define DFS_DEBUG_BREAK()
 
 #endif // DFS_ASSERTIONS_ENABLED

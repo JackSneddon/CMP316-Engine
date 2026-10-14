@@ -8,6 +8,8 @@
 #include <dxgi1_6.h>
 #include <d3dcompiler.h>
 
+//#define USE_DEBUG_LAYER
+
 namespace Defenestrate
 {
 
@@ -44,14 +46,22 @@ namespace Defenestrate
 		context = GraphicsContext::CreateContext();
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 
-		//ID3D12Debug* debug = nullptr;
-		//if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debug))))
-		//	debug->EnableDebugLayer();
+#ifdef USE_DEBUG_LAYER
+		ID3D12Debug* debug = nullptr;
+		if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debug))))
+			debug->EnableDebugLayer();
+#endif // USE_DEBUG_LAYER
+
 
 		// create device, virtual GPU representation
 		ID3D12Device* device = nullptr;
 		hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
 		_context->device.reset(device);
+
+		/*ID3D12InfoQueue* iq = nullptr;
+		if (SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&iq)))) {
+			iq->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, TRUE);
+		}*/
 
 		// create command queue, used to decide order commands should execute
 		ID3D12CommandQueue* commandQueue = nullptr;
@@ -278,22 +288,26 @@ namespace Defenestrate
 			WaitForSingleObject(impl->fenceEvent, INFINITE);
 		}
 
-		//ID3D12InfoQueue* iq = nullptr;
-		//_context->device->QueryInterface(IID_PPV_ARGS(&iq));
-		//UINT64 n = iq->GetNumStoredMessages();
-		//for (UINT64 i{}; i < n; i++)
-		//{
-		//	SIZE_T len = 0;
-		//	iq->GetMessage(i, nullptr, &len);
-		//	auto* msg = (D3D12_MESSAGE*)malloc(len);
-		//	iq->GetMessage(i, msg, &len);
-		//	DFS_DEBUG("... %s", msg->pDescription);
-		//	free(msg);
-		//}
+#ifdef USE_DEBUG_LAYER
+
+		ID3D12InfoQueue* iq = nullptr;
+		_context->device->QueryInterface(IID_PPV_ARGS(&iq));
+		UINT64 n = iq->GetNumStoredMessages();
+		for (UINT64 i{}; i < n; i++)
+		{
+			SIZE_T len = 0;
+			iq->GetMessage(i, nullptr, &len);
+			auto* msg = (D3D12_MESSAGE*)malloc(len);
+			iq->GetMessage(i, msg, &len);
+			DFS_DEBUG("... %s", msg->pDescription);
+			free(msg);
+		}
+#endif
 	}
 
 	std::shared_ptr<GraphicsContext> RendererBackend_DX12::GetContext()
 	{
 		return context;
 	}
+
 }

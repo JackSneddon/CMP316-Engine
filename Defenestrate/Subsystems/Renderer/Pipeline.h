@@ -290,7 +290,7 @@ namespace Defenestrate
 	struct ShaderDescription
 	{
 		const wchar_t* fileName;
-		const char* entrypoint;
+		const wchar_t* entrypoint;
 	};
 
 	struct PipelineDescription
@@ -306,8 +306,8 @@ namespace Defenestrate
 		uint32_t sampleQuality = 0;
 
 		// shaders
-		ShaderDescription vertexShader; void SetVertexShader(const wchar_t* fileName, const char* entrypoint = "main") { vertexShader.fileName = fileName; vertexShader.entrypoint = entrypoint; };
-		ShaderDescription pixelShader; void SetPixelShader(const wchar_t* fileName, const char* entrypoint = "main") { pixelShader.fileName = fileName; pixelShader.entrypoint = entrypoint; };
+		ShaderDescription vertexShader; void SetVertexShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { vertexShader.fileName = fileName; vertexShader.entrypoint = entrypoint; };
+		ShaderDescription pixelShader; void SetPixelShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { pixelShader.fileName = fileName; pixelShader.entrypoint = entrypoint; };
 	};
 
 	class PipelineState

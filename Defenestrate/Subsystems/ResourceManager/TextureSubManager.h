@@ -12,6 +12,7 @@ namespace Defenestrate
 		virtual ResourceHandle Load(const char* name, const char* filepath) override = 0;
 		virtual void* Get(ResourceHandle handle) override = 0;
 
+		static std::shared_ptr<TextureSubManager> CreateManager();
 	protected:
 		std::map<ResourceHandle, TextureRef> registry;
 	};

@@ -2,6 +2,7 @@
 #include "Defenestrate/Subsystems/Renderer/Pipeline.h"
 #include <d3d12.h>
 #include <dxgi1_6.h>
+#include <dxcapi.h>
 
 namespace Defenestrate
 {
@@ -17,6 +18,7 @@ namespace Defenestrate
 		ID3D12RootSignature* rootSig = nullptr;
 		std::vector<D3D12_ROOT_PARAMETER> rootParams;
 		std::vector<D3D12_STATIC_SAMPLER_DESC> staticSamplers;
+
 	};
 
 	class PipelineState_DX12 final : public PipelineState
@@ -31,5 +33,7 @@ namespace Defenestrate
 	private:
 		ID3D12PipelineState* pipelineState = nullptr;
 		std::shared_ptr<ShaderInputLayout_DX12> shaderInputLayout;
+
+		IDxcBlob* CompileShader(const std::wstring& path, const std::wstring& entry, const std::wstring& target);
 	};
 }

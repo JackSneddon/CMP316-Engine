@@ -22,9 +22,9 @@ VS_OUT main(uint vertID : SV_VertexID, uint instanceID : SV_InstanceID)
     output.instanceID = idx;
     
     output.pos = mul(Instances[idx].transform, float4(Quad[vertID] + QuadOffset[vertID], 0, 1));
-    output.UV = saturate(Quad[vertID]);
+    output.UV = abs(Quad[vertID]);
 
-    output.worldPos = output.pos;
+    output.worldPos = output.pos.xyz;
     output.pos = mul(frame.view, output.pos);
     output.pos = mul(frame.projection, output.pos);
     
