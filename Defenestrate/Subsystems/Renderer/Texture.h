@@ -22,6 +22,9 @@ namespace Defenestrate
 		virtual ~Texture() = default;
 
 		static TextureRef CreateTexture(const TextureDescription& desc);
+
+	public:
+		uint32_t heapIndex = 0;
 	};
 	using TextureRef = std::shared_ptr<Texture>;
 

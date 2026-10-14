@@ -11,6 +11,8 @@ namespace Defenestrate
     {
         HRESULT hr;
         rootParams.reserve(layout.inputs.size());
+        staticSamplers.reserve(layout.samplers.size());
+
         for (auto& input : layout.inputs)
         {
             D3D12_ROOT_PARAMETER param = {};
@@ -35,6 +37,8 @@ namespace Defenestrate
             case ShaderElement::UnorderedAccess:
                 param.ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
                 break;
+            case ShaderElement::Sampler:
+                continue;
             }
 
             param.Descriptor.ShaderRegister = input.register_;
@@ -42,15 +46,26 @@ namespace Defenestrate
             rootParams.emplace_back(param);
         }
 
+        for (auto& sampler : layout.samplers)
+        {
+            D3D12_STATIC_SAMPLER_DESC desc = {};
+            desc.Filter = sampler.smoothSample ? D3D12_FILTER_MIN_MAG_MIP_LINEAR : D3D12_FILTER_MIN_MAG_MIP_POINT;
+            desc.AddressU = desc.AddressV = desc.AddressW = (D3D12_TEXTURE_ADDRESS_MODE)sampler.addressMode;
+            desc.MaxLOD = D3D12_FLOAT32_MAX;
+            desc.ShaderRegister = sampler.register_;
+            desc.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+
+        }
 
         D3D12_ROOT_SIGNATURE_DESC desc = {};
-        desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+        desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT | D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED;
+
   
         desc.NumParameters = rootParams.size();
         desc.pParameters = rootParams.data();
 
-        desc.NumStaticSamplers = 0;
-        desc.pStaticSamplers = nullptr;
+        desc.NumStaticSamplers = staticSamplers.size();
+        desc.pStaticSamplers = staticSamplers.data();
 
         ID3DBlob* signatureBlob = nullptr;
         ID3DBlob* errorBlob = nullptr;

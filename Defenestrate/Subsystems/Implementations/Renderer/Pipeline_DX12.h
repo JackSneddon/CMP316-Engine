@@ -16,6 +16,7 @@ namespace Defenestrate
 	private:
 		ID3D12RootSignature* rootSig = nullptr;
 		std::vector<D3D12_ROOT_PARAMETER> rootParams;
+		std::vector<D3D12_STATIC_SAMPLER_DESC> staticSamplers;
 	};
 
 	class PipelineState_DX12 final : public PipelineState

@@ -9,13 +9,13 @@ namespace Defenestrate
 	ResourceHandle TextureSubManager_Window::Load(const char* name, const char* filepath)
 	{
 		ResourceHandle handle = MakeHandle(name);
-		SDL_Surface* surface = IMG_Load(filepath);
-		DFS_ASSERT(surface, "Failed to load texture, is the filepath correct?");
+		SDL_Surface* loaded = IMG_Load(filepath);
+		DFS_ASSERT(loaded, "Failed to load texture, is the filepath correct?");
 
-		if (SDLFormatToDFS(surface->format) != DataFormat::R8G8B8A8_UNORM)
-		{
-			SDL_ConvertSurface(surface, SDL_PIXELFORMAT_RGBA8888);
-		}
+		SDL_Surface* surface = nullptr;
+		surface = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
+		SDL_DestroySurface(loaded);
+		DFS_ASSERT(surface, "Failed to convert texture.");
 
 		TextureDescription desc;
 		desc.dimensions = { surface->w, surface->h };

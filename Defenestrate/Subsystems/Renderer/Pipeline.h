@@ -24,15 +24,32 @@ namespace Defenestrate
 		uint32_t num32bitVals;
 	};
 
+	enum class TextureAddressMode
+	{
+		WRAP = 1,
+		MIRROR = 2,
+		CLAMP = 3,
+		BORDER = 4,
+		MIRROR_ONE = 5
+	};
+
+	struct SamplerDesc
+	{
+		uint32_t register_;
+		TextureAddressMode addressMode;
+		bool smoothSample = false;
+	};
+
 	struct InputLayoutDescription
 	{
 		void AddRootConstant(uint32_t&& num32bitVals, uint32_t&& register_, uint32_t&& space = 0u);
 		void AddCBV(uint32_t&& register_, uint32_t&& space = 0u);
 		void AddSRV(uint32_t&& register_, uint32_t&& space = 0u);
 		void AddUAV(uint32_t&& register_, uint32_t&& space = 0u);
-		//void AddSampler();
+		void AddStaticSampler(uint32_t&& register_, bool&& smoothSample, TextureAddressMode&& addressMode);
 
 		std::vector<ResourceDesc> inputs;
+		std::vector<SamplerDesc> samplers;
 	};
 
 	class ShaderInputLayout

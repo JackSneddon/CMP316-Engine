@@ -41,7 +41,14 @@ namespace Defenestrate
 		);
 	}
 
-
+	void InputLayoutDescription::AddStaticSampler(uint32_t&& register_, bool&& smoothSample, TextureAddressMode&& addressMode)
+	{
+		samplers.emplace_back(
+			register_,
+			smoothSample,
+			addressMode
+		);
+	}
 
 
 

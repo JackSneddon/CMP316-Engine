@@ -1,6 +1,8 @@
 #pragma once
 #include "Defenestrate/Subsystems/Renderer/Texture.h"
 #include <SDL3_image/SDL_image.h>
+#include <d3d12.h>
+#include <dxgi1_6.h>
 
 namespace Defenestrate
 {
@@ -9,7 +11,20 @@ namespace Defenestrate
 	public:
 		Texture_DX12(const TextureDescription& desc);
 		virtual ~Texture_DX12();
+
+		static ID3D12DescriptorHeap* Heap() { return heap; };
 	protected:
-		SDL_Surface* sdlSurface;
+		ID3D12Resource* tex;
+		ID3D12Resource* upload;
+
+		inline static bool firstTextureCreated = false;
+		inline static std::vector<uint32_t> freelist = {};
+		inline static uint32_t next = 0;
+		inline static uint32_t capacity = 65536;
+		inline static uint32_t increment = 0;
+		inline static D3D12_CPU_DESCRIPTOR_HANDLE cpuStart = {};
+		inline static ID3D12DescriptorHeap* heap = nullptr;
+		inline static uint32_t numTextures = 0;
+		static void Init();
 	};
 }
