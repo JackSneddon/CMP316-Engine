@@ -9,6 +9,8 @@ namespace Defenestrate
 	ResourceHandle TextureSubManager_Windows::Load(const char* name, const char* filepath)
 	{
 		ResourceHandle handle = MakeHandle(name);
+		if (registry.contains(handle)) return handle;
+
 		SDL_Surface* loaded = IMG_Load(filepath);
 		DFS_ASSERT(loaded, "Failed to load texture, is the filepath correct?");
 

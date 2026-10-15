@@ -8,6 +8,10 @@
 #include <dxgi1_6.h>
 #include <d3dcompiler.h>
 
+#include "imgui.h"
+#include "imgui_impl_win32.h"
+#include "imgui_impl_dx12.h"
+
 //#define USE_DEBUG_LAYER
 
 namespace Defenestrate
@@ -37,6 +41,9 @@ namespace Defenestrate
 	RendererBackend_DX12::~RendererBackend_DX12()
 	{
 		impl->fence->Release();
+		ImGui_ImplDX12_Shutdown();
+		ImGui_ImplWin32_Shutdown();
+		ImGui::DestroyContext();
 	}
 
 	void RendererBackend_DX12::Init(std::shared_ptr<Platform> platformPtr)
@@ -106,6 +113,24 @@ namespace Defenestrate
 		impl->fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 		impl->fence.reset(fence);
 
+
+		// Setup Dear ImGui context
+		IMGUI_CHECKVERSION();
+		ImGui::CreateContext();
+		ImGuiIO& io = ImGui::GetIO();
+
+		// Setup Platform/Renderer backends
+		ImGui_ImplDX12_InitInfo init_info = {};
+		init_info.Device = device;
+		init_info.CommandQueue = commandQueue;
+		init_info.NumFramesInFlight = 1;
+		init_info.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
+
+		// Allocating SRV descriptors (for textures) is up to the application, so we provide callbacks.
+		// The example_win32_directx12/main.cpp application include a simple free-list based allocator.
+		//init_info.SrvDescriptorHeap = YOUR_SRV_DESC_HEAP;
+		//init_info.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo*, D3D12_CPU_DESCRIPTOR_HANDLE* out_cpu_handle, D3D12_GPU_DESCRIPTOR_HANDLE* out_gpu_handle) { return YOUR_ALLOCATOR_FUNCTION_FOR_SRV_DESCRIPTORS(...); };
+		//init_info.SrvDescriptorFreeFn = [](ImGui_ImplDX12_InitInfo*, D3D12_CPU_DESCRIPTOR_HANDLE cpu_handle, D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle) { return YOUR_FREE_FUNCTION_FOR_SRV_DESCRIPTORS(...); };
 	}
 
 	void RendererBackend_DX12::BeginFrame()
@@ -303,6 +328,20 @@ namespace Defenestrate
 			free(msg);
 		}
 #endif
+	}
+
+	void RendererBackend_DX12::BeginUI()
+	{
+		ImGui_ImplDX12_NewFrame();
+		ImGui_ImplWin32_NewFrame();
+		ImGui::NewFrame();
+		ImGui::ShowDemoWindow();
+	}
+
+	void RendererBackend_DX12::EndUI()
+	{
+		ImGui::Render();
+		ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), std::reinterpret_pointer_cast<GraphicsContext_DX12>(context)->commandList.get());
 	}
 
 	std::shared_ptr<GraphicsContext> RendererBackend_DX12::GetContext()

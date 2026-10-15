@@ -40,6 +40,7 @@ namespace Defenestrate
 					app->OnPhysicsTick(platform->GetFixedTimestep());
 				}
 				app->OnRender();
+				app->OnDrawUI();
 			}
 		}
 		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }

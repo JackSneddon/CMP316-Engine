@@ -13,7 +13,7 @@ protected:
 	virtual void OnTick(const float& dt) override;
 	virtual void OnPhysicsTick(const float& ft) override;
 	virtual void OnRender() override;
-
+	virtual void OnDrawUI() override;
 private:
 	std::vector<std::shared_ptr<Defenestrate::SwapChain>> swapChains;
 	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;

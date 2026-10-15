@@ -46,6 +46,12 @@ namespace Defenestrate
 		/// </summary>
 		virtual void OnRender() = 0;
 
+		/// <summary>
+		/// Calls all UI drawing functions.
+		/// Put your UI calls in here.
+		/// Any objects that have UI calls should also be updated here.
+		/// </summary>
+		virtual void OnDrawUI() = 0;
 	public:
 
 		/// <summary>

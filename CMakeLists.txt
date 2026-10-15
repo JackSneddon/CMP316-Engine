@@ -41,6 +41,23 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
+FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git GIT_TAG v1.93.0 GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(imgui)
+
+# general imgui
+add_library(imgui STATIC
+${imgui_SOURCE_DIR}/imgui.cpp
+${imgui_SOURCE_DIR}/imgui_draw.cpp
+${imgui_SOURCE_DIR}/imgui_demo.cpp
+${imgui_SOURCE_DIR}/imgui_widgets.cpp
+)
+
+target_include_directories(imgui PUBLIC
+${imgui_SOURCE_DIR}
+${imgui_SOURCE_DIR}/backends
+)
+
+
 if(WIN32)
     FetchContent_Declare(
         dxc
@@ -104,6 +121,14 @@ if(WIN32)
     if(NOT AGILITY_CORE)
         message(FATAL_ERROR "Agility SDK: D3D12Core.dll (x64) not found in ${agility_SOURCE_DIR}")
     endif()
+
+
+
+    #windows imgui
+    target_sources(imgui STATIC
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_dx12.cpp
+    )
 endif()
 
 add_subdirectory(Defenestrate)
@@ -112,6 +137,8 @@ target_link_libraries(Engine PRIVATE SDL3_image::SDL3_image)
 target_link_libraries(Engine PUBLIC glm::glm)
 
 if(WIN32)
+    target_link_libraries(imgui PUBLIC d3d12.lib dxgi)
+
 	target_link_libraries(Engine PRIVATE d3d12.lib)
 	target_link_libraries(Engine PRIVATE dxgi)
 	target_link_libraries(Engine PRIVATE d3dcompiler.lib)
@@ -119,6 +146,8 @@ if(WIN32)
     target_link_libraries(Engine PRIVATE dxc_import)
 
 endif()
+target_link_libraries(Engine PUBLIC imgui)
+
 
 add_subdirectory(Application)
 target_link_libraries(Application PRIVATE Engine)
@@ -141,6 +170,7 @@ if(WIN32)
             $<TARGET_FILE:SDL3::SDL3>
             "${DXC_COMPILER_DLL}"
             "${DXC_DXIL_DLL}"
+            $<TARGET_FILE:imgui>
             $<TARGET_FILE_DIR:Application>
         VERBATIM)
     add_dependencies(Application StageRuntime)

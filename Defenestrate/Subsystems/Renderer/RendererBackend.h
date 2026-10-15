@@ -33,6 +33,9 @@ namespace Defenestrate
 		virtual void CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene) = 0;
 		virtual void EndFrame() = 0;
 
+		virtual void BeginUI() = 0;
+		virtual void EndUI() = 0;
+
 		virtual std::shared_ptr<GraphicsContext> GetContext() = 0;
 
 		static void SetAPI(const API& chosen);

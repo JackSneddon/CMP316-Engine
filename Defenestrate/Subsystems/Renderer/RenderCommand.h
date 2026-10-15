@@ -81,6 +81,20 @@ namespace Defenestrate
 		{
 			backend->EndFrame();
 		}
+		/// <summary>
+		/// Gets ready to start drawing UI calls
+		/// </summary>
+		static void BeginUI()
+		{
+			backend->BeginUI();
+		}
+		/// <summary>
+		/// Finishes UI rendering
+		/// </summary>
+		static void EndUI()
+		{
+			backend->EndUI();
+		}
 
 		/// <summary>
 		/// Gets the underlying graphics context implementation.

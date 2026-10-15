@@ -24,6 +24,9 @@ namespace Defenestrate
 		virtual void CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene) final override;
 		virtual void EndFrame() final override;
 
+		virtual void BeginUI() final override;
+		virtual void EndUI() final override;
+
 	public: // get DX12 components
 		std::shared_ptr<GraphicsContext> GetContext() override final;
 	private:
