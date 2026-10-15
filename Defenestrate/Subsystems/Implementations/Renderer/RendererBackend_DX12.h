@@ -4,6 +4,8 @@
 
 namespace Defenestrate
 {
+	class ImGUI_DX12;
+
 	class RendererBackend_DX12 final : public RendererBackend
 	{
 	public:
@@ -24,6 +26,7 @@ namespace Defenestrate
 		virtual void CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene) final override;
 		virtual void EndFrame() final override;
 
+		virtual void InitUI() final override;
 		virtual void BeginUI() final override;
 		virtual void EndUI() final override;
 
@@ -35,5 +38,7 @@ namespace Defenestrate
 
 		std::shared_ptr<Platform> platform;
 		std::shared_ptr<GraphicsContext> context;
+
+		std::unique_ptr<ImGUI_DX12> imguiImpl;
 	};
 }

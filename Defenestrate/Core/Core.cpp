@@ -101,6 +101,9 @@ namespace Defenestrate
 		RenderCommand::Init(renderBackend);
 		serviceLocator.Register<ResourceManager>(resourceManager);
 
+		//late init
+		RenderCommand::InitUI();
+
 		DFS_INFO("Core initialised succesfully.")
 	}
 	void Core::Shutdown()

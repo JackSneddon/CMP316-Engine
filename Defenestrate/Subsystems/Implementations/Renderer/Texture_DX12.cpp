@@ -126,8 +126,8 @@ namespace Defenestrate
 
 	Texture_DX12::~Texture_DX12()
 	{
-		tex->Release(); tex = nullptr;
-		upload->Release(); upload = nullptr;
+		if(tex)tex->Release(); tex = nullptr;
+		if(upload)upload->Release(); upload = nullptr;
 		numTextures--;
 		if (numTextures == 0)
 		{

@@ -8,6 +8,7 @@ namespace Defenestrate
 {
 	class Texture_DX12 final : public Texture
 	{
+		friend class RendererBackend_DX12;
 	public:
 		Texture_DX12(const TextureDescription& desc);
 		virtual ~Texture_DX12();
