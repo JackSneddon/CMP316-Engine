@@ -88,7 +88,7 @@ namespace Defenestrate
 		resourceManager = std::make_shared<ResourceManager>();
 
 		// INIT ALL SYSTEMS HERE
-		DFS_ASSERT(platform->Init(app->GetConfig()));
+		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {app->OnRender(); });
 		renderBackend->Init(platform);
 		resourceManager->Init();
 

@@ -13,6 +13,7 @@ namespace Defenestrate
 		virtual bool Init(const EngineConfig& conf) final;
 		virtual void Update() final;
 		virtual void PollEvents() final;
+		virtual void SetOnWindowMoveCallback(std::function<void()> func) final;
 	public:
 		virtual float GetDeltaTime() final;
 		virtual float GetFixedTimestep() final;
@@ -31,6 +32,7 @@ namespace Defenestrate
 		double fixedStep = 0.f;
 		double timeAccumulator = 0.f;
 
+		std::function<void()> windowMoveCallback;
 	public: // Window management
 		virtual WindowHandle MakeWindow(const WindowDesc& desc) final;
 		virtual void DeleteWindow(const WindowHandle& handle) final;

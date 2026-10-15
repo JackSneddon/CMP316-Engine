@@ -16,8 +16,7 @@ namespace Defenestrate
 	{
 		if (event->type == SDL_EVENT_WINDOW_EXPOSED)
 		{
-			//Core::serviceLocator.Get<RendererBackend>()->Clear(float4(0.5f, 1.f, 1.f, 1.f));
-			//((void(*)())userdata)(); // this mess calls the redraw function
+			(*((std::function<void()>*)userdata))();
 		}
 
 		return true;
@@ -40,9 +39,6 @@ namespace Defenestrate
 		previousTime = Clock::now();
 		fixedStep = conf.physicsTimestep;
 
-		SDL_AddEventWatch(LiveRedrawWatch, nullptr);
-
-
 		return true;
 	}
 
@@ -57,6 +53,12 @@ namespace Defenestrate
 		{
 			// do stuff
 		}
+	}
+
+	void PlatformWindows::SetOnWindowMoveCallback(std::function<void()> func)
+	{
+		windowMoveCallback = func;
+		SDL_AddEventWatch(LiveRedrawWatch, &windowMoveCallback);
 	}
 
 	float PlatformWindows::GetDeltaTime()

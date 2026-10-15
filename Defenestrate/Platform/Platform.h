@@ -44,6 +44,12 @@ namespace Defenestrate
 		/// Polls and handle system events each frame.
 		/// </summary>
 		virtual void PollEvents() = 0;
+		/// <summary>
+		/// Sets the function that should be called as a window moved.
+		/// Typically a rendering related function.
+		/// </summary>
+		/// <param name="func">Callback.</param>
+		virtual void SetOnWindowMoveCallback(std::function<void()> func) = 0;
 	public:
 		/// <summary>
 		/// Used for updating functions at a variable timestep.
