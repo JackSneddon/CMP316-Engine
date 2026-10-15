@@ -9,6 +9,7 @@ Game::Game(const Defenestrate::EngineConfig& conf) : App(conf)
 void Game::StartApp()
 {
 	App::StartApp();
+	srand(time(0));
 
 
 
@@ -27,16 +28,30 @@ void Game::StartApp()
 
 
 	// create a swap chain for each window
-	swapChains.resize(3);
+	swapChains.resize(3 + rand()%5);
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 	uint2 monitorDim = platform->GetDesktopSize();
-	uint2 winDim = { 200, 500 };
-	int i = 0;
+
+	const char* windowNames[] = {
+		"Linux",
+		"Frame",
+		"Hi I am a window",
+		"I am not a window, you are!",
+		"Hi :)",
+		"Window Name Here",
+		"Bug",
+		"Defenestrate",
+		"I am rectangular",
+		"Move me!",
+		"Don't close me! please!",
+		"The uhm oh wait. Genius will come to me. You should name it 'ErrOorEeerOOOoor'. Like window noises when they get cleaned"
+	};
+
 	for (auto& sc : swapChains)
 	{
 		Defenestrate::WindowDesc winDesc = {};
-		winDesc.dimensions = winDim; std::swap(winDim.x, winDim.y);
-		winDesc.title = "I am a window";
+		winDesc.dimensions = {200 + rand()%500, 200 + rand()%500};
+		winDesc.title = windowNames[rand() % _countof(windowNames)];
 
 		Defenestrate::SwapChainDesc desc = {};
 		desc.bufferCount = 2;
@@ -44,38 +59,10 @@ void Game::StartApp()
 		desc.windowHandle = platform->MakeWindow(winDesc);
 		desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
 
-		platform->MoveWindowTo(desc.windowHandle, winDesc.dimensions);
+		platform->MoveWindowTo(desc.windowHandle, { rand() % (monitorDim.x - winDesc.dimensions.x), rand() % (monitorDim.y - winDesc.dimensions.y) });
 
 		sc = Defenestrate::SwapChain::CreateSwapChain(desc);
 		sc->SetScissor(winDesc.dimensions, winDesc.dimensions);
-
-		Defenestrate::FrameBufferSpec fbSpec = {};
-		fbSpec.swapchainTarget = true;
-		fbSpec.dimensions = winDesc.dimensions;
-		fbSpec.sampleCount = 2;
-
-		auto fb = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
-		fb->CreateRenderTargets(sc.get());
-		sc->SetFrameBuffer(fb);
-		i++;
-		if (i >= 2) break;
-	}
-	{
-		auto& sc = swapChains[2];
-		Defenestrate::WindowDesc winDesc = {};
-		winDesc.dimensions = { 640,480 };
-		winDesc.title = "I am a window in the middle for posterity";
-
-		Defenestrate::SwapChainDesc desc = {};
-		desc.bufferCount = 2;
-		desc.dimensions = winDesc.dimensions;
-		desc.windowHandle = platform->MakeWindow(winDesc);
-		desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
-
-		platform->MoveWindowTo(desc.windowHandle, { 100,100 });
-
-		sc = Defenestrate::SwapChain::CreateSwapChain(desc);
-		sc->SetScissor(monitorDim / 2, winDesc.dimensions);
 
 		Defenestrate::FrameBufferSpec fbSpec = {};
 		fbSpec.swapchainTarget = true;
@@ -116,7 +103,6 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Resources/Textures/stickInsectIcon.png"));
 	
 
-	srand(time(0));
 	//srand(8);
 	instances.resize(maxInstances);
 	int j = 0;
