@@ -10,7 +10,6 @@
 
 #include <SDL3_image/SDL_image.h>
 #include <Defenestrate/Subsystems/Implementations/Renderer/Texture_DX12.h>
-#include "ImGUI_DX12.h"
 
 //#define USE_DEBUG_LAYER
 
@@ -41,9 +40,6 @@ namespace Defenestrate
 	RendererBackend_DX12::~RendererBackend_DX12()
 	{
 		impl->fence->Release();
-		ImGui_ImplDX12_Shutdown();
-		ImGui_ImplWin32_Shutdown();
-		ImGui::DestroyContext();
 	}
 
 	void RendererBackend_DX12::Init(std::shared_ptr<Platform> platformPtr)
@@ -309,27 +305,6 @@ namespace Defenestrate
 			free(msg);
 		}
 #endif
-	}
-
-	void RendererBackend_DX12::InitUI()
-	{
-		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
-		imguiImpl = std::make_unique<ImGUI_DX12>();
-		imguiImpl->Init(_context);
-	}
-
-	void RendererBackend_DX12::BeginUI()
-	{
-		ImGui_ImplDX12_NewFrame();
-		ImGui_ImplWin32_NewFrame();
-		ImGui::NewFrame();
-		ImGui::ShowDemoWindow();
-	}
-
-	void RendererBackend_DX12::EndUI()
-	{
-		ImGui::Render();
-		ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), std::reinterpret_pointer_cast<GraphicsContext_DX12>(context)->commandList.get());
 	}
 
 	std::shared_ptr<GraphicsContext> RendererBackend_DX12::GetContext()

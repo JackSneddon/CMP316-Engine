@@ -41,7 +41,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
-FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git GIT_TAG v1.93.0 GIT_SHALLOW TRUE)
+FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git GIT_TAG docking GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(imgui)
 
 
@@ -109,31 +109,31 @@ if(WIN32)
         message(FATAL_ERROR "Agility SDK: D3D12Core.dll (x64) not found in ${agility_SOURCE_DIR}")
     endif()
 
-
-
-    #windows imgui
-    add_library(imgui_dx12 STATIC
-    ${imgui_SOURCE_DIR}/imgui.cpp
-    ${imgui_SOURCE_DIR}/imgui_draw.cpp
-    ${imgui_SOURCE_DIR}/imgui_demo.cpp
-    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
-    ${imgui_SOURCE_DIR}/imgui_tables.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_dx12.cpp
-    )
-
-    target_include_directories(imgui_dx12 PUBLIC
-    ${imgui_SOURCE_DIR}
-    ${imgui_SOURCE_DIR}/backends
-    )
-    target_link_libraries(imgui_dx12 PUBLIC d3d12 dxgi d3dcompiler)
-
 endif()
+
+#windows imgui
+add_library(imgui STATIC
+${imgui_SOURCE_DIR}/imgui.cpp
+${imgui_SOURCE_DIR}/imgui_draw.cpp
+${imgui_SOURCE_DIR}/imgui_demo.cpp
+${imgui_SOURCE_DIR}/imgui_widgets.cpp
+${imgui_SOURCE_DIR}/imgui_tables.cpp
+${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer3.cpp
+)
+
+target_include_directories(imgui PUBLIC
+${imgui_SOURCE_DIR}
+${imgui_SOURCE_DIR}/backends
+)
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
+
 
 add_subdirectory(Defenestrate)
 target_link_libraries(Engine PRIVATE SDL3::SDL3)
 target_link_libraries(Engine PRIVATE SDL3_image::SDL3_image)
 target_link_libraries(Engine PUBLIC glm::glm)
+target_link_libraries(Engine PUBLIC imgui)
 
 if(WIN32)
 	target_link_libraries(Engine PRIVATE d3d12.lib)
@@ -142,7 +142,6 @@ if(WIN32)
 	#target_link_libraries(Engine PRIVATE dxcompiler.lib)
     target_link_libraries(Engine PRIVATE dxc_import)
 
-    target_link_libraries(Engine PUBLIC imgui_dx12)
 endif()
 
 
@@ -168,7 +167,7 @@ if(WIN32)
             $<TARGET_FILE:SDL3::SDL3>
             "${DXC_COMPILER_DLL}"
             "${DXC_DXIL_DLL}"
-            $<TARGET_FILE:imgui_dx12>
+            $<TARGET_FILE:imgui>
             $<TARGET_FILE_DIR:Application>
         VERBATIM)
     add_dependencies(Application StageRuntime)

@@ -102,7 +102,7 @@ namespace Defenestrate
 		serviceLocator.Register<ResourceManager>(resourceManager);
 
 		//late init
-		RenderCommand::InitUI();
+		
 
 		DFS_INFO("Core initialised succesfully.")
 	}

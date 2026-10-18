@@ -171,6 +171,4 @@ void Game::OnRender()
 
 void Game::OnDrawUI()
 {
-	Defenestrate::RenderCommand::BeginUI();
-	Defenestrate::RenderCommand::EndUI();
 }
