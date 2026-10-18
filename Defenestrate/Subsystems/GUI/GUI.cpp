@@ -1,7 +1,7 @@
 #include "GUI.h"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
-#include "imgui_impl_sdlrenderer3.h"
+#include "imgui_impl_sdlgpu3.h"
 #include <SDL3/SDL.h>
 
 namespace Defenestrate
@@ -9,7 +9,7 @@ namespace Defenestrate
 	struct GUI::Impl
 	{
 		SDL_Window* window;
-		SDL_Renderer* renderer;
+		SDL_GPUDevice* device = nullptr;
 	};
 
 	GUI::~GUI()
@@ -26,14 +26,23 @@ namespace Defenestrate
 
 		// create GUI window
 		float height = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())->h * conf.guiDesktopCoverPercent;
-		uint2 desktopSize = {height / conf.guiWindowAspect, height * conf.guiWindowAspect};
-		impl->window = SDL_CreateWindow("GUI", desktopSize.x, desktopSize.y, 0);
+		if (conf.showGUIWindow)
+		{
+			uint2 desktopSize = { height / conf.guiWindowAspect, height * conf.guiWindowAspect };
+			impl->window = SDL_CreateWindow("GUI", desktopSize.x, desktopSize.y, 0);
+		}
+		else {
+			impl->window = SDL_CreateWindow("GUI", 1, 1, 0);
+			SDL_SetWindowPosition(impl->window, 0, 0);
+		}
 		if(!impl->window)DFS_FATAL("Failed to create GUI window, check your engine config. SDL Error: %s", SDL_GetError());
 
-		// create renderer for GUI
-		impl->renderer = SDL_CreateRenderer(impl->window, nullptr);
-		SDL_SetRenderVSync(impl->renderer, 1);
-		if(!impl->renderer)DFS_FATAL("Failed to create GUI renderer. SDL Error: %s", SDL_GetError());
+		// create GPU device
+		impl->device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL | SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_METALLIB, true, nullptr);
+		if (!impl->device) DFS_FATAL("Failed to create GPU device. SDL Error: %s", SDL_GetError());
+
+		if (!SDL_ClaimWindowForGPUDevice(impl->device, impl->window)) DFS_FATAL("Failed to claim GUI window for GPU device. SDL Error: %s", SDL_GetError());
+		SDL_SetGPUSwapchainParameters(impl->device, impl->window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
 
 		SDL_ShowWindow(impl->window);
 
@@ -44,8 +53,14 @@ namespace Defenestrate
 		io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 		io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-		ImGui_ImplSDL3_InitForSDLRenderer(impl->window, impl->renderer);
-		ImGui_ImplSDLRenderer3_Init(impl->renderer);
+		ImGui_ImplSDL3_InitForSDLGPU(impl->window);
+		ImGui_ImplSDLGPU3_InitInfo init_info = {};
+		init_info.Device = impl->device;
+		init_info.ColorTargetFormat = SDL_GetGPUSwapchainTextureFormat(impl->device, impl->window);
+		init_info.MSAASamples = SDL_GPU_SAMPLECOUNT_1;
+		init_info.SwapchainComposition = SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
+		init_info.PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
+		ImGui_ImplSDLGPU3_Init(&init_info);
 
 		DFS_INFO("GUI Initialised succesfully!");
 	}
@@ -53,11 +68,13 @@ namespace Defenestrate
 	void GUI::Shutdown()
 	{
 		DFS_INFO("Shutting down GUI...");
-		ImGui_ImplSDLRenderer3_Shutdown();
+		SDL_WaitForGPUIdle(impl->device);
 		ImGui_ImplSDL3_Shutdown();
+		ImGui_ImplSDLGPU3_Shutdown();
 		ImGui::DestroyContext();
 
-		SDL_DestroyRenderer(impl->renderer);
+		SDL_ReleaseWindowFromGPUDevice(impl->device, impl->window);
+		SDL_DestroyGPUDevice(impl->device);
 		SDL_DestroyWindow(impl->window);
 	}
 
@@ -73,7 +90,7 @@ namespace Defenestrate
 
 	void GUI::BeginUI()
 	{
-		ImGui_ImplSDLRenderer3_NewFrame();
+		ImGui_ImplSDLGPU3_NewFrame();
 		ImGui_ImplSDL3_NewFrame();
 		ImGui::NewFrame();
 	}
@@ -81,13 +98,39 @@ namespace Defenestrate
 	void GUI::EndUI()
 	{
 		ImGui::Render();
-		SDL_SetRenderDrawColor(impl->renderer, 0, 0, 0, 255);
-		SDL_RenderClear(impl->renderer);
-		ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), impl->renderer);
+		ImDrawData* drawData = ImGui::GetDrawData();
+		const bool minimised = (drawData->DisplaySize.x <= 0.0f || drawData->DisplaySize.y <= 0.0f);
 
-		ImGui::UpdatePlatformWindows();
-		ImGui::RenderPlatformWindowsDefault();
+		SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(impl->device);
 
-		SDL_RenderPresent(impl->renderer);
+		SDL_GPUTexture* swapchain_texture = nullptr;
+		SDL_WaitAndAcquireGPUSwapchainTexture(cmd, impl->window, &swapchain_texture, nullptr, nullptr);
+
+		if (swapchain_texture != nullptr && !minimised)
+		{
+			ImGui_ImplSDLGPU3_PrepareDrawData(drawData, cmd);
+
+			SDL_GPUColorTargetInfo target_info = {};
+			target_info.texture = swapchain_texture;
+			target_info.clear_color = SDL_FColor{ 0.0f, 0.0f, 0.0f, 1.0f };
+			target_info.load_op = SDL_GPU_LOADOP_CLEAR;
+			target_info.store_op = SDL_GPU_STOREOP_STORE;
+			target_info.mip_level = 0;
+			target_info.layer_or_depth_plane = 0;
+			target_info.cycle = false;
+
+			SDL_GPURenderPass* pass = SDL_BeginGPURenderPass(cmd, &target_info, 1, nullptr);
+			ImGui_ImplSDLGPU3_RenderDrawData(drawData, cmd, pass);
+			SDL_EndGPURenderPass(pass);
+		}
+
+		// secondary viewport windows
+		if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+		{
+			ImGui::UpdatePlatformWindows();
+			ImGui::RenderPlatformWindowsDefault();
+		}
+
+		SDL_SubmitGPUCommandBuffer(cmd);
 	}
 }

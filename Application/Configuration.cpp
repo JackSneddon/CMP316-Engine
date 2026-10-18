@@ -7,6 +7,7 @@ Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv)
 {
 	Defenestrate::EngineConfig conf;
 	conf.physicsTimestep = 1.0 / 50.0;
+	conf.showGUIWindow = false;
 	conf.guiDesktopCoverPercent = 0.22f;
 	conf.guiWindowAspect = 1.f; // square
 

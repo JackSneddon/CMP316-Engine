@@ -29,6 +29,12 @@ namespace Defenestrate
 		double physicsTimestep;
 
 		/// <summary>
+		/// Whether or not to display the window that GUI is tied to. 
+		/// Does not hide GUI.
+		/// </summary>
+		bool showGUIWindow;
+
+		/// <summary>
 		/// As a percent of desktop height, how large should the GUI window be.
 		/// </summary>
 		float guiDesktopCoverPercent;
