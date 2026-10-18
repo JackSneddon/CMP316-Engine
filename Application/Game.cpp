@@ -1,6 +1,5 @@
 #include "Application/Game.h"
 
-
 Game::Game(const Defenestrate::EngineConfig& conf) : App(conf)
 {
 	// do something special here :)
@@ -171,4 +170,39 @@ void Game::OnRender()
 
 void Game::OnDrawUI()
 {
+	static bool showDemo = false;
+	static bool showOther = false;
+
+	if (showDemo) ImGui::ShowDemoWindow();
+
+	{
+		static float f = 0.0f;
+		static int counter = 0;
+
+		ImGui::Begin("Hello, world!");                          // Create a window called "Hello, world!" and append into it.
+
+		ImGui::Text("This is some useful text.");               // Display some text (you can use a format strings too)
+		ImGui::Checkbox("Demo Window", &showDemo);      // Edit bools storing our window open/close state
+		ImGui::Checkbox("Another Window", &showOther);
+
+		ImGui::SliderFloat("float", &f, 0.0f, 1.0f);            // Edit 1 float using a slider from 0.0f to 1.0f
+
+		if (ImGui::Button("Button"))                            // Buttons return true when clicked (most widgets return true when edited/activated)
+			counter++;
+		ImGui::SameLine();
+		ImGui::Text("counter = %d", counter);
+
+		ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+		ImGui::End();
+	}
+
+	// 3. Show another simple window.
+	if (showOther)
+	{
+		ImGui::Begin("Another Window", &showOther);   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
+		ImGui::Text("Hello from another window!");
+		if (ImGui::Button("Close Me"))
+			showOther = false;
+		ImGui::End();
+	}
 }

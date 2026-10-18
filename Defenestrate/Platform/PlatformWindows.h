@@ -11,6 +11,7 @@ namespace Defenestrate
 
 	protected:
 		virtual bool Init(const EngineConfig& conf) final;
+		virtual void Shutdown() final;
 		virtual void Update() final;
 		virtual void PollEvents() final;
 		virtual void SetOnWindowMoveCallback(std::function<void()> func) final;
@@ -39,5 +40,7 @@ namespace Defenestrate
 		virtual void MoveWindow(const WindowHandle& handle, const int2& dir) final;
 		virtual void MoveWindowTo(const WindowHandle& handle, const int2& pos) final;
 		virtual void* GetWindowRawHandle(const WindowHandle& handle) final;
+	public: 
+		virtual void SubscribeToSytemEvents(std::function<void(void*)> func) final;
 	};
 }

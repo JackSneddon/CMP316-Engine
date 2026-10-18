@@ -37,6 +37,10 @@ namespace Defenestrate
 		/// </summary>
 		virtual bool Init(const EngineConfig& conf) = 0;
 		/// <summary>
+		/// Shut down the Platform.
+		/// </summary>
+		virtual void Shutdown() = 0;
+		/// <summary>
 		/// Updates the different parts of the platform each frame.
 		/// </summary>
 		virtual void Update() = 0;
@@ -124,5 +128,12 @@ namespace Defenestrate
 		/// <param name="handle">The window to get the raw handle of</param>
 		/// <returns>Type erased raw handle</returns>
 		virtual void* GetWindowRawHandle(const WindowHandle& handle) = 0;
+	public: // events
+		/// <summary>
+		/// Subscribe a function with no return value to the system event pump.
+		/// Takes in a type erased system event.
+		/// </summary>
+		/// <param name="func">Function to call.</param>
+		virtual void SubscribeToSytemEvents(std::function<void(void*)> func) = 0;
 	};
 }

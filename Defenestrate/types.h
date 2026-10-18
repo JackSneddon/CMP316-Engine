@@ -27,5 +27,15 @@ namespace Defenestrate
 		/// Given in seconds/step E.g. for 60 steps per second give 1/60.
 		/// </summary>
 		double physicsTimestep;
+
+		/// <summary>
+		/// As a percent of desktop height, how large should the GUI window be.
+		/// </summary>
+		float guiDesktopCoverPercent;
+
+		/// <summary>
+		/// The W:H ratio of the size of the GUI window.
+		/// </summary>
+		float guiWindowAspect;
 	};
 }

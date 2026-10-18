@@ -7,6 +7,7 @@ namespace Defenestrate
 	struct PlatformWindows::Impl
 	{
 		std::map<WindowHandle, SDL_Window*> windowRegistry;
+		std::vector <std::function<void(void*)>> systemEventCallbacks;
 	};
 
 	PlatformWindows::PlatformWindows() = default;
@@ -42,6 +43,18 @@ namespace Defenestrate
 		return true;
 	}
 
+	void PlatformWindows::Shutdown()
+	{
+		if(windowMoveCallback) SDL_RemoveEventWatch(LiveRedrawWatch, &windowMoveCallback);
+		for (auto& window : impl->windowRegistry)
+		{
+			SDL_DestroyWindow(window.second);
+		}
+		SDL_Quit();
+
+		impl->systemEventCallbacks.clear();
+	}
+
 	void PlatformWindows::Update()
 	{
 	}
@@ -52,6 +65,7 @@ namespace Defenestrate
 		while (SDL_PollEvent(&event))
 		{
 			// do stuff
+			for (auto& callback : impl->systemEventCallbacks) callback(&event);
 		}
 	}
 
@@ -140,5 +154,10 @@ namespace Defenestrate
 		
 		auto properties = SDL_GetWindowProperties(win);
 		return SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+	}
+
+	void PlatformWindows::SubscribeToSytemEvents(std::function<void(void*)> func)
+	{
+		impl->systemEventCallbacks.emplace_back(func);
 	}
 }

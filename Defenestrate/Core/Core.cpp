@@ -40,7 +40,10 @@ namespace Defenestrate
 					app->OnPhysicsTick(platform->GetFixedTimestep());
 				}
 				app->OnRender();
+
+				gui->BeginUI();
 				app->OnDrawUI();
+				gui->EndUI();
 			}
 		}
 		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }
@@ -60,7 +63,6 @@ namespace Defenestrate
 			result = 1;
 		}
 
-		DFS_INFO("Defenestrate shut down. Good bye.");
 		return result;
 	}
 
@@ -85,11 +87,13 @@ namespace Defenestrate
 #endif // _WIN32
 
 		platform = Platform::CreatePlatform();
+		gui = std::make_shared<GUI>();
 		auto renderBackend = RendererBackend::Create();
 		resourceManager = std::make_shared<ResourceManager>();
 
 		// INIT ALL SYSTEMS HERE
 		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {app->OnRender(); });
+		gui->Init(app->GetConfig());
 		renderBackend->Init(platform);
 		resourceManager->Init();
 
@@ -98,15 +102,25 @@ namespace Defenestrate
 
 		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);
+		serviceLocator.Register<GUI>(gui);
 		RenderCommand::Init(renderBackend);
 		serviceLocator.Register<ResourceManager>(resourceManager);
 
 		//late init
-		
+		gui->SubscribeToEvents(platform);
 
 		DFS_INFO("Core initialised succesfully.")
 	}
+
 	void Core::Shutdown()
 	{
+		DFS_INFO("Core shutting down...");
+
+		// shut down systems in reverse order of init
+		gui->Shutdown();
+		platform->Shutdown();
+
+		DFS_INFO("Core shut down succesfully.");
+		DFS_INFO("Defenestrate shut down. Good bye.");
 	}
 }
