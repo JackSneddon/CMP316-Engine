@@ -152,17 +152,22 @@ void Game::OnRender()
 void Game::OnDrawUI()
 {
 	ImGui::Begin("Edit instances");
-	int i = 0;
 
 	if (ImGui::Button("Make new instances"))
 	{
 		CreateInstances();
 	}
+	ImGui::End();
 
+	int i = 0;
 	for (auto& instance : instances)
 	{
+		char title[32];
+		snprintf(title, sizeof(title), "Instance %d", i);
 		ImGui::PushID(i++);
-		if (ImGui::CollapsingHeader("Instance##xx"))
+		ImGui::Begin(title);
+
+		if (ImGui::CollapsingHeader("Edit"))
 		{
 			static const char* textures[] = {"frog","ant","caterpillar","cicada","earwig","jewelWasp","mantis","mud daubver", "slater", "stick insect"};
 			ImGui::ColorPicker4("Colour", (float*)&instance.colour);
@@ -170,9 +175,11 @@ void Game::OnDrawUI()
 			ImGui::ListBox("Texture", &t, textures, IM_COUNTOF(textures));
 			instance.textureID = t;
 		}
+
+		ImGui::End();
 		ImGui::PopID();
 	}
-	ImGui::End();
+	
 }
 
 void Game::CreateInstances()
