@@ -100,25 +100,6 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Resources/Textures/mudDauberIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Resources/Textures/slaterIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Resources/Textures/stickInsectIcon.png"));
-	
-
-	//srand(8);
-	instances.resize(maxInstances);
-	int j = 0;
-	for (auto& data : instances)
-	{
-		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[j++ % textureHandles.size()])->heapIndex;
-
-		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f);
-		data.colour.r /= 255.f;
-		data.colour.g /= 255.f;
-		data.colour.b /= 255.f;
-
-		data.transform = glm::translate(float3((rand() % 15) -7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
-	}
-
-	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
-	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 }
 
 void Game::CloseApp()
@@ -170,39 +151,51 @@ void Game::OnRender()
 
 void Game::OnDrawUI()
 {
-	static bool showDemo = false;
-	static bool showOther = false;
+	ImGui::Begin("Edit instances");
+	int i = 0;
 
-	if (showDemo) ImGui::ShowDemoWindow();
-
+	if (ImGui::Button("Make new instances"))
 	{
-		static float f = 0.0f;
-		static int counter = 0;
-
-		ImGui::Begin("Hello, world!");                          // Create a window called "Hello, world!" and append into it.
-
-		ImGui::Text("This is some useful text.");               // Display some text (you can use a format strings too)
-		ImGui::Checkbox("Demo Window", &showDemo);      // Edit bools storing our window open/close state
-		ImGui::Checkbox("Another Window", &showOther);
-
-		ImGui::SliderFloat("float", &f, 0.0f, 1.0f);            // Edit 1 float using a slider from 0.0f to 1.0f
-
-		if (ImGui::Button("Button"))                            // Buttons return true when clicked (most widgets return true when edited/activated)
-			counter++;
-		ImGui::SameLine();
-		ImGui::Text("counter = %d", counter);
-
-		ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-		ImGui::End();
+		CreateInstances();
 	}
 
-	// 3. Show another simple window.
-	if (showOther)
+	for (auto& instance : instances)
 	{
-		ImGui::Begin("Another Window", &showOther);   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
-		ImGui::Text("Hello from another window!");
-		if (ImGui::Button("Close Me"))
-			showOther = false;
-		ImGui::End();
+		ImGui::PushID(i++);
+		if (ImGui::CollapsingHeader("Instance##xx"))
+		{
+			static const char* textures[] = {"frog","ant","caterpillar","cicada","earwig","jewelWasp","mantis","mud daubver", "slater", "stick insect"};
+			ImGui::ColorPicker4("Colour", (float*)&instance.colour);
+			int t = instance.textureID;
+			ImGui::ListBox("Texture", &t, textures, IM_COUNTOF(textures));
+			instance.textureID = t;
+		}
+		ImGui::PopID();
 	}
+	ImGui::End();
+}
+
+void Game::CreateInstances()
+{
+	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
+	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
+
+	//srand(8);
+	instances.clear();
+	instances.resize(maxInstances);
+	int j = 0;
+	for (auto& data : instances)
+	{
+		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[j++ % textureHandles.size()])->heapIndex;
+
+		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f);
+		data.colour.r /= 255.f;
+		data.colour.g /= 255.f;
+		data.colour.b /= 255.f;
+
+		data.transform = glm::translate(float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
+	}
+
+	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
+	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 }
