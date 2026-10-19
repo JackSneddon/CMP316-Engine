@@ -21,7 +21,7 @@ namespace Defenestrate
 		void BeginUI();
 		void EndUI();
 
-
+		void SetupTheme();
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;
