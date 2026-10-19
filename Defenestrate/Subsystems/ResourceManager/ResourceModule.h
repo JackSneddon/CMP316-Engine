@@ -19,6 +19,9 @@ namespace Defenestrate
 		void* Get(const char* name) { return Get(MakeHandle(name)); }
 	protected:
 		static ResourceHandle MakeHandle(const char* name) { static std::hash<const char*> hasher = {}; return static_cast<ResourceHandle>(hasher(name)); }
+
+		virtual void Init() = 0;
+		virtual void ShutDown() = 0;
 	};
 	using ResourceManRef = std::shared_ptr<ResourceModule>;
 

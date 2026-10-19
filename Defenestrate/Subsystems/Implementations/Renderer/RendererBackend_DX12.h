@@ -13,7 +13,8 @@ namespace Defenestrate
 
 	public:
 		virtual void Init(std::shared_ptr<Platform> platformPtr) override final;
-		
+		virtual void ShutDown() override final;
+
 		virtual void BeginFrame() final override;
 		virtual void Clear(const float4& colour) final override;
 		virtual void SetSceneTarget(FrameBufferRef target) final override;

@@ -45,6 +45,20 @@ namespace Defenestrate
 		return it->second.get();
 	}
 
+	void TextureSubManager_Windows::Init()
+	{
+		DFS_INFO("Initialising texture manager...");
+		Load("default", "Resources/Textures/DONOTEDELETE.png");
+		DFS_INFO("Success!");
+	}
+
+	void TextureSubManager_Windows::ShutDown()
+	{
+		DFS_INFO("Shutting down texture manager...");
+		registry.clear();
+		DFS_INFO("Success!");
+	}
+
 	DataFormat TextureSubManager_Windows::SDLFormatToDFS(uint32_t sdl)
 	{
         switch (sdl) {

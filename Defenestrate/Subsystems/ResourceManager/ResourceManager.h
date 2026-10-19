@@ -16,6 +16,7 @@ namespace Defenestrate
 		ResourceManager() = default;
 	protected:
 		void Init();
+		void ShutDown();
 	public:
 		/// <summary>
 		/// Registers a sub-manager that manages a specific resource.
@@ -27,6 +28,7 @@ namespace Defenestrate
 		void RegisterSubManager(std::shared_ptr<M> subman)
 		{
 			subManagers[std::type_index(typeid(R))] = std::reinterpret_pointer_cast<ResourceModule>(subman);
+			subman->Init();
 		}
 
 		/// <summary>

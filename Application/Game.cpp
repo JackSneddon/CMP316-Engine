@@ -157,6 +157,10 @@ void Game::OnDrawUI()
 	{
 		CreateInstances();
 	}
+	if (ImGui::Button("Close game"))
+	{
+		StopApp();
+	}
 	ImGui::End();
 
 	int i = 0;
@@ -169,7 +173,7 @@ void Game::OnDrawUI()
 
 		if (ImGui::CollapsingHeader("Edit"))
 		{
-			static const char* textures[] = {"frog","ant","caterpillar","cicada","earwig","jewelWasp","mantis","mud daubver", "slater", "stick insect"};
+			static const char* textures[] = {"MISSING","frog","ant","caterpillar","cicada","earwig","jewelWasp","mantis","mud daubver", "slater", "stick insect"};
 			ImGui::ColorPicker4("Colour", (float*)&instance.colour);
 			int t = instance.textureID;
 			ImGui::ListBox("Texture", &t, textures, IM_COUNTOF(textures));

@@ -6,6 +6,7 @@ namespace Defenestrate
 {
 	class TextureSubManager : public ResourceModule
 	{
+		friend class ResourceManager;
 	public:
 		virtual ~TextureSubManager() = default;
 
@@ -13,6 +14,10 @@ namespace Defenestrate
 		virtual void* Get(ResourceHandle handle) override = 0;
 
 		static std::shared_ptr<TextureSubManager> CreateManager();
+	protected:
+		virtual void Init() override = 0;
+		virtual void ShutDown() override = 0;
+
 	protected:
 		std::map<ResourceHandle, TextureRef> registry;
 	};

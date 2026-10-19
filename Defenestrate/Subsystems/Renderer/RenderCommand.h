@@ -16,6 +16,14 @@ namespace Defenestrate
 		{
 			backend = impl;
 		}
+
+		/// <summary>
+		/// Shut down the rendering backend.
+		/// </summary>
+		static void ShutDown()
+		{
+			backend->ShutDown();
+		}
 		
 		/// <summary>
 		/// Prepares the rendering backend to start drawing the new frame.

@@ -44,6 +44,8 @@ namespace Defenestrate
 				gui->BeginUI();
 				app->OnDrawUI();
 				gui->EndUI();
+
+				running = app->isRunning;
 			}
 		}
 		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }
@@ -97,14 +99,14 @@ namespace Defenestrate
 		renderBackend->Init(platform);
 		resourceManager->Init();
 
-		// CREATE ALL SUB-MANAGERS FOR RESOURCE MANAGER HERE
-		resourceManager->RegisterSubManager<TextureSubManager, Texture>(TextureSubManager::CreateManager());
-
 		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);
 		serviceLocator.Register<GUI>(gui);
 		RenderCommand::Init(renderBackend);
 		serviceLocator.Register<ResourceManager>(resourceManager);
+
+		// CREATE ALL SUB-MANAGERS FOR RESOURCE MANAGER HERE
+		resourceManager->RegisterSubManager<TextureSubManager, Texture>(TextureSubManager::CreateManager());
 
 		//late init
 		gui->SubscribeToEvents(platform);
@@ -117,6 +119,8 @@ namespace Defenestrate
 		DFS_INFO("Core shutting down...");
 
 		// shut down systems in reverse order of init
+		resourceManager->ShutDown();
+		RenderCommand::ShutDown();
 		gui->Shutdown();
 		platform->Shutdown();
 

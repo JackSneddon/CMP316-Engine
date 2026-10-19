@@ -45,6 +45,7 @@ namespace Defenestrate
 
 	void PlatformWindows::Shutdown()
 	{
+		DFS_INFO("Platform shutting down...");
 		if(windowMoveCallback) SDL_RemoveEventWatch(LiveRedrawWatch, &windowMoveCallback);
 		for (auto& window : impl->windowRegistry)
 		{
@@ -53,6 +54,7 @@ namespace Defenestrate
 		SDL_Quit();
 
 		impl->systemEventCallbacks.clear();
+		DFS_INFO("Success!");
 	}
 
 	void PlatformWindows::Update()

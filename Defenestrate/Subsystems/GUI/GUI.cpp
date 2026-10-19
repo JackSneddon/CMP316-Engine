@@ -67,7 +67,7 @@ namespace Defenestrate
 
 	void GUI::Shutdown()
 	{
-		DFS_INFO("Shutting down GUI...");
+		DFS_INFO("GUI shutting down...");
 		SDL_WaitForGPUIdle(impl->device);
 		ImGui_ImplSDL3_Shutdown();
 		ImGui_ImplSDLGPU3_Shutdown();
@@ -76,6 +76,7 @@ namespace Defenestrate
 		SDL_ReleaseWindowFromGPUDevice(impl->device, impl->window);
 		SDL_DestroyGPUDevice(impl->device);
 		SDL_DestroyWindow(impl->window);
+		DFS_INFO("Success!");
 	}
 
 	void GUI::SubscribeToEvents(std::shared_ptr<Platform> platform)

@@ -110,6 +110,13 @@ namespace Defenestrate
 		impl->fence.reset(fence);
 	}
 
+	void RendererBackend_DX12::ShutDown()
+	{
+		DFS_INFO("Renderer Backend shutting down...");
+		impl->fence->Release();
+		DFS_INFO("Success!");
+	}
+
 	void RendererBackend_DX12::BeginFrame()
 	{
 		HRESULT hr;
