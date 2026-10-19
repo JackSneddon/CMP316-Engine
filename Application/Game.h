@@ -22,7 +22,8 @@ private:
 	std::vector<std::shared_ptr<Defenestrate::SwapChain>> swapChains;
 	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;
 	Defenestrate::UniformBufferRef instanceDataBuffer;
-	Defenestrate::Pool<InstanceData> instances;
+	Defenestrate::Bucket<InstanceData> instances;
+	//Defenestrate::Pool<InstanceData> instances;
 	//std::vector<InstanceData> instances;
 	uint32_t instanceBufferSize = 1024;// *8;
 	uint32_t maxInstances = instanceBufferSize / sizeof(InstanceData);

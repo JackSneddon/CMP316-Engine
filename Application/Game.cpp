@@ -182,7 +182,7 @@ void Game::OnDrawUI()
 
 			if (ImGui::Button("Delete Instance"))
 			{
-				instances.erase(&instance);
+				instances.Remove(i);
 			}
 		}
 
@@ -198,7 +198,7 @@ void Game::CreateInstances()
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
 	//srand(8);
-	instances = Defenestrate::Pool<InstanceData>(maxInstances);
+	instances = Defenestrate::Bucket<InstanceData>(maxInstances);
 	for (int i=0; i < maxInstances; i++)
 	{
 		InstanceData data = {};
@@ -211,7 +211,7 @@ void Game::CreateInstances()
 
 		data.transform = glm::translate(float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
 
-		instances.push(data);
+		instances.Add(i,data);
 	}
 
 	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);

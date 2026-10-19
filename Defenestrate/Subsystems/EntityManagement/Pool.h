@@ -26,6 +26,8 @@ namespace Defenestrate
 			T* operator->() const { return ptr; }
 			iterator& operator++() { ++ptr; return *this; }
 			iterator operator++(int) { auto t = *this; ++ptr; return t; }
+			iterator& operator--() { --ptr; return *this; }
+			iterator operator--(int) { auto t = *this; --ptr; return t; }
 			bool operator==(const iterator& other) const { return ptr == other.ptr; }
 			bool operator!=(const iterator& other) const { return ptr != other.ptr; }
 
@@ -68,6 +70,9 @@ namespace Defenestrate
 			}
 			return *this;
 		}
+
+		//const T* operator[](const int i) const { return pool + i; }//get
+		//T* operator[](const int i) { return pool + i; }//set
 	public:
 
 	/// <summary>
@@ -107,7 +112,8 @@ namespace Defenestrate
 	/// The ptr passed in stays alive since new data lives there now.
 	/// </summary>
 	/// <param name="t">ptr to the entry to delete.</param>
-	void erase(T* t)
+	/// <returns>old ptr for the entry that filled the gap.</returns>
+	T* erase(T* t)
 	{
 		T* dest = t;
 		T* source = free - 1;
@@ -122,6 +128,8 @@ namespace Defenestrate
 
 		free = source;
 		_size--;
+
+		return source;
 	}
 
 	/// <summary>

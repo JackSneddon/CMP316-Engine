@@ -11,11 +11,12 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Begin work on #Entities
-- [ ] pools #Entities
+- [ ] sparse sets #Entities
 
 
 ## Done
 
+- [ ] pools #Entities
 - [ ] Define App run loop #App
 - [ ] App Creation #App
 - [ ] Distinction and Coupling of Engine and Application #Engine
@@ -74,7 +75,6 @@ kanban-plugin: board
 - [ ] components #Entities
 - [ ] smart component handles #Entities
 - [ ] entity-component seperation #Entities
-- [ ] sparse sets #Entities
 
 
 ## Resource Management
