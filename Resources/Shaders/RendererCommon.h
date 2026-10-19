@@ -5,6 +5,7 @@
 
 #if defined(__cplusplus)
 #include <Defenestrate/types.h>
+#include <Defenestrate/macros.h>
 
 #define SEMANTIC(name) ;
 #define nointerpolation 
@@ -44,6 +45,11 @@ struct InstanceData
 	float2 UVOffset;*/
 
 	matrix transform;
+
+#if defined(__cplusplus)
+	InstanceData() = default;
+	DEFAULT_COPY_MOVE(InstanceData);
+#endif
 };
 
 struct FrameData

@@ -12,6 +12,10 @@
 #define DISABLE_COPY_MOVE(C) DISABLE_MOVE(C) DISABLE_COPY(C)
 #endif // !DISABLE_COPY_MOVE
 
+#ifndef DEFAULT_COPY_MOVE
+#define DEFAULT_COPY_MOVE(C) C(const C&)=default; auto operator=(const C&) noexcept -> C& = default; C(C&&) = default; auto operator=(C&&) noexcept -> C& = default;
+#endif
+
 constexpr size_t ROUNDUP(const size_t& toRound, const size_t& multiple)
 {
 	if (multiple == 0) return toRound;

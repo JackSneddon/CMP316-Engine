@@ -11,6 +11,7 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Begin work on #Entities
+- [ ] pools #Entities
 
 
 ## Done
@@ -70,10 +71,10 @@ kanban-plugin: board
 
 ## Scene/Entity Management
 
-- [ ] sparse sets #Entities
 - [ ] components #Entities
 - [ ] smart component handles #Entities
 - [ ] entity-component seperation #Entities
+- [ ] sparse sets #Entities
 
 
 ## Resource Management

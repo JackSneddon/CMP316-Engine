@@ -100,6 +100,7 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Resources/Textures/mudDauberIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Resources/Textures/slaterIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Resources/Textures/stickInsectIcon.png"));
+
 }
 
 void Game::CloseApp()
@@ -178,6 +179,11 @@ void Game::OnDrawUI()
 			int t = instance.textureID;
 			ImGui::ListBox("Texture", &t, textures, IM_COUNTOF(textures));
 			instance.textureID = t;
+
+			if (ImGui::Button("Delete Instance"))
+			{
+				instances.erase(&instance);
+			}
 		}
 
 		ImGui::End();
@@ -192,12 +198,11 @@ void Game::CreateInstances()
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
 	//srand(8);
-	instances.clear();
-	instances.resize(maxInstances);
-	int j = 0;
-	for (auto& data : instances)
+	instances = Defenestrate::Pool<InstanceData>(maxInstances);
+	for (int i=0; i < maxInstances; i++)
 	{
-		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[j++ % textureHandles.size()])->heapIndex;
+		InstanceData data = {};
+		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[i % textureHandles.size()])->heapIndex;
 
 		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f);
 		data.colour.r /= 255.f;
@@ -205,6 +210,8 @@ void Game::CreateInstances()
 		data.colour.b /= 255.f;
 
 		data.transform = glm::translate(float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
+
+		instances.push(data);
 	}
 
 	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);

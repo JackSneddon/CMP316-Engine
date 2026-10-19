@@ -15,5 +15,6 @@
 #include "Defenestrate/Platform/Platform.h"
 #include "Defenestrate/Subsystems/GUI/GUI.h"
 #include "Defenestrate/Subsystems/Renderer/Renderer.h"
+#include "Defenestrate/Subsystems/EntityManagement/Pool.h"
 #include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
 #include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"
