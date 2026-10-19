@@ -10,10 +10,7 @@ kanban-plugin: board
 
 ## Doing
 
-- [ ] Texture Manager #Resources
-- [ ] Resource manager base #Resources
-- [ ] Back End Renderer API wrapper #Rendering
-- [ ] Texture support #Rendering
+- [ ] Begin work on #Entities
 
 
 ## Done
@@ -39,13 +36,18 @@ kanban-plugin: board
 - [ ] Backend Draw calls #Rendering
 - [ ] Abstract pipline #Rendering
 - [ ] Backend GPU Upload #Rendering
+- [ ] Make Pipeline State Object wrapped and createable by user #Rendering
+- [ ] Make RootSig Creatable by user #Rendering
+- [ ] Texture Manager #Resources
+- [ ] Texture support #Rendering
+- [ ] Back End Renderer API wrapper #Rendering
+- [ ] Resource manager base #Resources
 
 
 ## Subsystems/Services
 
 - [ ] Begin Work on #Physics
 - [ ] Being work on #Scene
-- [ ] Begin work on #Entities
 - [ ] Begin work on #Resources
 - [ ] Begin work on #Input
 - [ ] Wrap glm in #Mathematics
@@ -60,8 +62,6 @@ kanban-plugin: board
 ## Renderer
 
 - [ ] Front end (Meshes, Textures, Materials) #Rendering
-- [ ] Make Pipeline State Object wrapped and createable by user #Rendering
-- [ ] Make RootSig Creatable by user #Rendering
 
 
 ## Physics
@@ -70,6 +70,10 @@ kanban-plugin: board
 
 ## Scene/Entity Management
 
+- [ ] sparse sets #Entities
+- [ ] components #Entities
+- [ ] smart component handles #Entities
+- [ ] entity-component seperation #Entities
 
 
 ## Resource Management
@@ -88,6 +92,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[null,false,false,false,false,false,false,false,false,false]}
+{"kanban-plugin":"board","list-collapse":[null,false,true,false,false,false,false,false,false,false]}
 ```
 %%
