@@ -1,4 +1,7 @@
 #pragma once
+#include "Bucket.h"
+
+template<typename T> using Behaviour = Defenestrate::BucketHandle<T>;
 
 namespace Defenestrate
 {
@@ -37,5 +40,13 @@ namespace Defenestrate
 		/// Runs when the scene is closing.
 		/// </summary>
 		virtual void OnExit() {};
+		/// <summary>
+		/// Get the entity that owns this behaviour.
+		/// </summary>
+		/// <returns>Entity index.</returns>
+		virtual const size_t Entity() const { return entity; }
+
+	protected:
+		size_t entity;
 	};
 }

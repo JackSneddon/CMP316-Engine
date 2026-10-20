@@ -7,11 +7,20 @@
 
 namespace Defenestrate
 {
+	template<typename T> class Bucket;//forward
+	template<typename T>
 	struct BucketHandle
 	{
 		size_t owner;
 		size_t n; // if an owner has more than one of the same item
-		size_t t; //typeid
+		Bucket<T>* bucket = nullptr;
+
+		T& operator()() 
+		{
+			if (bucket) return bucket->Get(*this);
+			DFS_ERROR("Tried to dereference a handle that hasn't been filled yet: %s | %i:%i", typeid(T).name(), owner, n);
+			return T(); 
+		};
 	};
 
 	/// <summary>
@@ -41,6 +50,7 @@ namespace Defenestrate
 		private:
 			T* ptr;
 		};
+		using Handle = BucketHandle<T>;
 	public:
 		DEFAULT_COPY_MOVE(Bucket)
 		~Bucket() = default;
@@ -51,12 +61,12 @@ namespace Defenestrate
 		}
 		Bucket() {};
 	public:
-		const T& operator[](const BucketHandle& handle) const
+		const T& operator[](const Handle& handle) const
 		{
 			return *Get(handle);
 		}
 
-		T& operator[](const BucketHandle& handle)
+		T& operator[](const Handle& handle)
 		{
 			return *Get(handle);
 		}
@@ -76,7 +86,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="handle">Handle for the item.</param>
 		/// <returns>Item ptr if handle is valid, otherwise nullptr</returns>
-		T* Get(const BucketHandle& handle)
+		T* Get(const Handle& handle)
 		{
 			if (Has(handle))return sparse[handle];
 			DFS_ERROR("Requested an entry from a bucket using an invalid handle: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
@@ -88,7 +98,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="h">Handle to check.</param>
 		/// <returns>true if the bucket contains it.</returns>
-		bool Has(BucketHandle h)
+		bool Has(Handle h)
 		{
 			return sparse.contains(h) && sparse[h]!=nullptr;
 		}
@@ -112,7 +122,7 @@ namespace Defenestrate
 		/// <param name="...args">Creation args.</param>
 		/// <returns>A handle for the item.</returns>
 		template<typename... Args>
-		BucketHandle Add(const size_t& owner, Args&&... args)
+		Handle Add(const size_t& owner, Args&&... args)
 		{
 			BucketHandle h = MakeHandle(owner);
 			h.n--;
@@ -128,7 +138,7 @@ namespace Defenestrate
 		/// <param name="...args">Creation args.</param>
 		/// <returns>A handle for the item.</returns>
 		template<typename... Args>
-		BucketHandle Add(BucketHandle previous, Args&&... args)
+		Handle Add(Handle previous, Args&&... args)
 		{
 			if (dense.size() >= capacity)
 			{
@@ -149,12 +159,12 @@ namespace Defenestrate
 		/// Costs O(n), use sparingly.
 		/// </summary>
 		/// <param name="handle">handle of the item to remove.</param>
-		void Remove(const BucketHandle& handle)
+		void Remove(const Handle& handle)
 		{
 			if (!Has(handle)) DFS_WARN("Attempted to remove a non-existant or already removed item from a bucket: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
 
 			// before removal, find the handle of the item that will replace the removed item
-			BucketHandle oldTop;
+			Handle oldTop;
 			T* pOldTop = &(*(dense.end()--));
 			for (auto& pair : sparse) { if (pair.second == pOldTop) oldTop = pair.first; };
 
@@ -178,7 +188,7 @@ namespace Defenestrate
 		/// <param name="handle">owner of the item to remove.</param>
 		void Remove(const size_t& owner)
 		{
-			BucketHandle handle = MakeHandle(owner);
+			Handle handle = MakeHandle(owner);
 			return Remove(handle);
 		}
 
@@ -188,7 +198,7 @@ namespace Defenestrate
 	private:
 		struct compareHandles
 		{
-			bool operator()(const BucketHandle& a, const BucketHandle& b) const
+			bool operator()(const Handle& a, const Handle& b) const
 			{
 				if (a.owner == b.owner)
 				{
@@ -200,16 +210,16 @@ namespace Defenestrate
 
 	private:
 		Pool<T> dense;
-		std::map<BucketHandle, T*, compareHandles> sparse;
+		std::map<Handle, T*, compareHandles> sparse;
 
 		size_t capacity = 0;
 	public:
-		BucketHandle MakeHandle(size_t s)
+		Handle MakeHandle(size_t s)
 		{
-			BucketHandle h;
+			Handle h;
 			h.owner = s;
 			h.n = 1;
-			h.t = typeid(T).hash_code();
+			h.bucket = this;
 			return h;
 		}
 	};

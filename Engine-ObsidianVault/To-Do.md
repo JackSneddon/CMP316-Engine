@@ -12,6 +12,8 @@ kanban-plugin: board
 
 - [ ] Begin work on #Entities
 - [ ] components #Entities
+- [ ] smart component handles #Entities
+- [ ] entity-component seperation #Entities
 
 
 ## Done
@@ -73,8 +75,6 @@ kanban-plugin: board
 
 ## Scene/Entity Management
 
-- [ ] smart component handles #Entities
-- [ ] entity-component seperation #Entities
 
 
 ## Resource Management

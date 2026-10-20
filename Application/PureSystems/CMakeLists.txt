@@ -1,2 +1,2 @@
-target_sources(Engine PRIVATE
+target_sources(Application PRIVATE
 )

@@ -1,10 +1,14 @@
 #pragma once
 #include <Defenestrate/Defenestrate.h>
 
-class Transform : Defenestrate::BehaviorBase
+class Transform : public Defenestrate::BehaviorBase
 {
 public:
-	Transform() = default;
+	Transform()
+	{
+		MakeMatrix();
+		SetEulerAngles(0.f, 0.f, 0.f);
+	}
 	DEFAULT_COPY_MOVE(Transform);
 	virtual ~Transform() = default;
 
@@ -23,10 +27,10 @@ public:
 	}
 
 public:
-	virtual void OnRender() override
-	{
-		MakeMatrix();
-	}
+	/*
+	* this is where scene-called functions would go
+	* transform has none though
+	*/
 
 public:
 
@@ -70,8 +74,8 @@ private:
 		}
 	}
 private:
-	float3 translation;
-	float3 scale;
+	float3 translation = {};
+	float3 scale = {};
 	glm::quat rotation;
 	matrix transform;
 
