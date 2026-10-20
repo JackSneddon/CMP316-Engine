@@ -245,7 +245,7 @@ void Game::CreateInstances()
 		auto t = transformBucket.Add(i);
 		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
 		t().SetEulerZ(float(rand() % 360));
-		t().Scale() = float3((float)(rand() % 3));
+		t().Scale() = float3((float)(rand() % 3) + 1.f);
 
 		InstanceData data = {};
 		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[i % textureHandles.size()])->heapIndex;
