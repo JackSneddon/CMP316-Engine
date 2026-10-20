@@ -87,6 +87,10 @@ void Game::StartApp()
 	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
 	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
 
+	float viewWidth = 50.f * platform->GetDesktopAspectRatio();
+	float viewHeight = 50.f;
+	frameData.projection = glm::orthoLH_ZO(-viewWidth*0.5f, viewWidth*0.5f, -viewHeight*0.5f, viewHeight*0.5f, 1000.f, 0.01f);
+	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 
 	// create default texture
 	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
@@ -239,7 +243,7 @@ void Game::CreateInstances()
 	for (size_t i=0; i < maxInstances; i++)
 	{
 		auto t = transformBucket.Add(i);
-		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5) };
+		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
 		t().SetEulerZ(float(rand() % 360));
 		t().Scale() = float3((float)(rand() % 3));
 
@@ -257,7 +261,4 @@ void Game::CreateInstances()
 		r().SetData(data);
 		r().SetTransform(t);
 	}
-
-	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
-	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 }
