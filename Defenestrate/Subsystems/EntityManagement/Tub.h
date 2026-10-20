@@ -1,0 +1,53 @@
+#pragma once
+#include "Bucket.h"
+
+namespace Defenestrate
+{
+	/// <summary>
+	/// Utility class for holding and accessing multiple buckets of different types.
+	/// </summary>
+	class Tub
+	{
+	public:
+		Tub() = default;
+		~Tub() = default;
+		DEFAULT_COPY_MOVE(Tub);
+
+	public:
+
+		/// <summary>
+		/// Makes and registers a new bucket.
+		/// Generally, try make buckets here rather than passing in pre-constructed buckets.
+		/// </summary>
+		/// <typeparam name="T">Type stored by bucket.</typeparam>
+		/// <param name="...args">Buck construction args.</param>
+		/// <returns>Ptr to the bucket.</returns>
+		template<typename T, typename... Args>
+		Bucket<T>* MakeBucket(Args&&... args)
+		{
+			buckets[std::type_index(typeid(T))] = std::make_unique<Bucket<T>>(std::forward<Args>(args)...);
+			return reinterpret_cast<Bucket<T>*>(buckets[std::type_index(typeid(T))].get());
+		}
+
+		/// <summary>
+		/// Get a bucket based on type.
+		/// </summary>
+		/// <typeparam name="T">Type stored by bucket.</typeparam>
+		/// <returns>Reference to a bucket.</returns>
+		template<typename T>
+		Bucket<T>& GetBucket()
+		{
+			if (!buckets.contains(std::type_index(typeid(T))))
+			{
+				DFS_ERROR("Requested a non-existant bucket from tub. Bucket: %s", typeid(T).name());
+				Bucket<T> t(1);
+				return t;
+			}
+
+			return *reinterpret_cast<Bucket<T>*>(buckets[std::type_index(typeid(T))].get());
+		}
+
+	private:
+		std::map<std::type_index, std::unique_ptr<BucketBase>> buckets;
+	};
+}

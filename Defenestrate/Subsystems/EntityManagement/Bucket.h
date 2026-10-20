@@ -7,6 +7,9 @@
 
 namespace Defenestrate
 {
+	// exists solely to have containers of different bucket types
+	class BucketBase{public: virtual ~BucketBase() = default;};
+
 	template<typename T> class Bucket;//forward
 	template<typename T>
 	struct BucketHandle
@@ -15,12 +18,14 @@ namespace Defenestrate
 		size_t n; // if an owner has more than one of the same item
 		Bucket<T>* bucket = nullptr;
 
-		T& operator()() 
+		inline T& operator()() 
 		{
-			if (bucket) return bucket->Get(*this);
+			if (bucket) return *(bucket->Get(*this));
 			DFS_ERROR("Tried to dereference a handle that hasn't been filled yet: %s | %i:%i", typeid(T).name(), owner, n);
-			return T(); 
+			T t;
+			return t; 
 		};
+		inline void Destroy() { if (bucket) bucket->Remove(*this); }
 	};
 
 	/// <summary>
@@ -28,10 +33,10 @@ namespace Defenestrate
 	/// </summary>
 	/// <typeparam name="T">Type to store.</typeparam>
 	template <typename T>
-	class Bucket
+	class Bucket : public BucketBase
 	{
 	public:
-		class iterator {
+		/*class iterator {
 		public:
 			iterator(T* _ptr) : ptr(_ptr)
 			{
@@ -49,11 +54,23 @@ namespace Defenestrate
 
 		private:
 			T* ptr;
-		};
+		};*/
 		using Handle = BucketHandle<T>;
+	private:
+		struct compareHandles
+		{
+			bool operator()(const Handle& a, const Handle& b) const
+			{
+				if (a.owner == b.owner)
+				{
+					return a.n < b.n;
+				}
+				return a.owner < b.owner;
+			}
+		};
 	public:
 		DEFAULT_COPY_MOVE(Bucket)
-		~Bucket() = default;
+		virtual ~Bucket() = default;
 
 		Bucket(size_t cap) : capacity(cap)
 		{
@@ -178,7 +195,8 @@ namespace Defenestrate
 			sparse[oldTop] = oldTopNewPtr;
 
 			// unset the old handle
-			sparse[handle] = nullptr;
+			sparse.erase(handle);
+			//sparse[handle] = nullptr;
 		}
 
 		/// <summary>
@@ -192,21 +210,20 @@ namespace Defenestrate
 			return Remove(handle);
 		}
 
-		iterator begin() { return iterator(reinterpret_cast<T*>(&(*dense.begin()))); };
-		iterator end() { return iterator(reinterpret_cast<T*>(&(*dense.end()))); };
-
-	private:
-		struct compareHandles
+		/// <summary>
+		/// Clears the bucket.
+		/// </summary>
+		void Clear()
 		{
-			bool operator()(const Handle& a, const Handle& b) const
-			{
-				if (a.owner == b.owner)
-				{
-					return a.n < b.n;
-				}
-				return a.owner < b.owner;
-			}
-		};
+			sparse.clear();
+			dense.clear();
+		}
+
+		/*iterator begin() { return iterator(reinterpret_cast<T*>(&(*dense.begin()))); };
+		iterator end() { return iterator(reinterpret_cast<T*>(&(*dense.end()))); };*/
+		
+		std::map<Handle, T*, compareHandles>::iterator begin() { return sparse.begin(); };
+		std::map<Handle, T*, compareHandles>::iterator end() { return sparse.end(); };
 
 	private:
 		Pool<T> dense;

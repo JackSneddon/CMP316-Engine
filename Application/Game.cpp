@@ -101,6 +101,8 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Resources/Textures/slaterIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Resources/Textures/stickInsectIcon.png"));
 
+	tub.MakeBucket<Rendered>(maxInstances);
+	tub.MakeBucket<Transform>(maxInstances);
 }
 
 void Game::CloseApp()
@@ -109,6 +111,8 @@ void Game::CloseApp()
 
 void Game::OnTick(const float& dt)
 {
+	for (auto& [handle, behaviour] : tub.GetBucket<Transform>()) behaviour->OnTick(dt);
+	for (auto& [handle, behaviour] : tub.GetBucket<Rendered>()) behaviour->OnTick(dt);
 }
 
 void Game::OnPhysicsTick(const float& ft)
@@ -118,6 +122,10 @@ void Game::OnPhysicsTick(const float& ft)
 
 void Game::OnRender()
 {
+	// first call behaviours
+	for (auto& [handle, behaviour] : tub.GetBucket<Rendered>()) behaviour->OnRender();
+
+	// now draw everything
 	Defenestrate::RenderCommand::BeginFrame();
 	pipelineState->Bind();
 
@@ -129,9 +137,11 @@ void Game::OnRender()
 
 	instanceCount = 0;
 	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
-		for (auto& inst : instances)
+		for (auto& [handle, behaviour] : tub.GetBucket<Rendered>())
 		{
 			if (instanceCount >= maxInstances) return;
+
+			const InstanceData& inst = behaviour->GetData();
 			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
 			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
 			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
@@ -164,38 +174,55 @@ void Game::OnDrawUI()
 	}
 	ImGui::End();
 
-	std::vector<int> toKill;
-	for (int i =0; i<instanceHandles.size(); i++)
-	{
-		auto& handle = instanceHandles[i];
-		auto& instance = instances[handle];
-		char title[32];
-		snprintf(title, sizeof(title), "Instance %d", (int)handle.owner);
-		ImGui::PushID(handle.owner);
-		ImGui::Begin(title);
+	std::vector<Behaviour<Rendered>> toKill;
+	auto& transformBucket = tub.GetBucket<Transform>();
 
-		if (ImGui::CollapsingHeader("Edit"))
+	ImGui::Begin("Instances");
+	for(auto& [handle, behaviour] : tub.GetBucket<Rendered>())
+	{
+		auto instance = behaviour->GetData();
+		char title[32];
+		snprintf(title, sizeof(title), "Edit Instance %d", (int)handle.owner);
+		ImGui::PushID(handle.owner);
+
+		if (ImGui::CollapsingHeader(title))
 		{
+			ImGui::SeparatorText("Rendered");
+
 			static const char* textures[] = {"MISSING","frog","ant","caterpillar","cicada","earwig","jewelWasp","mantis","mud daubver", "slater", "stick insect"};
 			ImGui::ColorPicker4("Colour", (float*)&instance.colour);
 			int t = instance.textureID;
 			ImGui::ListBox("Texture", &t, textures, IM_COUNTOF(textures));
 			instance.textureID = t;
 
+			behaviour->SetColour(instance.colour);
+			behaviour->SetTexture(instance.textureID);
+
+			ImGui::SeparatorText("Transform");
+			auto transform = transformBucket.Get(handle.owner);
+			float angle = transform->AsEulerZ();
+
+			ImGui::DragFloat3("Position", (float*)&transform->Translation());
+			ImGui::DragFloat3("Scale", (float*)&transform->Scale());
+			ImGui::SliderAngle("Angle", &angle);
+
+			transform->SetEulerZ(angle);
+
+			ImGui::SeparatorText("General");
+
 			if (ImGui::Button("Delete Instance"))
 			{
-				toKill.push_back(i);
+				toKill.push_back(handle);
 			}
 		}
 
-		ImGui::End();
 		ImGui::PopID();
 	}
-	
-	for (int i : toKill)
+	ImGui::End();
+
+	for (auto& handle : toKill)
 	{
-		instances.Remove(instanceHandles[i]);
-		instanceHandles.erase(instanceHandles.begin()+i);
+		tub.GetBucket<Rendered>().Remove(handle);
 	}
 }
 
@@ -205,10 +232,17 @@ void Game::CreateInstances()
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
 	//srand(8);
-	instances = Defenestrate::Bucket<InstanceData>(maxInstances);
-	instanceHandles.clear(); instanceHandles.reserve(maxInstances);
-	for (int i=0; i < maxInstances; i++)
+	auto& renderedBucket = tub.GetBucket<Rendered>();
+	auto& transformBucket = tub.GetBucket<Transform>();
+	renderedBucket.Clear();
+	transformBucket.Clear();
+	for (size_t i=0; i < maxInstances; i++)
 	{
+		auto t = transformBucket.Add(i);
+		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5) };
+		t().SetEulerZ(float(rand() % 360));
+		t().Scale() = float3((float)(rand() % 3));
+
 		InstanceData data = {};
 		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[i % textureHandles.size()])->heapIndex;
 
@@ -217,9 +251,11 @@ void Game::CreateInstances()
 		data.colour.g /= 255.f;
 		data.colour.b /= 255.f;
 
-		data.transform = glm::translate(float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
+		data.transform = t().Matrix();
 
-		instanceHandles.push_back(instances.Add(i,data));
+		auto r = renderedBucket.Add(i);
+		r().SetData(data);
+		r().SetTransform(t);
 	}
 
 	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);

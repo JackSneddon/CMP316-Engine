@@ -23,6 +23,9 @@ public:
 	uint GetTextureID() const { return instance.textureID; }
 
 	const InstanceData& GetData() const { return instance; }
+	void SetData(const InstanceData& data) { instance = data; }
+
+	void SetTransform(Behaviour<Transform> t) { transform = t; }
 private:
 	InstanceData instance;
 	Behaviour<Transform> transform;

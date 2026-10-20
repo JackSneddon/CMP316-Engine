@@ -1,5 +1,7 @@
 #pragma once
 #include <Defenestrate/Defenestrate.h>
+#include "Behaviours/Rendered.h"
+#include "Behaviours/Transform.h"
 
 class Game : public Defenestrate::App
 {
@@ -19,8 +21,7 @@ private:
 	void CreateInstances();
 
 private:
-	Defenestrate::Bucket<InstanceData> instances;
-	std::vector<Defenestrate::BucketHandle> instanceHandles;
+	Defenestrate::Tub tub;
 
 	Defenestrate::UniformBufferRef instanceDataBuffer;
 	uint32_t instanceBufferSize = 1024;// *8;
