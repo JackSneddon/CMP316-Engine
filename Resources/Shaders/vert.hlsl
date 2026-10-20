@@ -21,7 +21,7 @@ VS_OUT main(uint vertID : SV_VertexID, uint instanceID : SV_InstanceID)
     uint idx = StartInstance + instanceID;
     output.instanceID = idx;
     
-    output.pos = mul(Instances[idx].transform, float4(Quad[vertID] + QuadOffset[vertID], 0, 1));
+    output.pos = mul(Instances[idx].transform, float4(QuadOffset[vertID], 0, 1));
     output.UV = abs(Quad[vertID]);
 
     output.worldPos = output.pos.xyz;
