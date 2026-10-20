@@ -90,7 +90,7 @@ namespace Defenestrate
 		/// <returns>true if the bucket contains it.</returns>
 		bool Has(BucketHandle h)
 		{
-			return sparse.contains(h);
+			return sparse.contains(h) && sparse[h]!=nullptr;
 		}
 
 		/// <summary>
