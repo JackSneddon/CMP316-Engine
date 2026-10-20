@@ -11,11 +11,12 @@ kanban-plugin: board
 ## Doing
 
 - [ ] Begin work on #Entities
-- [ ] sparse sets #Entities
+- [ ] components #Entities
 
 
 ## Done
 
+- [ ] sparse sets #Entities
 - [ ] pools #Entities
 - [ ] Define App run loop #App
 - [ ] App Creation #App
@@ -72,7 +73,6 @@ kanban-plugin: board
 
 ## Scene/Entity Management
 
-- [ ] components #Entities
 - [ ] smart component handles #Entities
 - [ ] entity-component seperation #Entities
 

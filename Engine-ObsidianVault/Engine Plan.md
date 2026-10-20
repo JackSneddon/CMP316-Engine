@@ -72,6 +72,8 @@ The application derived class made by the user will have the most minimal functi
 
 ·         OnRender() – What to do at the end of a frame.
 
+·         OnDrawUI() – What to do when UI is drawn.
+
 ·         StartApp() – What to do when the app starts, called by engine
 
 ·         CloseApp() – What to do before the app closes, called from anywhere
@@ -158,11 +160,12 @@ A scene will be a class that contains 6 functions:
 3. OnTick() – called every frame, variable timestep.  
 4. OnPhysicsTick() – called every fixed timestep, in time with the physics system.  
 5. OnRender() – called at the end of each frame, renders all objects  
-6. OnExit() – called when the scene is exited (opposite of OnStart()).  
-7. GetPool`<T>`() – returns the pool for the given behaviour  
-8. Find(Handle) – returns the object/behaviour that owns the handle  
-9. Spawn(Handle) – creates a copy of object that owns the handle and returns a new handle  
-10. Destroy(Handle) – deferred to end of frame, destroys the object/behaviour  
+6. OnDrawUI() - called before UI is drawn properly, lets entities make UI draw calls.
+7. OnExit() – called when the scene is exited (opposite of OnStart()).  
+8. GetPool`<T>`() – returns the pool for the given behaviour  
+9. Find(Handle) – returns the object/behaviour that owns the handle  
+10. Spawn(Handle) – creates a copy of object that owns the handle and returns a new handle  
+11. Destroy(Handle) – deferred to end of frame, destroys the object/behaviour  
   
 A scene itself does not handle the physics or rendering systems, the related functions are for calling the correlated functions on game objects.  
   

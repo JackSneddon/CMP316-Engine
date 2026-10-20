@@ -1,0 +1,41 @@
+#pragma once
+
+namespace Defenestrate
+{
+	class BehaviorBase
+	{
+	public:
+		virtual ~BehaviorBase() = default;
+
+		/// <summary>
+		/// Runs when the scene has loaded.
+		/// </summary>
+		virtual void OnLoad() {};
+		/// <summary>
+		/// Runs when the scene begins playing.
+		/// </summary>
+		virtual void OnStart() {};
+		/// <summary>
+		/// Runs every frame, variable timestep
+		/// </summary>
+		/// <param name="dt">delta time between this frame and last.</param>
+		virtual void OnTick(const float& dt) {};
+		/// <summary>
+		/// Runs every fixed timestep.
+		/// </summary>
+		/// <param name="step">timestep of the physics system.</param>
+		virtual void OnPhysicsTick(const float& step) {};
+		/// <summary>
+		/// Runs before objects are rendered.
+		/// </summary>
+		virtual void OnRender() {};
+		/// <summary>
+		/// Runs before UI is drawn, put UI draw calls here
+		/// </summary>
+		virtual void OnDrawUI() {};
+		/// <summary>
+		/// Runs when the scene is closing.
+		/// </summary>
+		virtual void OnExit() {};
+	};
+}

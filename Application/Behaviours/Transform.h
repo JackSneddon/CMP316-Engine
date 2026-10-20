@@ -1,0 +1,79 @@
+#pragma once
+#include <Defenestrate/Defenestrate.h>
+
+class Transform : Defenestrate::BehaviorBase
+{
+public:
+	Transform() = default;
+	DEFAULT_COPY_MOVE(Transform);
+	virtual ~Transform() = default;
+
+	Transform operator*(Transform& other) {
+		Transform T = {};
+		auto m = Matrix() * other.Matrix();
+		T = m;
+		return T;
+	}
+
+	auto operator= (const glm::mat4x4& mat) -> Transform& {
+		glm::vec3 skew;
+		glm::vec4 perspective;
+		glm::decompose(mat, scale, rotation, translation, skew, perspective);
+		return *this;
+	}
+
+public:
+	virtual void OnRender() override
+	{
+		MakeMatrix();
+	}
+
+public:
+
+	matrix Matrix()
+	{
+		MakeMatrix();
+		return transform;
+	}
+
+	// getters and setters
+	float3& Translation() { dirty = true; return translation; }
+	const float3& Translation() const { return translation; }
+	float3& Scale() { dirty = true; return scale; }
+	const float3& Scale() const { return scale; }
+	glm::quat& Rotation() { dirty = true; return rotation; }
+	const glm::quat& Rotation() const {return rotation; }
+
+	void Rotate(const glm::quat& deltaRot) { dirty = true; rotation *= deltaRot; };
+	void Rotate(const float3& eulerDeltas){dirty = true; Rotate(glm::quat(eulerDeltas));};
+
+	float AsEulerX() const { return glm::eulerAngles(rotation).x; }
+	float AsEulerY() const { return glm::eulerAngles(rotation).y; }
+	float AsEulerZ() const { return glm::eulerAngles(rotation).z; }
+
+	float3 AsEuler() const { return glm::eulerAngles(rotation); }
+
+	void SetEulerX(float x) { SetEulerAngles(x, AsEulerY(), AsEulerZ()); }
+	void SetEulerY(float y) { SetEulerAngles(AsEulerX(), y, AsEulerZ()); }
+	void SetEulerZ(float z) { SetEulerAngles(AsEulerX(), AsEulerY(), z); }
+
+	void SetEulerAngles(float x, float y, float z){dirty = true;rotation = glm::toQuat(glm::yawPitchRoll(y, x, z));}
+
+
+private:
+	void MakeMatrix()
+	{
+		if (dirty)
+		{
+			dirty = false;
+			transform = glm::translate(translation) * glm::toMat4(rotation) * glm::scale(scale);
+		}
+	}
+private:
+	float3 translation;
+	float3 scale;
+	glm::quat rotation;
+	matrix transform;
+
+	bool dirty = false;
+};

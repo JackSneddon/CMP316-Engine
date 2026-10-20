@@ -5,6 +5,8 @@ Game.cpp
  "Game.h"
 "../Resources/Shaders/RendererCommon.h")
 
+add_subdirectory(Behaviours)
+add_subdirectory(PureSystems)
  
 # Copy shaders
 add_custom_target(CopyResources ALL
