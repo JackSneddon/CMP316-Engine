@@ -23,6 +23,7 @@ private:
 	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;
 	Defenestrate::UniformBufferRef instanceDataBuffer;
 	Defenestrate::Bucket<InstanceData> instances;
+	std::vector<Defenestrate::BucketHandle> instanceHandles;
 	//Defenestrate::Pool<InstanceData> instances;
 	//std::vector<InstanceData> instances;
 	uint32_t instanceBufferSize = 1024;// *8;

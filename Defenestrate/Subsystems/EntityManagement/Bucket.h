@@ -7,6 +7,13 @@
 
 namespace Defenestrate
 {
+	struct BucketHandle
+	{
+		size_t owner;
+		size_t n; // if an owner has more than one of the same item
+		size_t t; //typeid
+	};
+
 	/// <summary>
 	/// Sparse set implementation that lives on top of an object pool.
 	/// </summary>
@@ -34,13 +41,6 @@ namespace Defenestrate
 		private:
 			T* ptr;
 		};
-
-		struct Handle
-		{
-			size_t owner;
-			size_t n; // if an owner has more than one of the same item
-			size_t t; //typeid
-		};
 	public:
 		DEFAULT_COPY_MOVE(Bucket)
 		~Bucket() = default;
@@ -51,14 +51,14 @@ namespace Defenestrate
 		}
 		Bucket() {};
 	public:
-		const T* operator[](const Handle& handle) const
+		const T& operator[](const BucketHandle& handle) const
 		{
-			return Get(handle);
+			return *Get(handle);
 		}
 
-		T* operator[](const Handle& handle)
+		T& operator[](const BucketHandle& handle)
 		{
-			return Get(handle);
+			return *Get(handle);
 		}
 
 		/// <summary>
@@ -76,7 +76,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="handle">Handle for the item.</param>
 		/// <returns>Item ptr if handle is valid, otherwise nullptr</returns>
-		T* Get(const Handle& handle)
+		T* Get(const BucketHandle& handle)
 		{
 			if (Has(handle))return sparse[handle];
 			DFS_ERROR("Requested an entry from a bucket using an invalid handle: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
@@ -88,7 +88,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="h">Handle to check.</param>
 		/// <returns>true if the bucket contains it.</returns>
-		bool Has(Handle h)
+		bool Has(BucketHandle h)
 		{
 			return sparse.contains(h);
 		}
@@ -100,7 +100,7 @@ namespace Defenestrate
 		/// <returns>true if the bucket contains it.</returns>
 		bool Has(size_t owner)
 		{
-			Handle handle = MakeHandle(owner);
+			BucketHandle handle = MakeHandle(owner);
 			return Has(handle);
 		}
 
@@ -112,9 +112,9 @@ namespace Defenestrate
 		/// <param name="...args">Creation args.</param>
 		/// <returns>A handle for the item.</returns>
 		template<typename... Args>
-		Handle Add(const size_t& owner, Args&&... args)
+		BucketHandle Add(const size_t& owner, Args&&... args)
 		{
-			Handle h = MakeHandle(owner);
+			BucketHandle h = MakeHandle(owner);
 			h.n--;
 			return Add(h, std::forward<Args>(args)...);
 		}
@@ -128,7 +128,7 @@ namespace Defenestrate
 		/// <param name="...args">Creation args.</param>
 		/// <returns>A handle for the item.</returns>
 		template<typename... Args>
-		Handle Add(Handle previous, Args&&... args)
+		BucketHandle Add(BucketHandle previous, Args&&... args)
 		{
 			if (dense.size() >= capacity)
 			{
@@ -149,12 +149,12 @@ namespace Defenestrate
 		/// Costs O(n), use sparingly.
 		/// </summary>
 		/// <param name="handle">handle of the item to remove.</param>
-		void Remove(const Handle& handle)
+		void Remove(const BucketHandle& handle)
 		{
 			if (!Has(handle)) DFS_WARN("Attempted to remove a non-existant or already removed item from a bucket: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
 
 			// before removal, find the handle of the item that will replace the removed item
-			Handle oldTop;
+			BucketHandle oldTop;
 			T* pOldTop = &(*(dense.end()--));
 			for (auto& pair : sparse) { if (pair.second == pOldTop) oldTop = pair.first; };
 
@@ -178,7 +178,7 @@ namespace Defenestrate
 		/// <param name="handle">owner of the item to remove.</param>
 		void Remove(const size_t& owner)
 		{
-			Handle handle = MakeHandle(owner);
+			BucketHandle handle = MakeHandle(owner);
 			return Remove(handle);
 		}
 
@@ -188,7 +188,7 @@ namespace Defenestrate
 	private:
 		struct compareHandles
 		{
-			bool operator()(const Handle& a, const Handle& b) const
+			bool operator()(const BucketHandle& a, const BucketHandle& b) const
 			{
 				if (a.owner == b.owner)
 				{
@@ -200,13 +200,13 @@ namespace Defenestrate
 
 	private:
 		Pool<T> dense;
-		std::map<Handle, T*, compareHandles> sparse;
+		std::map<BucketHandle, T*, compareHandles> sparse;
 
 		size_t capacity = 0;
 	public:
-		Handle MakeHandle(size_t s)
+		BucketHandle MakeHandle(size_t s)
 		{
-			Handle h;
+			BucketHandle h;
 			h.owner = s;
 			h.n = 1;
 			h.t = typeid(T).hash_code();

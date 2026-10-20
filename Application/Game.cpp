@@ -164,12 +164,14 @@ void Game::OnDrawUI()
 	}
 	ImGui::End();
 
-	int i = 0;
-	for (auto& instance : instances)
+	std::vector<int> toKill;
+	for (int i =0; i<instanceHandles.size(); i++)
 	{
+		auto& handle = instanceHandles[i];
+		auto& instance = instances[handle];
 		char title[32];
-		snprintf(title, sizeof(title), "Instance %d", i);
-		ImGui::PushID(i++);
+		snprintf(title, sizeof(title), "Instance %d", (int)handle.owner);
+		ImGui::PushID(handle.owner);
 		ImGui::Begin(title);
 
 		if (ImGui::CollapsingHeader("Edit"))
@@ -182,7 +184,7 @@ void Game::OnDrawUI()
 
 			if (ImGui::Button("Delete Instance"))
 			{
-				instances.Remove(i);
+				toKill.push_back(i);
 			}
 		}
 
@@ -190,6 +192,11 @@ void Game::OnDrawUI()
 		ImGui::PopID();
 	}
 	
+	for (int i : toKill)
+	{
+		instances.Remove(instanceHandles[i]);
+		instanceHandles.erase(instanceHandles.begin()+i);
+	}
 }
 
 void Game::CreateInstances()
@@ -199,6 +206,7 @@ void Game::CreateInstances()
 
 	//srand(8);
 	instances = Defenestrate::Bucket<InstanceData>(maxInstances);
+	instanceHandles.clear(); instanceHandles.reserve(maxInstances);
 	for (int i=0; i < maxInstances; i++)
 	{
 		InstanceData data = {};
@@ -211,7 +219,7 @@ void Game::CreateInstances()
 
 		data.transform = glm::translate(float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, (rand() % 15) - 7.5)) * glm::rotate(float(rand() % 360), float3(0.f, 0.f, 1.f)) * glm::scale(float3((float)(rand() % 3)));
 
-		instances.Add(i,data);
+		instanceHandles.push_back(instances.Add(i,data));
 	}
 
 	frameData.projection = glm::perspectiveLH_ZO(glm::radians(90.f), platform->GetDesktopAspectRatio(), 1000.f, 0.1f);
