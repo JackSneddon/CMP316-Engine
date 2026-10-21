@@ -11,6 +11,8 @@ namespace Defenestrate
 		ResourceHandle handle = MakeHandle(name);
 		if (registry.contains(handle)) return handle;
 
+		handleNames[handle] = name;
+
 		SDL_Surface* loaded = IMG_Load(filepath);
 		DFS_ASSERT(loaded, "Failed to load texture, is the filepath correct?");
 

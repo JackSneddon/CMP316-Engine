@@ -83,6 +83,19 @@ namespace Defenestrate
 			return Get(ResourceModule::MakeHandle("name"));
 		}
 
+		template<typename T>
+		const char* NameOf(ResourceHandle handle)
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Name fetch failed. No resource manager found for resource: %s", typeid(T).name());
+				return "ERROR";
+			}
+
+			return it->second->NameOf(handle);
+		}
 	private:
 		std::map<std::type_index, ResourceManRef> subManagers;
 	};

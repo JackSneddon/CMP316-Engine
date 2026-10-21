@@ -94,7 +94,7 @@ void Game::StartApp()
 
 	// create default texture
 	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("DefaultTexture", "Resources/Textures/default.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("frog", "Resources/Textures/default.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("ant", "Resources/Textures/antIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("caterpillar", "Resources/Textures/caterpillarIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("cicada", "Resources/Textures/cicadaIcon.png"));
@@ -180,6 +180,13 @@ void Game::OnDrawUI()
 
 	std::vector<Behaviour<Rendered>> toKill;
 	auto& transformBucket = tub.GetBucket<Transform>();
+	std::vector<const char*> textureNames;
+	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
+	textureNames.push_back("MissingTexture");
+	for (auto& handle : textureHandles)
+	{
+		textureNames.push_back(resourceManager->NameOf<Defenestrate::Texture>(handle));
+	}
 
 	ImGui::Begin("Instances");
 	for(auto& [handle, behaviour] : tub.GetBucket<Rendered>())
@@ -193,10 +200,11 @@ void Game::OnDrawUI()
 		{
 			ImGui::SeparatorText("Rendered");
 
-			static const char* textures[] = {"MISSING","frog","ant","caterpillar","cicada","earwig","jewelWasp","mantis","mud daubver", "slater", "stick insect"};
 			ImGui::ColorPicker4("Colour", (float*)&instance.colour);
+
+
 			int t = instance.textureID;
-			ImGui::ListBox("Texture", &t, textures, IM_COUNTOF(textures));
+			ImGui::ListBox("Texture", &t, textureNames.data(), textureNames.size());
 			instance.textureID = t;
 
 			behaviour->SetColour(instance.colour);
