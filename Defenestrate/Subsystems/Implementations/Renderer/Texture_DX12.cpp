@@ -44,6 +44,7 @@ namespace Defenestrate
 		bd.SampleDesc.Count = 1;
 		bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
+		ID3D12Resource* upload;
 		hr = device.lock()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&upload));
 		DFS_ASSERT(SUCCEEDED(hr));
 
@@ -122,12 +123,12 @@ namespace Defenestrate
 		device.lock()->CreateShaderResourceView(tex, &srv, h);
 
 		numTextures++;
+	
 	}
 
 	Texture_DX12::~Texture_DX12()
 	{
 		if(tex)tex->Release(); tex = nullptr;
-		if(upload)upload->Release(); upload = nullptr;
 		numTextures--;
 		if (numTextures == 0)
 		{

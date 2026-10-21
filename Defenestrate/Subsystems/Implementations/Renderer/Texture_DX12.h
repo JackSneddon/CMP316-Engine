@@ -16,7 +16,6 @@ namespace Defenestrate
 		static ID3D12DescriptorHeap* Heap() { return heap; };
 	protected:
 		ID3D12Resource* tex;
-		ID3D12Resource* upload;
 
 		inline static bool firstTextureCreated = false;
 		inline static std::vector<uint32_t> freelist = {};

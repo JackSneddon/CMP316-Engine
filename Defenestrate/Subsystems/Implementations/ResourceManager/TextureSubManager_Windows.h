@@ -1,5 +1,6 @@
 #pragma once
 #include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"
+#include "Defenestrate/Subsystems/Implementations/Renderer/Texture_DX12.h"
 
 namespace Defenestrate
 {
@@ -16,5 +17,8 @@ namespace Defenestrate
 		virtual void ShutDown() override final;
 	private:
 		DataFormat SDLFormatToDFS(uint32_t sdl);
+
+		Pool<Texture_DX12> dense;
+		std::map<ResourceHandle, Texture_DX12*> registry;
 	};
 }
