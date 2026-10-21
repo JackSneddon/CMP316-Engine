@@ -71,8 +71,8 @@ namespace Defenestrate
 			return *this;
 		}
 
-		//const T* operator[](const int i) const { return pool + i; }//get
-		//T* operator[](const int i) { return pool + i; }//set
+		const T* operator[](const int i) const { return pool + i; }//get
+		T* operator[](const int i) { return pool + i; }//set
 	public:
 
 	/// <summary>
