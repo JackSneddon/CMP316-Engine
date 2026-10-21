@@ -11,6 +11,7 @@ namespace Defenestrate
 		friend class RendererBackend_DX12;
 	public:
 		Texture_DX12(const TextureDescription& desc);
+		DEFAULT_COPY_MOVE(Texture_DX12)
 		virtual ~Texture_DX12();
 
 		static ID3D12DescriptorHeap* Heap() { return heap; };
