@@ -1,7 +1,6 @@
 #pragma once
 #include "ResourceModule.h"
 #include "Defenestrate/Subsystems/Renderer/Texture.h"
-#include "Defenestrate/Memory/Pool.h"
 
 namespace Defenestrate
 {
@@ -18,5 +17,8 @@ namespace Defenestrate
 	protected:
 		virtual void Init() override = 0;
 		virtual void ShutDown() override = 0;
+
+	protected:
+		std::map<ResourceHandle, TextureRef> registry;
 	};
 }

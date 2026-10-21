@@ -26,9 +26,8 @@ namespace Defenestrate
 		desc.format = DataFormat::R8G8B8A8_UNORM;
 
 		
-		auto ref = Texture::CreateTexture(desc);
-		registry[handle] = dense.emplace<Texture_DX12>(std::move(*dynamic_cast<Texture_DX12*>(ref.get()))); // make and steal
-		ref.reset();
+
+		registry[handle] = Texture::CreateTexture(desc);
 
 		return handle;
 	}
@@ -43,13 +42,12 @@ namespace Defenestrate
 		}
 
 		//TODO: change resource manager to return shared ptrs
-		return it->second;
+		return it->second.get();
 	}
 
 	void TextureSubManager_Windows::Init()
 	{
 		DFS_INFO("Initialising texture manager...");
-		dense = Pool<Texture_DX12>(128);
 		Load("default", "Resources/Textures/DONOTEDELETE.png");
 		DFS_INFO("Success!");
 	}
