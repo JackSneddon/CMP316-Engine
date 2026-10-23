@@ -148,6 +148,20 @@ namespace Defenestrate
 		auto* win = (*it).second;
 		SDL_SetWindowPosition(win, pos.x, pos.y);
 	}
+
+	int2 PlatformWindows::GetWindowPos(const WindowHandle& handle)
+	{
+		if (!impl->windowRegistry.contains(handle))
+		{
+			DFS_WARN("Attempted to get desktop coords with an invalid window!");
+			return uint2();
+		}
+
+		int2 p = {};
+		SDL_GetWindowPosition(impl->windowRegistry[handle], &p.x, &p.y);
+		return p;
+	}
+
 	void* PlatformWindows::GetWindowRawHandle(const WindowHandle& handle)
 	{
 		auto it = impl->windowRegistry.find(handle);
@@ -156,6 +170,70 @@ namespace Defenestrate
 		
 		auto properties = SDL_GetWindowProperties(win);
 		return SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+	}
+
+	uint2 PlatformWindows::WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj, const WindowHandle& handle)
+	{
+		if (!impl->windowRegistry.contains(handle))
+		{
+			DFS_WARN("Attempted to get world->desktop coords with an invalid window!");
+			return uint2();
+		}
+		SDL_Window* window = impl->windowRegistry[handle];
+
+		int2 pixel;
+		int2 wCoords;
+		int2 windPos;
+
+		if (!SDL_GetWindowSizeInPixels(window, &pixel.x, &pixel.y)) return uint2();
+		if (!SDL_GetWindowSize(window, &wCoords.x, &wCoords.y)) return uint2();
+		if (!SDL_GetWindowPosition(window, &windPos.x, &windPos.y)) return uint2();
+
+		// reject behind camera
+		float4 clip = proj * view * float4(world, 1.f);
+		if (clip.w <= 0.f) return uint2();
+
+		// project pixels
+		auto desktop = GetDesktopSize();
+		float3 p = glm::project(world, view, proj, float4(0.f, 0.f, desktop.x, desktop.y));
+
+		float2 t = float2(p.x, desktop.y - p.y);
+		float2 pixToWin = wCoords / pixel;
+		
+		return  t * pixToWin;
+	}
+
+	uint2 PlatformWindows::DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj, const WindowHandle& handle)
+	{
+		if (!impl->windowRegistry.contains(handle))
+		{
+			DFS_WARN("Attempted to get desktop->worldcoords with an invalid window!");
+			return float2(0.f);
+		}
+		SDL_Window* window = impl->windowRegistry[handle];
+
+		int2 pixel, wCoords, windPos;
+		if (!SDL_GetWindowSizeInPixels(window, &pixel.x, &pixel.y)) return float2(0.f);
+		if (!SDL_GetWindowSize(window, &wCoords.x, &wCoords.y))     return float2(0.f);
+		if (!SDL_GetWindowPosition(window, &windPos.x, &windPos.y)) return float2(0.f);
+		if (pixel.x <= 0 || pixel.y <= 0) return float2(0.f);
+
+		const float2 pixToWin = float2(wCoords) / float2(pixel);
+		const float2 winPx = (desktop - float2(windPos)) / pixToWin;
+
+		const float glY = float(pixel.y) - winPx.y;
+
+		const float4 viewport(0.f, 0.f, float(pixel.x), float(pixel.y));
+
+		// ray through the point
+		const float3 n = glm::unProject(float3(winPx.x, glY, 0.f), view, proj, viewport);
+		const float3 f = glm::unProject(float3(winPx.x, glY, 1.f), view, proj, viewport);
+
+		const float3 d = f - n;
+		if (std::abs(d.z) < 1e-6f) return float2(n);
+
+		const float t = (0.f - n.z) / d.z;
+		return float2(n + t * d);
 	}
 
 	void PlatformWindows::SubscribeToSytemEvents(std::function<void(void*)> func)

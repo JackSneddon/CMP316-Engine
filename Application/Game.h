@@ -2,6 +2,7 @@
 #include <Defenestrate/Defenestrate.h>
 #include "Behaviours/Rendered.h"
 #include "Behaviours/Transform.h"
+#include "Behaviours/WindowRep.h"
 
 class Game : public Defenestrate::App
 {

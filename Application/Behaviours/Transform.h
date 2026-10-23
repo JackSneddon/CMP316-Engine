@@ -77,8 +77,8 @@ private:
 	}
 private:
 	Behaviour<Transform> parent;
-	float3 translation = {};
-	float3 scale = {};
+	float3 translation = {0.f,0.f,0.f};
+	float3 scale = {1.f,1.f,1.f};
 	glm::quat rotation;
 	matrix transform;
 

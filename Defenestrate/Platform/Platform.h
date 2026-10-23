@@ -123,11 +123,35 @@ namespace Defenestrate
 		/// <param name="pos">Position to move window to</param>
 		virtual void MoveWindowTo(const WindowHandle& handle, const int2& pos) = 0;
 		/// <summary>
+		/// Gets the coordinate of the window in desktop space.
+		/// </summary>
+		/// <param name="handle">The window</param>
+		/// <returns>Desktop Coordinates</returns>
+		virtual int2 GetWindowPos(const WindowHandle& handle) = 0;
+		/// <summary>
 		/// Returns the appropriate platform specific window handle from the given handle.
 		/// </summary>
 		/// <param name="handle">The window to get the raw handle of</param>
 		/// <returns>Type erased raw handle</returns>
 		virtual void* GetWindowRawHandle(const WindowHandle& handle) = 0;
+		/// <summary>
+		/// Converts world coordinates to desktop coordinates.
+		/// </summary>
+		/// <param name="world">World Coord.</param>
+		/// <param name="view">View matrix</param>
+		/// <param name="proj">Projection matrix</param>
+		/// <param name="handle">Window handle</param>
+		/// <returns>Coordinates in desktop space.</returns>
+		virtual uint2 WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj, const WindowHandle& handle) = 0;
+		/// <summary>
+		/// Converts desktop coordinates to world coordinates.
+		/// </summary>
+		/// <param name="desktop">Desktop Coord.</param>
+		/// <param name="view">View matrix</param>
+		/// <param name="proj">Projection matrix</param>
+		/// <param name="handle">Window handle</param>
+		/// <returns>Coordinates in world space.</returns>
+		virtual uint2 DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj, const WindowHandle& handle) = 0;
 	public: // events
 		/// <summary>
 		/// Subscribe a function with no return value to the system event pump.

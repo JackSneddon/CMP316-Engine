@@ -27,7 +27,7 @@ void Game::StartApp()
 
 
 	// create a swap chain for each window
-	swapChains.resize(3 + rand()%5);
+/*	swapChains.resize(3 + rand()%5);
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 	uint2 monitorDim = platform->GetDesktopSize();
 
@@ -72,6 +72,9 @@ void Game::StartApp()
 		fb->CreateRenderTargets(sc.get());
 		sc->SetFrameBuffer(fb);
 	}
+*/
+	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
+	uint2 monitorDim = platform->GetDesktopSize();
 
 	// create offscreen buffer
 	Defenestrate::FrameBufferSpec fbSpec = {};
@@ -107,16 +110,23 @@ void Game::StartApp()
 
 	tub.MakeBucket<Rendered>(maxInstances);
 	tub.MakeBucket<Transform>(maxInstances);
+	tub.MakeBucket<WindowRep>(maxInstances);
+
+	CreateInstances();
+
+	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnStart();
 }
 
 void Game::CloseApp()
 {
+	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnExit();
 }
 
 void Game::OnTick(const float& dt)
 {
 	for (auto& [handle, behaviour] : tub.GetBucket<Transform>()) behaviour->OnTick(dt);
 	for (auto& [handle, behaviour] : tub.GetBucket<Rendered>()) behaviour->OnTick(dt);
+	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnTick(dt);
 }
 
 void Game::OnPhysicsTick(const float& ft)
@@ -157,9 +167,9 @@ void Game::OnRender()
 
 	Defenestrate::RenderCommand::DrawInstanced(6,instanceCount,0,0); 
 
-	for (auto& sc : swapChains)
+	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>())
 	{
-		Defenestrate::RenderCommand::CopySceneCutout(sc, sceneTarget);
+		Defenestrate::RenderCommand::CopySceneCutout(behaviour->GetSwap(), sceneTarget);
 	}
 	Defenestrate::RenderCommand::EndFrame();
 }
@@ -168,10 +178,10 @@ void Game::OnDrawUI()
 {
 	ImGui::Begin("Edit instances");
 
-	if (ImGui::Button("Make new instances"))
+	/*if (ImGui::Button("Make new instances"))
 	{
 		CreateInstances();
-	}
+	}*/
 	if (ImGui::Button("Close game"))
 	{
 		StopApp();
@@ -246,10 +256,24 @@ void Game::CreateInstances()
 	//srand(8);
 	auto& renderedBucket = tub.GetBucket<Rendered>();
 	auto& transformBucket = tub.GetBucket<Transform>();
+	auto& windowBucket = tub.GetBucket<WindowRep>();
 	renderedBucket.Clear();
 	transformBucket.Clear();
-	Behaviour<Transform> lastT;
-	for (size_t i=0; i < maxInstances; i++)
+	windowBucket.Clear();
+
+	// make some windows
+	size_t i = 0;
+	size_t w = 0;
+	std::vector<Behaviour<WindowRep>> windows;
+	for(i;i<2;i++)
+	{
+		auto t = transformBucket.Add(i);
+		windows.push_back(windowBucket.Add(i, uint2(200 + rand() % 500, 200 + rand() % 500))); 
+		windows.back()().SetFrame(&frameData);
+		windows.back()().SetTransform(t);
+	}
+
+	for (i; i < maxInstances; i++)
 	{
 		auto t = transformBucket.Add(i);
 		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
@@ -258,7 +282,7 @@ void Game::CreateInstances()
 
 		if (i % 4 == 0)
 		{
-			t().SetParent(lastT);
+			t().SetParent(windows[w++]().GetTransform());
 		}
 
 		InstanceData data = {};
@@ -274,7 +298,5 @@ void Game::CreateInstances()
 		auto r = renderedBucket.Add(i);
 		r().SetData(data);
 		r().SetTransform(t);
-
-		lastT = t;
 	}
 }

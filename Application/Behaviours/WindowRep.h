@@ -1,0 +1,84 @@
+#pragma once
+#include "Transform.h"
+#include <Defenestrate/Defenestrate.h>
+
+class WindowRep : public Defenestrate::BehaviorBase
+{
+public:
+	WindowRep() = default;
+	WindowRep(const uint2 winSize) : windowSize(winSize) {};
+	~WindowRep() = default;
+	DEFAULT_COPY_MOVE(WindowRep)
+
+public: // scene funcs
+	void OnStart() override
+	{
+		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
+		uint2 monitorDim = platform->GetDesktopSize();
+
+		static const char* windowNames[] = {
+			"Linux",
+			"Frame",
+			"Hi I am a window",
+			"I am not a window, you are!",
+			"Hi :)",
+			"Window Name Here",
+			"Bug",
+			"Defenestrate",
+			"I am rectangular",
+			"Move me!",
+			"Don't close me! please!",
+			"The uhm oh wait. Genius will come to me. You should name it 'ErrOorEeerOOOoor'. Like window noises when they get cleaned"
+		};
+
+		Defenestrate::WindowDesc winDesc = {};
+		winDesc.dimensions = windowSize;
+		winDesc.title = windowNames[rand() % _countof(windowNames)];
+		window = platform->MakeWindow(winDesc);
+
+		Defenestrate::SwapChainDesc desc = {};
+		desc.bufferCount = 2;
+		desc.dimensions = winDesc.dimensions;
+		desc.windowHandle = window;
+		desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
+
+		swap = Defenestrate::SwapChain::CreateSwapChain(desc);
+		swap->SetScissor(winDesc.dimensions, winDesc.dimensions);
+
+		Defenestrate::FrameBufferSpec fbSpec = {};
+		fbSpec.swapchainTarget = true;
+		fbSpec.dimensions = winDesc.dimensions;
+		fbSpec.sampleCount = 2;
+
+		auto fb = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
+		fb->CreateRenderTargets(swap.get());
+		swap->SetFrameBuffer(fb);
+	}
+
+	void OnTick(const float& dt) override
+	{
+		//platform->MoveWindowTo(window, platform->WorldToDesktopCoords(transform().Translation(), frame.view, frame.projection, window));
+		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), frame->view, frame->projection, window);
+		transform().Translation() = float3(coords.x, coords.y, 1.f);
+	}
+
+	void OnExit() override
+	{
+		platform->DeleteWindow(window);
+	}
+
+public:
+	void SetFrame(FrameData* f) { frame = f; }
+	void SetTransform(Behaviour<Transform> t) { transform = t; }
+	Behaviour<Transform> GetTransform() { return transform; }
+	Defenestrate::SwapChainRef GetSwap() { return swap; }
+private:
+	uint2 windowSize;
+	Behaviour<Transform> transform;
+	FrameData* frame = nullptr;
+
+	Defenestrate::WindowHandle window;
+	Defenestrate::SwapChainRef swap;
+
+	std::shared_ptr<Defenestrate::Platform> platform;
+};
