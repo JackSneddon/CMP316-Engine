@@ -285,6 +285,8 @@ void Game::CreateInstances()
 		if (i % 4 == 0)
 		{
 			t().SetParent(windows[w++]().GetTransform());
+			t().Scale() = float3(5.f, 5.f, 5.f);
+			t().Translation() = float3();
 		}
 
 		InstanceData data = {};
