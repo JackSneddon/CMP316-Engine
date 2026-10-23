@@ -212,22 +212,19 @@ namespace Defenestrate
 		}
 		SDL_Window* window = impl->windowRegistry[handle];
 
-		int2 pixel, wCoords, windPos;
-		if (!SDL_GetWindowSizeInPixels(window, &pixel.x, &pixel.y)) return float2(0.f);
-		if (!SDL_GetWindowSize(window, &wCoords.x, &wCoords.y))     return float2(0.f);
-		if (!SDL_GetWindowPosition(window, &windPos.x, &windPos.y)) return float2(0.f);
+		float2 pixel;
+		auto* dm = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+		pixel = float2(dm->w, dm->h) * dm->pixel_density;
+
 		if (pixel.x <= 0 || pixel.y <= 0) return float2(0.f);
 
-		const float2 pixToWin = float2(wCoords) / float2(pixel);
-		const float2 winPx = (desktop - float2(windPos)) / pixToWin;
-
-		const float glY = float(pixel.y) - winPx.y;
+		const float glY = float(pixel.y) - desktop.y;
 
 		const float4 viewport(0.f, 0.f, float(pixel.x), float(pixel.y));
 
 		// ray through the point
-		const float3 n = glm::unProject(float3(winPx.x, glY, 0.f), view, proj, viewport);
-		const float3 f = glm::unProject(float3(winPx.x, glY, 1.f), view, proj, viewport);
+		const float3 n = glm::unProject(float3(desktop.x, glY, 0.f), view, proj, viewport);
+		const float3 f = glm::unProject(float3(desktop.x, glY, 1.f), view, proj, viewport);
 
 		const float3 d = f - n;
 		if (std::abs(d.z) < 1e-6f) return float2(n);

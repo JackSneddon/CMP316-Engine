@@ -268,6 +268,8 @@ void Game::CreateInstances()
 	for(i;i<2;i++)
 	{
 		auto t = transformBucket.Add(i);
+		t().Scale() = float3(1.f, 1.f, 1.f);
+		t().SetEulerAngles(0.f, 0.f, 0.f);
 		windows.push_back(windowBucket.Add(i, uint2(200 + rand() % 500, 200 + rand() % 500))); 
 		windows.back()().SetFrame(&frameData);
 		windows.back()().SetTransform(t);

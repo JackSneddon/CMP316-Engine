@@ -21,7 +21,7 @@ namespace Defenestrate
 	private:
 
 		void Init();
-
+		void Frame();
 		void Shutdown();
 
 	private:

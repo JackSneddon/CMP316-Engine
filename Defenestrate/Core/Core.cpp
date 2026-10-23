@@ -31,21 +31,7 @@ namespace Defenestrate
 			DFS_INFO("App started succesfully! Starting game loop.");
 			while (running)
 			{
-				platform->PollEvents();
-				platform->Update();
-
-				app->OnTick(platform->GetDeltaTime());
-				while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
-				{
-					app->OnPhysicsTick(platform->GetFixedTimestep());
-				}
-				app->OnRender();
-
-				gui->BeginUI();
-				app->OnDrawUI();
-				gui->EndUI();
-
-				running = app->isRunning;
+				Frame();
 			}
 		}
 		catch (const std::exception& e) { DFS_FATAL("Failed to run engine: %s\n", e.what()); result = 1; }
@@ -66,6 +52,25 @@ namespace Defenestrate
 		}
 
 		return result;
+	}
+
+	void Core::Frame()
+	{
+		platform->PollEvents();
+		platform->Update();
+
+		app->OnTick(platform->GetDeltaTime());
+		while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
+		{
+			app->OnPhysicsTick(platform->GetFixedTimestep());
+		}
+		app->OnRender();
+
+		gui->BeginUI();
+		app->OnDrawUI();
+		gui->EndUI();
+
+		running = app->isRunning;
 	}
 
 
@@ -94,7 +99,7 @@ namespace Defenestrate
 		resourceManager = std::make_shared<ResourceManager>();
 
 		// INIT ALL SYSTEMS HERE
-		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {app->OnRender(); });
+		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {Frame(); });
 		gui->Init(app->GetConfig());
 		renderBackend->Init(platform);
 		resourceManager->Init();
