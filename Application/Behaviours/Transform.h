@@ -37,6 +37,7 @@ public:
 	matrix Matrix()
 	{
 		MakeMatrix();
+		if (parent) return parent().Matrix() * transform;
 		return transform;
 	}
 
@@ -63,7 +64,8 @@ public:
 
 	void SetEulerAngles(float x, float y, float z){dirty = true;rotation = glm::toQuat(glm::yawPitchRoll(y, x, z));}
 
-
+	void SetParent(Behaviour<Transform> p) { parent = p; }
+	Behaviour<Transform> GetParent() { return parent; }
 private:
 	void MakeMatrix()
 	{
@@ -74,6 +76,7 @@ private:
 		}
 	}
 private:
+	Behaviour<Transform> parent;
 	float3 translation = {};
 	float3 scale = {};
 	glm::quat rotation;

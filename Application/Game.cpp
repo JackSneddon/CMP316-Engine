@@ -248,12 +248,18 @@ void Game::CreateInstances()
 	auto& transformBucket = tub.GetBucket<Transform>();
 	renderedBucket.Clear();
 	transformBucket.Clear();
+	Behaviour<Transform> lastT;
 	for (size_t i=0; i < maxInstances; i++)
 	{
 		auto t = transformBucket.Add(i);
 		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
 		t().SetEulerZ(float(rand() % 360));
 		t().Scale() = float3((float)(rand() % 3) + 1.f);
+
+		if (i % 4 == 0)
+		{
+			t().SetParent(lastT);
+		}
 
 		InstanceData data = {};
 		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[i % textureHandles.size()])->heapIndex;
@@ -268,5 +274,7 @@ void Game::CreateInstances()
 		auto r = renderedBucket.Add(i);
 		r().SetData(data);
 		r().SetTransform(t);
+
+		lastT = t;
 	}
 }

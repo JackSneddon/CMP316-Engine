@@ -26,6 +26,8 @@ namespace Defenestrate
 			return t; 
 		};
 		inline void Destroy() { if (bucket) bucket->Remove(*this); }
+		
+		explicit operator bool() const { return bucket; };
 	};
 
 	/// <summary>
