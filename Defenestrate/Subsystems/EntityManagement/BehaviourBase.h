@@ -5,6 +5,11 @@ template<typename T> using Behaviour = Defenestrate::BucketHandle<T>;
 
 namespace Defenestrate
 {
+	struct Entity
+	{
+		size_t id;
+	};
+
 	class BehaviorBase
 	{
 	public:
@@ -44,9 +49,9 @@ namespace Defenestrate
 		/// Get the entity that owns this behaviour.
 		/// </summary>
 		/// <returns>Entity index.</returns>
-		virtual const size_t Entity() const { return entity; }
+		virtual const Entity Owner() const { return entity; }
 
 	protected:
-		size_t entity;
+		Entity entity;
 	};
 }

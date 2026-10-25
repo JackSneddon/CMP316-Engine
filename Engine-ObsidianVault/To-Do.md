@@ -10,14 +10,16 @@ kanban-plugin: board
 
 ## Doing
 
-- [ ] Begin work on #Entities
-- [ ] components #Entities
-- [ ] smart component handles #Entities
+- [ ] Begin work on #Resources
 - [ ] entity-component seperation #Entities
+- [ ] Scene interface #Scene
 
 
 ## Done
 
+- [ ] smart component handles #Entities
+- [ ] components #Entities
+- [ ] Begin work on #Entities
 - [ ] sparse sets #Entities
 - [ ] pools #Entities
 - [ ] Define App run loop #App
@@ -53,7 +55,6 @@ kanban-plugin: board
 
 - [ ] Begin Work on #Physics
 - [ ] Being work on #Scene
-- [ ] Begin work on #Resources
 - [ ] Begin work on #Input
 - [ ] Wrap glm in #Mathematics
 
@@ -75,10 +76,14 @@ kanban-plugin: board
 
 ## Scene/Entity Management
 
+- [ ] Scene Manager #Scene
+- [ ] Scene loading #Scene
+- [ ] Scene Serialisation #Scene
 
 
 ## Resource Management
 
+- [ ] Virtual File System #Resources
 
 
 ## User Input
