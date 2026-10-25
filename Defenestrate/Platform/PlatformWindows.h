@@ -41,8 +41,8 @@ namespace Defenestrate
 		virtual void MoveWindowTo(const WindowHandle& handle, const int2& pos) final;
 		virtual int2 GetWindowPos(const WindowHandle& handle) final;
 		virtual void* GetWindowRawHandle(const WindowHandle& handle) final;
-		virtual uint2 WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj, const WindowHandle& handle) final;
-		virtual uint2 DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj, const WindowHandle& handle) final;
+		virtual uint2 WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj) final;
+		virtual float2 DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj) final;
 	public:
 		virtual void SubscribeToSytemEvents(std::function<void(void*)> func) final;
 	};

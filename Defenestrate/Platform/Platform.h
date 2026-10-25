@@ -142,7 +142,7 @@ namespace Defenestrate
 		/// <param name="proj">Projection matrix</param>
 		/// <param name="handle">Window handle</param>
 		/// <returns>Coordinates in desktop space.</returns>
-		virtual uint2 WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj, const WindowHandle& handle) = 0;
+		virtual uint2 WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj) = 0;
 		/// <summary>
 		/// Converts desktop coordinates to world coordinates.
 		/// </summary>
@@ -151,7 +151,7 @@ namespace Defenestrate
 		/// <param name="proj">Projection matrix</param>
 		/// <param name="handle">Window handle</param>
 		/// <returns>Coordinates in world space.</returns>
-		virtual uint2 DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj, const WindowHandle& handle) = 0;
+		virtual float2 DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj) = 0;
 	public: // events
 		/// <summary>
 		/// Subscribe a function with no return value to the system event pump.

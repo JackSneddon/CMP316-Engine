@@ -172,65 +172,38 @@ namespace Defenestrate
 		return SDL_GetPointerProperty(properties, SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 	}
 
-	uint2 PlatformWindows::WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj, const WindowHandle& handle)
+	uint2 PlatformWindows::WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj)
 	{
-		if (!impl->windowRegistry.contains(handle))
+		auto display = GetDesktopSize();
+
+		float4 world4 = { world.x,world.y,world.z, 1.f };
+		float4 clip = (proj * view) * world4;
+		clip /= clip.w;
+
+		uint2 desktop =
 		{
-			DFS_WARN("Attempted to get world->desktop coords with an invalid window!");
-			return uint2();
-		}
-		SDL_Window* window = impl->windowRegistry[handle];
+			((clip.x + 1.f) * display.x) * 0.5f,
+			((clip.y - 1.f) * -display.y) * 0.5f
+		};
 
-		int2 pixel;
-		int2 wCoords;
-		int2 windPos;
-
-		if (!SDL_GetWindowSizeInPixels(window, &pixel.x, &pixel.y)) return uint2();
-		if (!SDL_GetWindowSize(window, &wCoords.x, &wCoords.y)) return uint2();
-		if (!SDL_GetWindowPosition(window, &windPos.x, &windPos.y)) return uint2();
-
-		// reject behind camera
-		float4 clip = proj * view * float4(world, 1.f);
-		if (clip.w <= 0.f) return uint2();
-
-		// project pixels
-		auto desktop = GetDesktopSize();
-		float3 p = glm::project(world, view, proj, float4(0.f, 0.f, desktop.x, desktop.y));
-
-		float2 t = float2(p.x, desktop.y - p.y);
-		float2 pixToWin = wCoords / pixel;
-		
-		return  t * pixToWin;
+		return desktop;
 	}
 
-	uint2 PlatformWindows::DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj, const WindowHandle& handle)
+	float2 PlatformWindows::DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj)
 	{
-		if (!impl->windowRegistry.contains(handle))
-		{
-			DFS_WARN("Attempted to get desktop->worldcoords with an invalid window!");
-			return float2(0.f);
-		}
-		SDL_Window* window = impl->windowRegistry[handle];
 
-		float2 pixel;
-		auto* dm = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
-		pixel = float2(dm->w, dm->h) * dm->pixel_density;
+		auto display = GetDesktopSize();
+		float2 NDC = {
+			((2.f * desktop.x) / display.x) - 1.f,
+			1.f - ((2.f * desktop.y) / display.y)
+		};
 
-		if (pixel.x <= 0 || pixel.y <= 0) return float2(0.f);
+		float4 clip = { NDC.x, NDC.y, 1.f, 1.f };
+		float4 world = glm::inverse((proj * view)) * clip;
 
-		const float glY = float(pixel.y) - desktop.y;
+		world /= world.w;
 
-		const float4 viewport(0.f, 0.f, float(pixel.x), float(pixel.y));
-
-		// ray through the point
-		const float3 n = glm::unProject(float3(desktop.x, glY, 0.f), view, proj, viewport);
-		const float3 f = glm::unProject(float3(desktop.x, glY, 1.f), view, proj, viewport);
-
-		const float3 d = f - n;
-		if (std::abs(d.z) < 1e-6f) return float2(n);
-
-		const float t = (0.f - n.z) / d.z;
-		return float2(n + t * d);
+		return { world.x, world.y };
 	}
 
 	void PlatformWindows::SubscribeToSytemEvents(std::function<void(void*)> func)
