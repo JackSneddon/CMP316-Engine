@@ -80,10 +80,10 @@ namespace Defenestrate
 	float PlatformWindows::GetDeltaTime()
 	{
 		auto now = Clock::now();
-		double delta = std::chrono::duration<double>(now - previousTime).count();
+		deltaTime = std::chrono::duration<double>(now - previousTime).count();
 		previousTime = now;
-		timeAccumulator += delta;
-		return delta;
+		timeAccumulator += deltaTime;
+		return deltaTime;
 	}
 
 	float PlatformWindows::GetFixedTimestep()
@@ -107,6 +107,11 @@ namespace Defenestrate
 	{
 		auto d = GetDesktopSize();
 		return (float)d.x/(float)d.y;
+	}
+
+	float PlatformWindows::GetFPS()
+	{
+		return 1.0 / deltaTime;
 	}
 
 	WindowHandle PlatformWindows::MakeWindow(const WindowDesc& desc)

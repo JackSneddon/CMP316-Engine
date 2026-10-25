@@ -80,6 +80,11 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>Aspect ratio.</returns>
 		virtual float GetDesktopAspectRatio() = 0;
+		/// <summary>
+		/// Frames per second.
+		/// </summary>
+		/// <returns>FPS</returns>
+		virtual float GetFPS() = 0;
 	protected: // OS and creatiion
 		static OS os;
 		/// <summary>

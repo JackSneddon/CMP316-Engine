@@ -176,8 +176,10 @@ void Game::OnRender()
 
 void Game::OnDrawUI()
 {
-	ImGui::Begin("Edit instances");
+	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
+	ImGui::Begin("Edit instances");
+	ImGui::Text(("FPS: " + std::to_string(platform->GetFPS())).c_str());
 	/*if (ImGui::Button("Make new instances"))
 	{
 		CreateInstances();

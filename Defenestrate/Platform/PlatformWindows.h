@@ -21,6 +21,7 @@ namespace Defenestrate
 		virtual bool ShouldDoFixedStep() final;
 		virtual uint2 GetDesktopSize() final;
 		virtual float GetDesktopAspectRatio() final;
+		virtual float GetFPS();
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;
@@ -32,6 +33,7 @@ namespace Defenestrate
 		Clock::time_point previousTime;
 		double fixedStep = 0.f;
 		double timeAccumulator = 0.f;
+		double deltaTime = 0.f;
 
 		std::function<void()> windowMoveCallback;
 	public: // Window management
