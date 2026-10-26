@@ -39,7 +39,8 @@ namespace Defenestrate
 
 				// create file entry
 				SHARDEntry entry = {};
-				wcstombs(entry.path, subFile.path().c_str(), 255);
+				std::string rel = relative(subFile.path(), dir).generic_string();
+				strncpy(entry.path, rel.c_str(), sizeof(entry.path) - 1);
 				entry.rawSize = (unsigned int)fileStream.tellg();
 				entry.offset = (unsigned int)dataBuffer.size();
 				entry.compressed = entry.rawSize > SHARD_COMPRESSION_BIAS && useCompression;
@@ -60,7 +61,7 @@ namespace Defenestrate
 					if (compressedSize <= 0) return -1; // compression failed
 
 					entry.compressedSize = (uint32_t)compressedSize;
-					dataBuffer.insert(dataBuffer.end(), compressedData.data(), compressedData.data() + compressedData.size());
+					dataBuffer.insert(dataBuffer.end(), compressedData.data(), compressedData.data() + compressedSize);
 				}
 				else
 				{
@@ -76,7 +77,7 @@ namespace Defenestrate
 
 			// create shard file
 			std::string outputPath = "./Resources/" + SHARDName + ".SHARD";
-			std::ofstream output(outputPath);
+			std::ofstream output(outputPath, std::ios::binary);
 
 			// write header
 			output.write(reinterpret_cast<const char*>(&header), sizeof(SHARDHeader));

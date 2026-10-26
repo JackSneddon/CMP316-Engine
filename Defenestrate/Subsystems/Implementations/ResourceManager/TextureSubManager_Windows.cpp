@@ -63,7 +63,7 @@ namespace Defenestrate
 		DFS_INFO("Initialising texture manager...");
 		dense = Pool<Texture_DX12>(128);
 		vfs = _vfs;
-		Load("default", ".\\Resources\\Textures\\DONOTEDELETE.png");
+		Load("default", "Textures/DONOTEDELETE.png");
 		DFS_INFO("Success!");
 	}
 

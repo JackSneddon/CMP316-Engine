@@ -86,7 +86,7 @@ namespace Defenestrate
 
 		// read in the file
 		std::ifstream fstream(shardPath, std::ios::binary);
-		
+		const std::streamoff dataStart = sizeof(SHARD::SHARDHeader) + header.numEntries * sizeof(SHARD::SHARDEntry);
 		if (entry.compressed)
 		{
 			// prepare intermediate buffer
@@ -94,7 +94,7 @@ namespace Defenestrate
 			compressedData.resize(entry.compressedSize);
 
 			// read in compressed data
-			fstream.seekg(entry.offset);
+			fstream.seekg(dataStart + entry.offset);
 			fstream.read(compressedData.data(), entry.compressedSize);
 
 			// decompress into data buffer
@@ -106,7 +106,7 @@ namespace Defenestrate
 			// read data directly from file into data buffer
 			data.resize(entry.rawSize);
 
-			fstream.seekg(entry.offset);
+			fstream.seekg(dataStart + entry.offset);
 			fstream.read(reinterpret_cast<char*>(data.data()), entry.compressedSize);
 		}
 
