@@ -19,8 +19,8 @@ void Game::StartApp()
 	shaderLayout.AddStaticSampler(0, false, Defenestrate::TextureAddressMode::WRAP);
 	
 	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
-	pipelineDesc.SetVertexShader(L"vert");
-	pipelineDesc.SetPixelShader(L"pix");
+	pipelineDesc.SetVertexShader("vs_vert");
+	pipelineDesc.SetPixelShader("ps_pix");
 
 	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
 

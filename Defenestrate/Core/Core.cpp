@@ -4,6 +4,7 @@
 #include "Defenestrate/Subsystems/Implementations/Renderer/RendererBackend_DX12.h"
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 #include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"
+#include "Defenestrate/Subsystems/ResourceManager/ShaderBlobSubManager.h"
 Defenestrate::ServiceLocator Defenestrate::Core::serviceLocator = {};
 
 
@@ -112,6 +113,7 @@ namespace Defenestrate
 
 		// CREATE ALL SUB-MANAGERS FOR RESOURCE MANAGER HERE
 		resourceManager->RegisterSubManager<TextureSubManager, Texture>(TextureSubManager::CreateManager());
+		resourceManager->RegisterSubManager<ShaderBlobSubManager, ShaderBlob>(std::make_shared<ShaderBlobSubManager>());
 
 		//late init
 		gui->SubscribeToEvents(platform);

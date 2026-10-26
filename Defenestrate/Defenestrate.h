@@ -21,3 +21,4 @@
 #include "Defenestrate/Subsystems/EntityManagement/BehaviourBase.h"
 #include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
 #include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"
+#include "Defenestrate/Subsystems/ResourceManager/ShaderBlobSubManager.h"

@@ -13,7 +13,6 @@ kanban-plugin: board
 - [ ] Begin work on #Resources
 - [ ] entity-component seperation #Entities
 - [ ] Scene interface #Scene
-- [ ] Load shaders from precompiled CSOs in shards #Resources #Rendering
 
 
 ## Done
@@ -54,6 +53,7 @@ kanban-plugin: board
 - [ ] Custom SHARD data format for VFS #Resources
 - [ ] Shader Precompilation #Resources
 - [ ] Resources loading from VFS #Resources
+- [ ] Load shaders from precompiled CSOs in shards #Resources #Rendering
 
 
 ## Subsystems/Services

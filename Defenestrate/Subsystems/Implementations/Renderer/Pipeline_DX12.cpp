@@ -1,6 +1,7 @@
 #include "Pipeline_DX12.h"
 #include "GraphicsContext_DX12.h"
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
+#include "Defenestrate/Core/Core.h"
 #include <string.h>
 #include "Texture_DX12.h"
 #include <filesystem>
@@ -88,19 +89,21 @@ namespace Defenestrate
     {
         HRESULT hr;
         shaderInputLayout = std::reinterpret_pointer_cast<ShaderInputLayout_DX12>(inputLayout);
+        auto resourceMan = Core::serviceLocator.Get<ResourceManager>();
 
+        // get precompiled shaders
 
-        // compile shaders
-        IDxcBlob* vertexShader = nullptr;
-        IDxcBlob* pixelShader = nullptr;
+        std::string path(desc.vertexShader.fileName); path = "Shaders/" + path + ".cso";
+        auto vertexShader = resourceMan->Get<ShaderBlob>(resourceMan->Load<ShaderBlob>(desc.vertexShader.fileName, path.c_str()));
+        //vertexShader = CompileShader(path.c_str(), desc.vertexShader.entrypoint, L"vs_6_6");
 
-        std::wstring path(desc.vertexShader.fileName); path = L"Resources/Shaders/" + path + L".hlsl";
-        vertexShader = CompileShader(path.c_str(), desc.vertexShader.entrypoint, L"vs_6_6");
         //hr = D3DCompileFromFile(path.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, desc.vertexShader.entrypoint, "vs_6_6", 0, 0, &vertexShader, &errorBlob);
         //DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
-        path = desc.pixelShader.fileName; path = L"Resources/Shaders/" + path + L".hlsl";
-        pixelShader = CompileShader(path.c_str(), desc.pixelShader.entrypoint, L"ps_6_6");
+        path = desc.pixelShader.fileName; path = "Shaders/" + path + ".cso";
+        auto pixelShader = resourceMan->Get<ShaderBlob>(resourceMan->Load<ShaderBlob>(desc.pixelShader.fileName, path.c_str()));
+        //pixelShader = CompileShader(path.c_str(), desc.pixelShader.entrypoint, L"ps_6_6");
+
         //hr = D3DCompileFromFile(path.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, desc.pixelShader.entrypoint, "ps_6_6", 0, 0, &pixelShader, &errorBlob);
         //DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
@@ -109,10 +112,10 @@ namespace Defenestrate
 
         // rootsig and shaders
         psDesc.pRootSignature = shaderInputLayout->rootSig;
-        psDesc.VS.pShaderBytecode = vertexShader->GetBufferPointer();
-        psDesc.VS.BytecodeLength = vertexShader->GetBufferSize();
-        psDesc.PS.pShaderBytecode = pixelShader->GetBufferPointer();
-        psDesc.PS.BytecodeLength = pixelShader->GetBufferSize();
+        psDesc.VS.pShaderBytecode = vertexShader->blob.data();
+        psDesc.VS.BytecodeLength = vertexShader->blob.size();
+        psDesc.PS.pShaderBytecode = pixelShader->blob.data();
+        psDesc.PS.BytecodeLength = pixelShader->blob.size();
         psDesc.SampleMask = UINT_MAX;
 
         // blend
@@ -187,11 +190,6 @@ namespace Defenestrate
         // finaly make the pipeline
         hr = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice().lock()->CreateGraphicsPipelineState(&psDesc, IID_PPV_ARGS(&pipelineState));
         DFS_ASSERT(SUCCEEDED(hr));
-
-        vertexShader->Release();
-        vertexShader = nullptr;
-        pixelShader->Release();
-        pixelShader = nullptr;
     }
 
     PipelineState_DX12::~PipelineState_DX12()

@@ -5,6 +5,11 @@
 
 namespace Defenestrate
 {
+	struct ShaderBlob
+	{
+		std::vector<std::byte> blob;
+	};
+
 	// -=-=-=-=-=-=-=-= SHADER INPUT LAYOUT -=-=-=-=-=-=-=-= 
 	enum class ShaderElement
 	{
@@ -289,8 +294,7 @@ namespace Defenestrate
 
 	struct ShaderDescription
 	{
-		const wchar_t* fileName;
-		const wchar_t* entrypoint;
+		const char* fileName;
 	};
 
 	struct PipelineDescription
@@ -306,8 +310,8 @@ namespace Defenestrate
 		uint32_t sampleQuality = 0;
 
 		// shaders
-		ShaderDescription vertexShader; void SetVertexShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { vertexShader.fileName = fileName; vertexShader.entrypoint = entrypoint; };
-		ShaderDescription pixelShader; void SetPixelShader(const wchar_t* fileName, const wchar_t* entrypoint = L"main") { pixelShader.fileName = fileName; pixelShader.entrypoint = entrypoint; };
+		ShaderDescription vertexShader; void SetVertexShader(const char* fileName) { vertexShader.fileName = fileName; };
+		ShaderDescription pixelShader; void SetPixelShader(const char* fileName) { pixelShader.fileName = fileName; };
 	};
 
 	class PipelineState
