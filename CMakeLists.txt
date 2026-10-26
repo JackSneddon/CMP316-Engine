@@ -131,6 +131,15 @@ target_link_libraries(imgui PUBLIC SDL3::SDL3)
 # -=-=-=-=-=-=-=-=-=-=-=- PREPROCESSOR -=-=-=-=-=-=-=-=-=-=-=-
 add_subdirectory(Preprocessor)
 
+# for shader precomp
+if(WIN32)
+	target_link_libraries(Preprocessor PRIVATE d3d12.lib)
+	target_link_libraries(Preprocessor PRIVATE dxgi)
+	target_link_libraries(Preprocessor PRIVATE d3dcompiler.lib)
+	#target_link_libraries(Engine PRIVATE dxcompiler.lib)
+    target_link_libraries(Preprocessor PRIVATE dxc_import)
+
+endif()
 #-=-=-=-=-=-=-=-=-=-=-=- ENGINE -=-=-=-=-=-=-=-=-=-=-=-
 add_subdirectory(Defenestrate)
 target_link_libraries(Engine PRIVATE SDL3::SDL3)

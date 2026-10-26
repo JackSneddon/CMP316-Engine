@@ -1,5 +1,8 @@
 #pragma once
-#include<memory>
+#include <memory>
+#include <string_view>
+#include <cstdio>
+
 namespace Defenestrate
 {
 	class App;
@@ -7,37 +10,73 @@ namespace Defenestrate
 	App* MakeApp(int argc, char** argv);
 	Core* MakeCore(App* app);
 	namespace SHARD { int CreateShard(char* dir, bool useCompression); }
+	namespace PreProcessor { void CompileShaders(const std::string& shadersDir, const std::string& entrypoint, const std::string& languageTarget); }
 }
+
+struct Options
+{
+	bool makeShard = false;
+	bool compressShard = false;
+	char* shardDir = nullptr;
+
+	bool compileShaders = false;
+	char* shadersDir = nullptr;
+	char* shaderEntrypoint = nullptr;
+	char* shaderTarget = nullptr;
+};
+
+static bool ParseArgs(int argc, char** argv, Options& opts)
+{
+	for (int i = 1; i < argc; ++i) // skip argv[0]
+	{
+		const std::string_view arg = argv[i];
+
+		if (arg == "-SHARD")
+		{
+			opts.makeShard = true;
+			if (i + 1 < argc && std::string_view(argv[i + 1]) == "-c")
+			{
+				opts.compressShard = true;
+				++i;
+			}
+			if (i + 1 >= argc)
+			{
+				std::fprintf(stderr, "-SHARD requires a directory\n");
+				return false;
+			}
+			opts.shardDir = argv[++i];
+		}
+		else if (arg == "-COMPILE_SHADERS")
+		{
+			if (i + 3 >= argc)
+			{
+				std::fprintf(stderr, "-COMPILE_SHADERS requires <dir> <entry> <target>\n");
+				return false;
+			}
+			opts.compileShaders = true;
+			opts.shadersDir = argv[++i];
+			opts.shaderEntrypoint = argv[++i];
+			opts.shaderTarget = argv[++i];
+		}
+		else
+		{
+			std::fprintf(stderr, "Unknown argument: %s\n", argv[i]);
+			return false;
+		}
+	}
+	return true;
+}
+
 
 int main(int argc, char** argv)
 {
 	// check if these are shard packing args
-	int a = 0;
-	bool makeShard = false;
-	bool compressShard = false;
-	char* dir = nullptr;
-	while (argc > 1 && a < argc)
-	{
-		if (strcmp(argv[a], "-SHARD"))
-		{
-			makeShard = true;
-			a++;
-			if (strcmp(argv[a], "-c"))
-			{
-				compressShard = true;
-			}
-			else {
-				dir = argv[a];
-				break;
-			}
+	Options opts;
+	if (!ParseArgs(argc, argv, opts)) return 1;
 
-			a+=2;
-			dir = argv[a];
-			break;
-		}
-		a++;
-	}
-	if (compressShard) return Defenestrate::SHARD::CreateShard(dir, compressShard);
+	if (opts.compileShaders) Defenestrate::PreProcessor::CompileShaders(opts.shadersDir, opts.shaderEntrypoint, opts.shaderTarget);
+
+	if (opts.makeShard) return Defenestrate::SHARD::CreateShard(opts.shardDir, opts.compressShard);
 
 
 	// kickstart the engine

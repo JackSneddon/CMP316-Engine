@@ -13,7 +13,7 @@
       "name": "Defenestrate - build SHARDS",
       "project": "CMakeLists.txt",
       "projectTarget": "",
-      "args": [ "-SHARD", "-c", ".\\Resources\\" ]
+      "args": [ "-SHARD", "-c", ".\\Resources\\", "-COMPILE_SHADERS", ".\\Resources\\Shaders\\", "main", "_6_6" ]
     }
   ]
 }

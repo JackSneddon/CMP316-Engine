@@ -13,6 +13,7 @@ kanban-plugin: board
 - [ ] Begin work on #Resources
 - [ ] entity-component seperation #Entities
 - [ ] Scene interface #Scene
+- [ ] Load shaders from precompiled CSOs in shards #Resources #Rendering
 
 
 ## Done
@@ -48,7 +49,11 @@ kanban-plugin: board
 - [ ] Texture Manager #Resources
 - [ ] Texture support #Rendering
 - [ ] Back End Renderer API wrapper #Rendering
+- [ ] Virtual File System #Resources
 - [ ] Resource manager base #Resources
+- [ ] Custom SHARD data format for VFS #Resources
+- [ ] Shader Precompilation #Resources
+- [ ] Resources loading from VFS #Resources
 
 
 ## Subsystems/Services
@@ -83,7 +88,6 @@ kanban-plugin: board
 
 ## Resource Management
 
-- [ ] Virtual File System #Resources
 
 
 ## User Input
@@ -98,6 +102,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[null,false,true,false,false,false,false,false,false,false]}
+{"kanban-plugin":"board","list-collapse":[null,false,false,false,false,false,false,false,false,false]}
 ```
 %%
