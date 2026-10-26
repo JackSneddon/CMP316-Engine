@@ -1,0 +1,19 @@
+{
+  "version": "0.2.1",
+  "defaults": {},
+  "configurations": [
+    {
+      "type": "native",
+      "name": "Defenestrate",
+      "project": "CMakeLists.txt",
+      "projectTarget": ""
+    },
+    {
+      "type": "native",
+      "name": "Defenestrate - build SHARDS",
+      "project": "CMakeLists.txt",
+      "projectTarget": "",
+      "args": [ "-SHARD", "-c", ".\\Resources\\" ]
+    }
+  ]
+}

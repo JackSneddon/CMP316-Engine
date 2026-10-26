@@ -111,7 +111,7 @@ if(WIN32)
 
 endif()
 
-#windows imgui
+# -=-=-=-=-=-=-=-=-=-=-=- IMGUI -=-=-=-=-=-=-=-=-=-=-=-
 add_library(imgui STATIC
 ${imgui_SOURCE_DIR}/imgui.cpp
 ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -128,12 +128,16 @@ ${imgui_SOURCE_DIR}/backends
 )
 target_link_libraries(imgui PUBLIC SDL3::SDL3)
 
+# -=-=-=-=-=-=-=-=-=-=-=- PREPROCESSOR -=-=-=-=-=-=-=-=-=-=-=-
+add_subdirectory(Preprocessor)
 
+#-=-=-=-=-=-=-=-=-=-=-=- ENGINE -=-=-=-=-=-=-=-=-=-=-=-
 add_subdirectory(Defenestrate)
 target_link_libraries(Engine PRIVATE SDL3::SDL3)
 target_link_libraries(Engine PRIVATE SDL3_image::SDL3_image)
 target_link_libraries(Engine PUBLIC glm::glm)
 target_link_libraries(Engine PUBLIC imgui)
+target_link_libraries(Engine PUBLIC Preprocessor)
 
 if(WIN32)
 	target_link_libraries(Engine PRIVATE d3d12.lib)
@@ -145,21 +149,26 @@ if(WIN32)
 endif()
 
 
-
+# -=-=-=-=-=-=-=-=-=-=-=- APPLICATION -=-=-=-=-=-=-=-=-=-=-=-
 add_subdirectory(Application)
 target_link_libraries(Application PRIVATE Engine)
 #target_link_libraries(Application PRIVATE glm::glm)
 
-# For Release/Debug macros
+# -=-=-=-=-=-=-=-=-=-=-=- DEBUG / RELEASE MACROS -=-=-=-=-=-=-=-=-=-=-=-
 target_compile_definitions(Engine PRIVATE $<$<CONFIG:Debug>:DEBUG>)
 target_compile_definitions(Engine PRIVATE $<$<CONFIG:Release>:RELEASE>)
 
+# -=-=-=-=-=-=-=-=-=-=-=- C++ STANDARD -=-=-=-=-=-=-=-=-=-=-=-
 set_property(TARGET Engine PROPERTY CXX_STANDARD 23)
 set_property(TARGET Application PROPERTY CXX_STANDARD 23)
+set_property(TARGET Preprocessor PROPERTY CXX_STANDARD 23)
+
+# -=-=-=-=-=-=-=-=-=-=-=- POST-BUILD COMMANDS -=-=-=-=-=-=-=-=-=-=-=-
 
 if ((MSVC) AND (MSVC_VERSION GREATER_EQUAL 1914))
     target_compile_options(Engine INTERFACE "/Zc:__cplusplus")
     target_compile_options(Application INTERFACE "/Zc:__cplusplus")
+    target_compile_options(Preprocessor INTERFACE "/Zc:__cplusplus")
 endif()
 if(WIN32)
 	add_custom_target(StageRuntime
@@ -168,6 +177,7 @@ if(WIN32)
             "${DXC_COMPILER_DLL}"
             "${DXC_DXIL_DLL}"
             $<TARGET_FILE:imgui>
+            $<TARGET_FILE:Preprocessor>
             $<TARGET_FILE_DIR:Application>
         VERBATIM)
     add_dependencies(Application StageRuntime)
