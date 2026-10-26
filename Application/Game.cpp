@@ -97,16 +97,16 @@ void Game::StartApp()
 
 	// create default texture
 	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("frog", "Resources/Textures/default.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("ant", "Resources/Textures/antIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("caterpillar", "Resources/Textures/caterpillarIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("cicada", "Resources/Textures/cicadaIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("earwig", "Resources/Textures/earwigIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("jewelWaps", "Resources/Textures/jewelWaspIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mantis", "Resources/Textures/mantisIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Resources/Textures/mudDauberIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Resources/Textures/slaterIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Resources/Textures/stickInsectIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("frog", "Textures/default.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("ant", "Textures/antIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("caterpillar", "Textures/caterpillarIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("cicada", "Textures/cicadaIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("earwig", "Textures/earwigIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("jewelWaps", "Textures/jewelWaspIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mantis", "Textures/mantisIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Textures/mudDauberIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Textures/slaterIcon.png"));
+	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
 
 	tub.MakeBucket<Rendered>(maxInstances);
 	tub.MakeBucket<Transform>(maxInstances);
