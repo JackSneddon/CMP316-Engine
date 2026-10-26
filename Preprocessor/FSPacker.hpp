@@ -3,7 +3,7 @@
 #include <string>
 
 #define SHARD_FILE_VERSION 0
-#define SHARD_COMPRESSION_BIAS 1024u
+#define SHARD_COMPRESSION_BIAS 1048576u
 
 namespace Defenestrate
 {

@@ -43,7 +43,7 @@ namespace Defenestrate
 				strncpy(entry.path, rel.c_str(), sizeof(entry.path) - 1);
 				entry.rawSize = (unsigned int)fileStream.tellg();
 				entry.offset = (unsigned int)dataBuffer.size();
-				entry.compressed = entry.rawSize > SHARD_COMPRESSION_BIAS && useCompression;
+				entry.compressed = (entry.rawSize > SHARD_COMPRESSION_BIAS) && useCompression;
 				fileStream.seekg(0);
 
 				// read file into memory
