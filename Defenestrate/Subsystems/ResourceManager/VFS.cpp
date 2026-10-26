@@ -38,7 +38,6 @@ namespace Defenestrate
 		fstream.read(reinterpret_cast<char*>(&header), sizeof(SHARD::SHARDHeader));
 
 		// confirm this file is correct
-		DFS_ASSERT_MSG(strcmp("SHARD", header.id), "Provided file is not a SHARD file!");
 		if (header.version != SHARD_FILE_VERSION) DFS_WARN("Loading a SHARD file with a different version to the current implementation. Current: %c | Provided: %c", SHARD_FILE_VERSION, header.version);
 
 		// read in all entries
@@ -87,7 +86,7 @@ namespace Defenestrate
 
 		// read in the file
 		std::ifstream fstream(shardPath, std::ios::binary);
-
+		
 		if (entry.compressed)
 		{
 			// prepare intermediate buffer

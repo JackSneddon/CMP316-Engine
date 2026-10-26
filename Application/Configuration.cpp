@@ -10,6 +10,7 @@ Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv)
 	conf.showGUIWindow = false;
 	conf.guiDesktopCoverPercent = 0.22f;
 	conf.guiWindowAspect = 1.f; // square
+	conf.SHARDFile = "Resources/Resources.SHARD";
 
 	return new Game(conf);
 }

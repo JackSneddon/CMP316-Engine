@@ -43,5 +43,11 @@ namespace Defenestrate
 		/// The W:H ratio of the size of the GUI window.
 		/// </summary>
 		float guiWindowAspect;
+
+		/// <summary>
+		/// path to the SHARD file that resources are stored in.
+		/// SHARD - Simple Here And Ready Data
+		/// </summary>
+		std::string SHARDFile;
 	};
 }

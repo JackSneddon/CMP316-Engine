@@ -102,7 +102,7 @@ namespace Defenestrate
 		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {Frame(); });
 		gui->Init(app->GetConfig());
 		renderBackend->Init(platform);
-		resourceManager->Init();
+		resourceManager->Init(); resourceManager->MountSHARD(app->GetConfig().SHARDFile);
 
 		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);

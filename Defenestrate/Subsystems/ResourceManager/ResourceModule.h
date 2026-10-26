@@ -2,6 +2,7 @@
 #include "Defenestrate/common.h"
 #include "Defenestrate/macros.h"
 #include "Defenestrate/types.h"
+#include "VFS.h"
 
 namespace Defenestrate
 {
@@ -21,11 +22,12 @@ namespace Defenestrate
 	protected:
 		static ResourceHandle MakeHandle(const char* name) { static std::hash<const char*> hasher = {}; return static_cast<ResourceHandle>(hasher(name)); }
 
-		virtual void Init() = 0;
+		virtual void Init(std::shared_ptr<VirtualFileSystem> _vfs) = 0;
 		virtual void ShutDown() = 0;
 
 	protected:
 		std::map<ResourceHandle, const char*> handleNames;
+		std::shared_ptr<VirtualFileSystem> vfs;
 	};
 	using ResourceManRef = std::shared_ptr<ResourceModule>;
 

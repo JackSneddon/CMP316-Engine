@@ -3,6 +3,7 @@
 #include "Defenestrate/macros.h"
 #include "Defenestrate/types.h"
 #include "ResourceModule.h"
+#include "VFS.h"
 #include <concepts>
 #include <typeindex>
 
@@ -19,6 +20,12 @@ namespace Defenestrate
 		void ShutDown();
 	public:
 		/// <summary>
+		/// Mount a SHARD (Simple Here And Ready Data) file for the virtual file system.
+		/// </summary>
+		/// <param name="SHARDPath">Path to the shard.</param>
+		void MountSHARD(const std::string& SHARDPath);
+
+		/// <summary>
 		/// Registers a sub-manager that manages a specific resource.
 		/// </summary>
 		/// <typeparam name="M">The type of the manager being registered.</typeparam>
@@ -28,7 +35,7 @@ namespace Defenestrate
 		void RegisterSubManager(std::shared_ptr<M> subman)
 		{
 			subManagers[std::type_index(typeid(R))] = std::reinterpret_pointer_cast<ResourceModule>(subman);
-			subman->Init();
+			subman->Init(vfs);
 		}
 
 		/// <summary>
@@ -98,5 +105,6 @@ namespace Defenestrate
 		}
 	private:
 		std::map<std::type_index, ResourceManRef> subManagers;
+		std::shared_ptr<VirtualFileSystem> vfs;
 	};
 }

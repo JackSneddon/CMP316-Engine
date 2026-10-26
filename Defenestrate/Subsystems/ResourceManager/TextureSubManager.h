@@ -16,7 +16,7 @@ namespace Defenestrate
 
 		static std::shared_ptr<TextureSubManager> CreateManager();
 	protected:
-		virtual void Init() override = 0;
+		virtual void Init(std::shared_ptr<VirtualFileSystem> _vfs) override = 0;
 		virtual void ShutDown() override = 0;
 	};
 }

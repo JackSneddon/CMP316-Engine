@@ -33,6 +33,9 @@ namespace Defenestrate
 	class VirtualFileSystem final
 	{
 	public:
+		VirtualFileSystem() = default;
+		~VirtualFileSystem() = default;
+	public:
 		void Mount(std::unique_ptr<FileSystem> fileSystem);
 		
 		bool Exists(const std::string& path) const;

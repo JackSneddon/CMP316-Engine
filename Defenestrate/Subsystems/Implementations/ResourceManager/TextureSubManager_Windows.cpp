@@ -13,14 +13,24 @@ namespace Defenestrate
 
 		handleNames[handle] = name;
 
-		SDL_Surface* loaded = IMG_Load(filepath);
-		DFS_ASSERT(loaded, "Failed to load texture, is the filepath correct?");
+		// load image
+		auto rawImageData = vfs->ReadFile(filepath);
 
+		SDL_IOStream* io = SDL_IOFromConstMem(rawImageData.data(), rawImageData.size()); // have to create an iostream to load image from memory
+		SDL_Surface* loaded = IMG_Load_IO(io, true);
+		if (!loaded)
+		{
+			DFS_ERROR("Error loading image: %s", SDL_GetError());
+			DFS_ASSERT(loaded, "Failed to load texture, is the filepath correct?");
+		}
+
+		// convert image to desired format
 		SDL_Surface* surface = nullptr;
 		surface = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
 		SDL_DestroySurface(loaded);
 		DFS_ASSERT(surface, "Failed to convert texture.");
 
+		// create texture from iamge
 		TextureDescription desc;
 		desc.dimensions = { surface->w, surface->h };
 		desc.rawTexture = (void*)surface;
@@ -48,11 +58,12 @@ namespace Defenestrate
 		return it->second;
 	}
 
-	void TextureSubManager_Windows::Init()
+	void TextureSubManager_Windows::Init(std::shared_ptr<VirtualFileSystem> _vfs)
 	{
 		DFS_INFO("Initialising texture manager...");
 		dense = Pool<Texture_DX12>(128);
-		Load("default", "Resources/Textures/DONOTEDELETE.png");
+		vfs = _vfs;
+		Load("default", ".\\Resources\\Textures\\DONOTEDELETE.png");
 		DFS_INFO("Success!");
 	}
 

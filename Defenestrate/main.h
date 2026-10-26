@@ -16,7 +16,7 @@ int main(int argc, char** argv)
 	bool makeShard = false;
 	bool compressShard = false;
 	char* dir = nullptr;
-	while (a < argc)
+	while (argc > 1 && a < argc)
 	{
 		if (strcmp(argv[a], "-SHARD"))
 		{

@@ -10,7 +10,7 @@ add_subdirectory(PureSystems)
  
 # Copy shaders
 add_custom_target(CopyResources ALL
-    COMMAND ${CMAKE_COMMAND} -E rm -rf $<TARGET_FILE_DIR:Application>/Resources
+#    COMMAND ${CMAKE_COMMAND} -E rm -rf $<TARGET_FILE_DIR:Application>/Resources
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_SOURCE_DIR}/Resources
             $<TARGET_FILE_DIR:Application>/Resources

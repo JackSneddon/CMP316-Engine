@@ -16,4 +16,10 @@ namespace Defenestrate
 			sub.second->ShutDown();
 		}
 	}
+
+	void ResourceManager::MountSHARD(const std::string& SHARDPath)
+	{
+		if (!vfs) vfs = std::make_shared<VirtualFileSystem>();
+		vfs->Mount(std::make_unique<SHARDFileSystem>(SHARDPath));
+	}
 }

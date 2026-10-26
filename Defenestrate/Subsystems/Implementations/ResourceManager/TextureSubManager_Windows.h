@@ -13,7 +13,7 @@ namespace Defenestrate
 		virtual void* Get(ResourceHandle handle) override final;
 
 	private:
-		virtual void Init() override final;
+		virtual void Init(std::shared_ptr<VirtualFileSystem> _vfs) override final;
 		virtual void ShutDown() override final;
 	private:
 		DataFormat SDLFormatToDFS(uint32_t sdl);
