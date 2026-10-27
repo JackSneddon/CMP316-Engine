@@ -10,7 +10,7 @@ kanban-plugin: board
 
 ## Doing
 
-- [ ] Begin work on #Resources
+- [ ] Being work on #Scene
 - [ ] entity-component seperation #Entities
 - [ ] Scene interface #Scene
 
@@ -49,6 +49,7 @@ kanban-plugin: board
 - [ ] Texture support #Rendering
 - [ ] Back End Renderer API wrapper #Rendering
 - [ ] Virtual File System #Resources
+- [ ] Begin work on #Resources
 - [ ] Resource manager base #Resources
 - [ ] Custom SHARD data format for VFS #Resources
 - [ ] Shader Precompilation #Resources
@@ -59,7 +60,6 @@ kanban-plugin: board
 ## Subsystems/Services
 
 - [ ] Begin Work on #Physics
-- [ ] Being work on #Scene
 - [ ] Begin work on #Input
 - [ ] Wrap glm in #Mathematics
 
