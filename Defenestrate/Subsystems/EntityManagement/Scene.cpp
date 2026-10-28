@@ -78,27 +78,52 @@ namespace Defenestrate
 		}
 	}
 
+	void Scene::SetEntityCap(size_t cap)
+	{
+		maxEntities = cap;
+	}
+
 	template<typename T>
 	Bucket<T>& Scene::GetBucket()
 	{
+		return tub.GetBucket<T>();
+	}
 
+	template<typename T>
+	Bucket<T>& Scene::MakeBucket()
+	{
+		return tub.MakeBucket<T>(maxEntities);
 	}
 
 	template<typename T>
 	inline std::vector<Behaviour<T>> Scene::GetAllOf(Entity& e)
 	{
-		return std::vector<Behaviour<T>>();
+		std::vector<Behaviour<T>> b;
+		b.reserve(maxEntities);
+		for (auto& [handle, behaviour] : GetBucket<T>())
+		{
+			b.push_back(handle);
+		}
+
+		return b;
 	}
 
 	template<typename T>
 	Behaviour<T> Scene::GetBehaviour(Entity& e)
 	{
+		for (auto& [handle, behaviour] : GetBucket<T>())
+		{
+			if (handle.owner == e.id) return handle;
+		}
+
+		DFS_ERROR("Could not find behaviour: %s for entity: %i", typeid(T).name(), e.id);
 		return Behaviour<T>();
 	}
 
 	template<typename T>
 	Behaviour<T> Scene::AddBehaviour(Entity& e)
 	{
+		GetBucket<T>().Add(e.id);
 		return Behaviour<T>();
 	}
 

@@ -23,10 +23,10 @@ namespace Defenestrate
 		/// <param name="...args">Buck construction args.</param>
 		/// <returns>Ptr to the bucket.</returns>
 		template<typename T, typename... Args>
-		Bucket<T>* MakeBucket(Args&&... args)
+		Bucket<T>& MakeBucket(Args&&... args)
 		{
 			buckets[std::type_index(typeid(T))] = std::make_unique<Bucket<T>>(std::forward<Args>(args)...);
-			return reinterpret_cast<Bucket<T>*>(buckets[std::type_index(typeid(T))].get());
+			return *reinterpret_cast<Bucket<T>*>(buckets[std::type_index(typeid(T))].get());
 		}
 
 		/// <summary>

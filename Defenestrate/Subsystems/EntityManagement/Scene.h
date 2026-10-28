@@ -59,6 +59,21 @@ namespace Defenestrate
 		/// <returns>Bucket of requested behaviour.</returns>
 		template<typename T>
 		Bucket<T>& GetBucket();
+
+		/// <summary>
+		/// Makes a bucket for a particular behaviour.
+		/// </summary>
+		/// <typeparam name="T">Behaviour.</typeparam>
+		/// <returns>Bucket of requested behaviour.</returns>
+		template<typename T>
+		Bucket<T>& MakeBucket();
+
+		/// <summary>
+		/// Set the max number of entites a bucket can hold.
+		/// </summary>
+		/// <param name="cap">Capacity.</param>
+		void SetEntityCap(size_t cap);
+
 		/// <summary>
 		/// Gets all of a particular behaviour from an entity.
 		/// </summary>
@@ -127,6 +142,6 @@ namespace Defenestrate
 	private:
 		Tub tub;
 		std::vector<Entity> entities;
-
+		size_t maxEntities = 0;
 	};
 }

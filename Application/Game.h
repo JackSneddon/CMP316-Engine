@@ -23,7 +23,7 @@ private:
 	void CreateInstances();
 
 private:
-	Defenestrate::Tub tub;
+	Defenestrate::Scene scene;
 
 	Defenestrate::UniformBufferRef instanceDataBuffer;
 	uint32_t instanceBufferSize = 1024;// *8;
