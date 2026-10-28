@@ -108,41 +108,42 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Textures/slaterIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
 
-	tub.MakeBucket<Rendered>(maxInstances);
-	tub.MakeBucket<Transform>(maxInstances);
-	tub.MakeBucket<WindowRep>(maxInstances);
+	scene.SetEntityCap(maxInstances);
+	scene.MakeBucket<Rendered>();
+	scene.MakeBucket<Rendered>();
+	scene.MakeBucket<Transform>();
+	scene.MakeBucket<WindowRep>();
 
 	CreateInstances();
 
-	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnStart();
+	scene.OnStart();
 }
 
 void Game::CloseApp()
 {
-	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnExit();
+	scene.OnExit();
 }
 
 void Game::OnTick(const float& dt)
 {
-	for (auto& [handle, behaviour] : tub.GetBucket<Transform>()) behaviour->OnTick(dt);
-	for (auto& [handle, behaviour] : tub.GetBucket<Rendered>()) behaviour->OnTick(dt);
-	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnTick(dt);
+	scene.RunScheduledLists();
+	scene.OnTick(dt);
 }
 
 void Game::OnWindowMoved()
 {
-	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnWindowMoved();
+	scene.OnWindowMoved();
 }
 
 void Game::OnPhysicsTick(const float& ft)
 {
-
+	scene.OnPhysicsTick(ft);
 }
 
 void Game::OnRender()
 {
 	// first call behaviours
-	for (auto& [handle, behaviour] : tub.GetBucket<Rendered>()) behaviour->OnRender();
+	scene.OnRender();
 
 	// now draw everything
 	Defenestrate::RenderCommand::BeginFrame();
@@ -156,7 +157,7 @@ void Game::OnRender()
 
 	instanceCount = 0;
 	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
-		for (auto& [handle, behaviour] : tub.GetBucket<Rendered>())
+		for (auto& [handle, behaviour] : scene.GetBucket<Rendered>())
 		{
 			if (instanceCount >= maxInstances) return;
 
@@ -172,7 +173,7 @@ void Game::OnRender()
 
 	Defenestrate::RenderCommand::DrawInstanced(6,instanceCount,0,0); 
 
-	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>())
+	for (auto& [handle, behaviour] : scene.GetBucket<WindowRep>())
 	{
 		Defenestrate::RenderCommand::CopySceneCutout(behaviour->GetSwap(), sceneTarget);
 	}
@@ -181,6 +182,7 @@ void Game::OnRender()
 
 void Game::OnDrawUI()
 {
+	scene.OnDrawUI();
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
 	ImGui::Begin("Edit instances");
@@ -195,8 +197,6 @@ void Game::OnDrawUI()
 	}
 	ImGui::End();
 
-	std::vector<Behaviour<Rendered>> toKill;
-	auto& transformBucket = tub.GetBucket<Transform>();
 	std::vector<const char*> textureNames;
 	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
 	textureNames.push_back("MissingTexture");
@@ -206,7 +206,7 @@ void Game::OnDrawUI()
 	}
 
 	ImGui::Begin("Instances");
-	for(auto& [handle, behaviour] : tub.GetBucket<Rendered>())
+	for(auto& [handle, behaviour] : scene.GetBucket<Rendered>())
 	{
 		auto instance = behaviour->GetData();
 		char title[32];
@@ -228,31 +228,27 @@ void Game::OnDrawUI()
 			behaviour->SetTexture(instance.textureID);
 
 			ImGui::SeparatorText("Transform");
-			auto transform = transformBucket.Get(handle.owner);
-			float angle = transform->AsEulerZ();
+			Defenestrate::Entity e; e.id = handle.owner;
+			auto transform = scene.GetBehaviour<Transform>(e);
+			float angle = transform().AsEulerZ();
 
-			ImGui::DragFloat3("Position", (float*)&transform->Translation());
-			ImGui::DragFloat3("Scale", (float*)&transform->Scale());
+			ImGui::DragFloat3("Position", (float*)&transform().Translation());
+			ImGui::DragFloat3("Scale", (float*)&transform().Scale());
 			ImGui::SliderAngle("Angle", &angle);
 
-			transform->SetEulerZ(angle);
+			transform().SetEulerZ(angle);
 
 			ImGui::SeparatorText("General");
 
 			if (ImGui::Button("Delete Instance"))
 			{
-				toKill.push_back(handle);
+				scene.Destroy(e);
 			}
 		}
 
 		ImGui::PopID();
 	}
 	ImGui::End();
-
-	for (auto& handle : toKill)
-	{
-		tub.GetBucket<Rendered>().Remove(handle);
-	}
 }
 
 void Game::CreateInstances()
@@ -261,12 +257,6 @@ void Game::CreateInstances()
 	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
 	//srand(8);
-	auto& renderedBucket = tub.GetBucket<Rendered>();
-	auto& transformBucket = tub.GetBucket<Transform>();
-	auto& windowBucket = tub.GetBucket<WindowRep>();
-	renderedBucket.Clear();
-	transformBucket.Clear();
-	windowBucket.Clear();
 
 	// make some windows
 	size_t i = 0;
@@ -274,26 +264,32 @@ void Game::CreateInstances()
 	std::vector<Behaviour<WindowRep>> windows;
 	for(i;i<2;i++)
 	{
-		auto t = transformBucket.Add(i);
-		t().Scale() = float3(1.f, 1.f, 1.f);
-		t().SetEulerAngles(0.f, 0.f, 0.f);
-		windows.push_back(windowBucket.Add(i, uint2(200 + rand() % 500, 200 + rand() % 500))); 
-		windows.back()().SetFrame(&frameData);
-		windows.back()().SetTransform(t);
+		auto [entity, behaviours] = scene.SpawnEntity<Transform, WindowRep>();
+		auto [transform, window] = behaviours;
+
+		transform().Scale() = float3(1.f, 1.f, 1.f);
+		transform().SetEulerAngles(0.f, 0.f, 0.f);
+		window() = WindowRep(uint2(200 + rand() % 500, 200 + rand() % 500));
+		window().SetFrame(&frameData);
+		window().SetTransform(transform);
+
+		windows.push_back(window);
 	}
 
 	for (i; i < maxInstances; i++)
 	{
-		auto t = transformBucket.Add(i);
-		t().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
-		t().SetEulerZ(float(rand() % 360));
-		t().Scale() = float3((float)(rand() % 3) + 1.f);
+		auto [entity, behaviours] = scene.SpawnEntity<Transform, Rendered>();
+		auto [transform, rendered] = behaviours;
+
+		transform().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
+		transform().SetEulerZ(float(rand() % 360));
+		transform().Scale() = float3((float)(rand() % 3) + 1.f);
 
 		if (i % 4 == 0)
 		{
-			t().SetParent(windows[w++]().GetTransform());
-			t().Scale() = float3(5.f, 5.f, 5.f);
-			t().Translation() = float3();
+			transform().SetParent(windows[w++]().GetTransform());
+			transform().Scale() = float3(5.f, 5.f, 5.f);
+			transform().Translation() = float3();
 		}
 
 		InstanceData data = {};
@@ -304,10 +300,9 @@ void Game::CreateInstances()
 		data.colour.g /= 255.f;
 		data.colour.b /= 255.f;
 
-		data.transform = t().Matrix();
+		data.transform = transform().Matrix();
 
-		auto r = renderedBucket.Add(i);
-		r().SetData(data);
-		r().SetTransform(t);
+		rendered().SetData(data);
+		rendered().SetTransform(transform);
 	}
 }
