@@ -22,6 +22,8 @@ namespace Defenestrate
 
 		void Init();
 		void Frame();
+		// draws the most minimal frame for performance
+		void MinimalFrame();
 		void Shutdown();
 
 	private:

@@ -30,6 +30,10 @@ namespace Defenestrate
 		/// <param name="dt">delta time between this frame and last.</param>
 		virtual void OnTick(const float& dt) {};
 		/// <summary>
+		/// Called as a window is moved.
+		/// </summary>
+		virtual void OnWindowMoved() {};
+		/// <summary>
 		/// Runs every fixed timestep.
 		/// </summary>
 		/// <param name="step">timestep of the physics system.</param>

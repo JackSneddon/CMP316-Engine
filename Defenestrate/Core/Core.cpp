@@ -74,6 +74,16 @@ namespace Defenestrate
 		running = app->isRunning;
 	}
 
+	void Core::MinimalFrame()
+	{
+		platform->Update();
+
+		app->OnWindowMoved();
+		app->OnRender();
+
+		running = app->isRunning;
+	}
+
 
 	void Core::Init()
 	{
@@ -100,7 +110,7 @@ namespace Defenestrate
 		resourceManager = std::make_shared<ResourceManager>();
 
 		// INIT ALL SYSTEMS HERE
-		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {Frame(); });
+		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {MinimalFrame(); });
 		gui->Init(app->GetConfig());
 		renderBackend->Init(platform);
 		resourceManager->Init(); resourceManager->MountSHARD(app->GetConfig().SHARDFile);

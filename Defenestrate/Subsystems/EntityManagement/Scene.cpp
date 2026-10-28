@@ -32,6 +32,15 @@ namespace Defenestrate
 			bucket->ForEach(OnTickBehaviours);
 		}
 	}
+
+	void Scene::OnWindowMoved()
+	{
+		static std::function<void(BehaviorBase*)> OnWindowMovedBehaviours = [](BehaviorBase* b) {b->OnWindowMoved(); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnWindowMovedBehaviours);
+		}
+	}
 	
 	void Scene::OnPhysicsTick(const float& step)
 	{

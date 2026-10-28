@@ -129,6 +129,11 @@ void Game::OnTick(const float& dt)
 	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnTick(dt);
 }
 
+void Game::OnWindowMoved()
+{
+	for (auto& [handle, behaviour] : tub.GetBucket<WindowRep>()) behaviour->OnWindowMoved();
+}
+
 void Game::OnPhysicsTick(const float& ft)
 {
 

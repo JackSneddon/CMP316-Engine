@@ -32,6 +32,13 @@ namespace Defenestrate
 		virtual void OnTick(const float& dt) = 0;
 
 		/// <summary>
+		/// Called as a window moves.
+		/// Update window movement critical behaviours here.
+		/// Implemented by user.
+		/// </summary>
+		virtual void OnWindowMoved() = 0;
+
+		/// <summary>
 		/// Called at a fixed timestep.
 		/// Intended for updating the physics system and allowing entity behaviours to run code at the same rate as physics.
 		/// Implemented by user.

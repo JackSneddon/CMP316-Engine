@@ -55,7 +55,7 @@ public: // scene funcs
 		swap->SetFrameBuffer(fb);
 	}
 
-	void OnTick(const float& dt) override
+	void OnWindowMoved() override
 	{
 		//platform->MoveWindowTo(window, platform->WorldToDesktopCoords(transform().Translation(), frame.view, frame.projection));
 		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), frame->view, frame->projection);

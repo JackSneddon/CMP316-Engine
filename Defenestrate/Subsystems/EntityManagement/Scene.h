@@ -28,6 +28,10 @@ namespace Defenestrate
 		/// <param name="dt">Time since last frame.</param>
 		void OnTick(const float& dt);
 		/// <summary>
+		/// Called as a window moves.
+		/// </summary>
+		void OnWindowMoved();
+		/// <summary>
 		/// Call every fixed physics timestep
 		/// </summary>
 		/// <param name="step">Fixed timestep.</param>

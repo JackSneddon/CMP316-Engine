@@ -14,6 +14,7 @@ protected:
 	virtual void StartApp() override;
 	virtual void CloseApp() override;
 	virtual void OnTick(const float& dt) override;
+	virtual void OnWindowMoved() override;
 	virtual void OnPhysicsTick(const float& ft) override;
 	virtual void OnRender() override;
 	virtual void OnDrawUI() override;
