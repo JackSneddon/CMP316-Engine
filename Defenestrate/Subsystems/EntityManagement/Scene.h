@@ -146,7 +146,7 @@ namespace Defenestrate
 	private:
 		Tub tub;
 		std::vector<Entity> entities;
-		std::vector<Entity&> entitiesToDestroy;
+		std::vector<Entity> entitiesToDestroy;
 		size_t maxEntities = 0;
 	};
 }

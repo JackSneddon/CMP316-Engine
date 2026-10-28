@@ -171,7 +171,7 @@ namespace Defenestrate
 		int i = 0;
 		([behaviours, i, e] <typename B>() {
 			std::get<i>(behaviours) = GetBehaviour<B>(e);
-		}, T...);
+		}.template operator()<T>(), ...);
 
 		return behaviours;
 	}
@@ -183,7 +183,7 @@ namespace Defenestrate
 		int i = 0;
 		([behaviours, i, e] <typename B>() {
 			std::get<i>(behaviours) = AddBehaviour<B>(e);
-		}, T...);
+		}.template operator() < T > (), ...);
 
 		return behaviours;
 	}
