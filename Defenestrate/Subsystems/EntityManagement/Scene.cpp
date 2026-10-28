@@ -1,4 +1,5 @@
 #include "Scene.h"
+#include <algorithm>
 
 namespace Defenestrate
 {
@@ -78,6 +79,43 @@ namespace Defenestrate
 		}
 	}
 
+	void Scene::RunScheduledLists()
+	{
+		// destory scheduled entities
+		for (auto& entity : entitiesToDestroy)
+		{
+			// binary search for entity, since they're sorted
+			int left = 0, right = entities.size() - 1;
+			int index = -1;
+			while (left <= right);
+			{
+				int mid = left + (right - left) / 2;
+
+				if (entities[mid].id == entity.id)
+				{
+					index = mid;
+					break;
+				}
+				else if (entities[mid].id < entity.id) left = mid + 1;
+				else right = mid - 1;
+			}
+
+			// wasm't found
+			if (index <0 || index > entities.size()) continue;
+
+			// remove components
+			for (auto& [id, bucket] : tub)
+			{
+				bucket->Remove(entity.id);
+			}
+
+			// remove from entities list
+			entities.erase(entities.begin() + index);
+		}
+
+		entitiesToDestroy.clear();
+	}
+
 	void Scene::SetEntityCap(size_t cap)
 	{
 		maxEntities = cap;
@@ -123,35 +161,59 @@ namespace Defenestrate
 	template<typename T>
 	Behaviour<T> Scene::AddBehaviour(Entity& e)
 	{
-		GetBucket<T>().Add(e.id);
-		return Behaviour<T>();
+		return GetBucket<T>().Add(e.id);
 	}
 
 	template<typename ...T>
 	std::tuple<T...> Scene::GetBehaviours(Entity& e)
 	{
-		return std::tuple<T...>();
+		std::tuple<T...> behaviours;
+		int i = 0;
+		([behaviours, i, e] <typename B>() {
+			std::get<i>(behaviours) = GetBehaviour<B>(e);
+		}, T...);
+
+		return behaviours;
 	}
 
 	template<typename ...T>
 	std::tuple<T...> Scene::AddBehaviours(Entity& e)
 	{
-		return std::tuple<T...>();
+		std::tuple<T...> behaviours;
+		int i = 0;
+		([behaviours, i, e] <typename B>() {
+			std::get<i>(behaviours) = AddBehaviour<B>(e);
+		}, T...);
+
+		return behaviours;
 	}
 
 	template<typename ...T>
 	std::pair<Entity&, std::tuple<T...>> Scene::SpawnEntity()
 	{
-		return std::pair<Entity&, std::tuple<T...>>();
+		Entity e = entities.back();
+		e.id++;
+		entities.push_back(e);
+
+		return std::make_pair<Entity&, std::tuple<T...>>(e, AddBehaviours<T...>(e));
 	}
 
 	template<typename ...T>
 	std::pair<Entity&, std::tuple<T...>> Scene::SpawnCopy(Entity& copy)
 	{
-		return std::pair<Entity&, std::tuple<T...>>();
+		auto [entity, newBehaviours] = SpawnEntity<T...>();
+		auto copiedBehaviours = GetBehaviours<T...>(copy);
+
+		for (size_t i = 0; i < std::tuple_size<decltype(newBehaviours)>::value; i++)
+		{
+			std::get<i>(newBehaviours) = std::get<i>(copiedBehaviours);
+		}
+
+		return std::make_pair<Entity&, std::tuple<T...>>(entity, newBehaviours);
 	}
 
 	void Scene::Destroy(Entity& toDestroy)
 	{
+		entitiesToDestroy.push_back(toDestroy);
 	}
 }

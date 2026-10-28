@@ -16,6 +16,7 @@ namespace Defenestrate
 	public: 
 		virtual ~BucketBase() = default;
 		virtual void ForEach(std::function<void(BehaviorBase* behaviour)>& callOn) = 0;
+		virtual void Remove(const size_t& owner) = 0;
 	};
 
 	
@@ -188,7 +189,7 @@ namespace Defenestrate
 		/// <param name="handle">handle of the item to remove.</param>
 		void Remove(const Handle& handle)
 		{
-			if (!Has(handle)) DFS_WARN("Attempted to remove a non-existant or already removed item from a bucket: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
+			//if (!Has(handle)) DFS_WARN("Attempted to remove a non-existant or already removed item from a bucket: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
 
 			// before removal, find the handle of the item that will replace the removed item
 			Handle oldTop;
@@ -214,7 +215,7 @@ namespace Defenestrate
 		/// Costs O(n), use sparingly.
 		/// </summary>
 		/// <param name="handle">owner of the item to remove.</param>
-		void Remove(const size_t& owner)
+		void Remove(const size_t& owner) override
 		{
 			Handle handle = MakeHandle(owner);
 			return Remove(handle);

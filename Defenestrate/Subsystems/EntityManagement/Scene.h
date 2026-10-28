@@ -49,7 +49,11 @@ namespace Defenestrate
 		/// Call when the scene is exited.
 		/// </summary>
 		void OnExit();
-
+		/// <summary>
+		/// Run through all the deferred commands.
+		/// Like destorying entities.
+		/// </summary>
+		void RunScheduledLists();
 	public: // entity management
 
 		/// <summary>
@@ -142,6 +146,7 @@ namespace Defenestrate
 	private:
 		Tub tub;
 		std::vector<Entity> entities;
+		std::vector<Entity&> entitiesToDestroy;
 		size_t maxEntities = 0;
 	};
 }
