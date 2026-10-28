@@ -1,5 +1,6 @@
 #pragma once
-#include "Defenestrate/Memory/Bucket.h"
+
+namespace Defenestrate { template<class T> struct BucketHandle; }
 
 template<typename T> using Behaviour = Defenestrate::BucketHandle<T>;
 

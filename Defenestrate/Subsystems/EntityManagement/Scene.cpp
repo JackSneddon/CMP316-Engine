@@ -2,39 +2,71 @@
 
 namespace Defenestrate
 {
+	Scene::Scene()
+	{
+	}
+
 	void Scene::OnLoad()
 	{
-		tub.
+		static std::function<void(BehaviorBase*)> OnLoadBehaviours = [](BehaviorBase* b) {b->OnLoad(); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnLoadBehaviours);
+		}
 	}
 	
 	void Scene::OnStart()
 	{
-
+		static std::function<void(BehaviorBase*)> OnStartBehaviours = [](BehaviorBase* b) {b->OnStart(); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnStartBehaviours);
+		}
 	}
 	
 	void Scene::OnTick(const float& dt)
 	{
-
+		static std::function<void(BehaviorBase*)> OnTickBehaviours = [dt](BehaviorBase* b) {b->OnTick(dt); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnTickBehaviours);
+		}
 	}
 	
 	void Scene::OnPhysicsTick(const float& step)
 	{
-
+		static std::function<void(BehaviorBase*)> OnPhysicsTickBehaviours = [step](BehaviorBase* b) {b->OnPhysicsTick(step); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnPhysicsTickBehaviours);
+		}
 	}
 	
 	void Scene::OnRender()
 	{
-
+		static std::function<void(BehaviorBase*)> OnRenderBehaviours = [](BehaviorBase* b) {b->OnRender(); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnRenderBehaviours);
+		}
 	}
 
 	void Scene::OnDrawUI()
 	{
-
+		static std::function<void(BehaviorBase*)> OnDrawUIBehaviours = [](BehaviorBase* b) {b->OnDrawUI(); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnDrawUIBehaviours);
+		}
 	}
 
 	void Scene::OnExit()
 	{
-
+		static std::function<void(BehaviorBase*)> OnExitBehaviours = [](BehaviorBase* b) {b->OnExit(); };
+		for (auto& [typeindex, bucket] : tub)
+		{
+			bucket->ForEach(OnExitBehaviours);
+		}
 	}
 
 	template<typename T>

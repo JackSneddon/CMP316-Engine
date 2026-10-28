@@ -9,7 +9,7 @@ namespace Defenestrate
 	class Scene
 	{
 	public:
-		Scene() = default;
+		Scene();
 		~Scene() = default;
 
 	public: // scene calls
@@ -123,5 +123,6 @@ namespace Defenestrate
 	private:
 		Tub tub;
 		std::vector<Entity> entities;
+
 	};
 }

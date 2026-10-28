@@ -47,6 +47,9 @@ namespace Defenestrate
 			return *reinterpret_cast<Bucket<T>*>(buckets[std::type_index(typeid(T))].get());
 		}
 
+		std::map<std::type_index, std::unique_ptr<BucketBase>>::iterator begin() { return buckets.begin(); };
+		std::map<std::type_index, std::unique_ptr<BucketBase>>::iterator end() { return buckets.end(); };
+
 	private:
 		std::map<std::type_index, std::unique_ptr<BucketBase>> buckets;
 	};

@@ -4,14 +4,22 @@
 #include "Defenestrate/macros.h"
 #include "Pool.h"
 #include <typeindex>
+#include <concepts>
+#include "Defenestrate/Subsystems/EntityManagement/BehaviourBase.h"
 
 namespace Defenestrate
 {
-	// exists solely to have containers of different bucket types
-	class BucketBase{public: virtual ~BucketBase() = default;};
+	template<class T> class Bucket;//forwardDecl
 
-	template<typename T> class Bucket;//forward
-	template<typename T>
+	// exists solely to have containers of different bucket types
+	class BucketBase{
+	public: 
+		virtual ~BucketBase() = default;
+		virtual void ForEach(std::function<void(BehaviorBase* behaviour)>& callOn) = 0;
+	};
+
+	
+	template<class T>
 	struct BucketHandle
 	{
 		size_t owner;
@@ -34,7 +42,7 @@ namespace Defenestrate
 	/// Sparse set implementation that lives on top of an object pool.
 	/// </summary>
 	/// <typeparam name="T">Type to store.</typeparam>
-	template <typename T>
+	template <class T>
 	class Bucket : public BucketBase
 	{
 	public:
@@ -220,6 +228,19 @@ namespace Defenestrate
 			sparse.clear();
 			dense.clear();
 		}
+
+		/// <summary>
+		/// For each behaviour in the bucket, passes it through the provided function.
+		/// </summary>
+		/// <param name="callOn">Function to pass behaviours through</param>
+		virtual void ForEach(std::function<void(BehaviorBase* behaviour)>& callOn) override
+		{
+			for (auto& entry : sparse)
+			{
+				callOn(reinterpret_cast<BehaviorBase*>(entry.second));
+			}
+		}
+
 
 		/*iterator begin() { return iterator(reinterpret_cast<T*>(&(*dense.begin()))); };
 		iterator end() { return iterator(reinterpret_cast<T*>(&(*dense.end()))); };*/
