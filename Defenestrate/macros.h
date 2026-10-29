@@ -16,6 +16,41 @@
 #define DEFAULT_COPY_MOVE(C) C(const C&)=default; auto operator=(const C&) noexcept -> C& = default; C(C&&) = default; auto operator=(C&&) noexcept -> C& = default;
 #endif
 
+#ifndef ENUM_CLASS_BITWISE_OPERATORS
+#define ENUM_CLASS_BITWISE_OPERATORS(EnumType)                                \
+inline EnumType operator|(EnumType lhs, EnumType rhs) {                       \
+    using underlying = std::underlying_type_t<EnumType>;                      \
+    return static_cast<EnumType>(static_cast<underlying>(lhs) |               \
+                                  static_cast<underlying>(rhs));               \
+}                                                                              \
+inline EnumType operator&(EnumType lhs, EnumType rhs) {                        \
+    using underlying = std::underlying_type_t<EnumType>;                      \
+    return static_cast<EnumType>(static_cast<underlying>(lhs) &               \
+                                  static_cast<underlying>(rhs));               \
+}                                                                              \
+inline EnumType operator^(EnumType lhs, EnumType rhs) {                        \
+    using underlying = std::underlying_type_t<EnumType>;                      \
+    return static_cast<EnumType>(static_cast<underlying>(lhs) ^               \
+                                  static_cast<underlying>(rhs));               \
+}                                                                              \
+inline EnumType operator~(EnumType lhs) {                                      \
+    using underlying = std::underlying_type_t<EnumType>;                      \
+    return static_cast<EnumType>(~static_cast<underlying>(lhs));               \
+}                                                                              \
+inline EnumType& operator|=(EnumType& lhs, EnumType rhs) {                     \
+    lhs = lhs | rhs;                                                           \
+    return lhs;                                                                \
+}                                                                              \
+inline EnumType& operator&=(EnumType& lhs, EnumType rhs) {                     \
+    lhs = lhs & rhs;                                                           \
+    return lhs;                                                                \
+}                                                                              \
+inline EnumType& operator^=(EnumType& lhs, EnumType rhs) {                     \
+    lhs = lhs ^ rhs;                                                           \
+    return lhs;                                                                \
+}
+#endif
+
 constexpr size_t ROUNDUP(const size_t& toRound, const size_t& multiple)
 {
 	if (multiple == 0) return toRound;
