@@ -24,7 +24,7 @@ namespace Defenestrate
 		td.SampleDesc.Count = 1;
 		td.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
 
-		hr = device.lock()->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &td, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&tex));
+		hr = device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &td, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&tex));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 		// upload buffer
@@ -32,7 +32,7 @@ namespace Defenestrate
 		UINT numRows = 0;
 		UINT64 rowSize = 0;
 		UINT64 totalBytes = 0;
-		device.lock()->GetCopyableFootprints(&td, 0, 1, 0, &footprint, &numRows, &rowSize, &totalBytes);
+		device->GetCopyableFootprints(&td, 0, 1, 0, &footprint, &numRows, &rowSize, &totalBytes);
 
 		D3D12_HEAP_PROPERTIES uploadHeap = { D3D12_HEAP_TYPE_UPLOAD };
 		D3D12_RESOURCE_DESC bd = {};
@@ -45,7 +45,7 @@ namespace Defenestrate
 		bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
 		ID3D12Resource* upload;
-		hr = device.lock()->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&upload));
+		hr = device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&upload));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 		// copy
@@ -71,8 +71,8 @@ namespace Defenestrate
 
 		ID3D12CommandAllocator* alloc = nullptr;
 		ID3D12GraphicsCommandList* list = nullptr;
-		device.lock()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&alloc));
-		device.lock()->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc, nullptr, IID_PPV_ARGS(&list)); // starts in recording state
+		device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&alloc));
+		device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc, nullptr, IID_PPV_ARGS(&list)); // starts in recording state
 
 		list->CopyTextureRegion(&dst, 0, 0, 0, &srcLoc, nullptr);
 		D3D12_RESOURCE_BARRIER b = {};
@@ -85,12 +85,12 @@ namespace Defenestrate
 		list->Close();
 
 		ID3D12CommandList* lists[] = { list };
-		commandQueue.lock()->ExecuteCommandLists(1, lists);
+		commandQueue->ExecuteCommandLists(1, lists);
 
 		ID3D12Fence* fence = nullptr;
-		device.lock()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
+		device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
 		HANDLE ev = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-		commandQueue.lock()->Signal(fence, 1);
+		commandQueue->Signal(fence, 1);
 		fence->SetEventOnCompletion(1, ev);
 		WaitForSingleObject(ev, INFINITE);
 		CloseHandle(ev);
@@ -120,7 +120,7 @@ namespace Defenestrate
 
 		D3D12_CPU_DESCRIPTOR_HANDLE h = cpuStart;
 		h.ptr += SIZE_T(heapIndex) * increment;
-		device.lock()->CreateShaderResourceView(tex, &srv, h);
+		device->CreateShaderResourceView(tex, &srv, h);
 
 		numTextures++;
 	
@@ -151,11 +151,11 @@ namespace Defenestrate
 		desc.NumDescriptors = capacity;
 		desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
-		hr = device.lock()->CreateDescriptorHeap(&desc, IID_PPV_ARGS(&heap));
+		hr = device->CreateDescriptorHeap(&desc, IID_PPV_ARGS(&heap));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 		firstTextureCreated = true;
-		increment = device.lock()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+		increment = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 		cpuStart = heap->GetCPUDescriptorHandleForHeapStart();
 	}
 }

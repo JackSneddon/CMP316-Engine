@@ -31,7 +31,7 @@ namespace Defenestrate
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-		HRESULT hr = device.lock()->CreateCommittedResource(
+		HRESULT hr = device->CreateCommittedResource(
 			&heapProps,
 			D3D12_HEAP_FLAG_NONE,
 			&desc,
@@ -82,7 +82,7 @@ namespace Defenestrate
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-		HRESULT hr = device.lock()->CreateCommittedResource(
+		HRESULT hr = device->CreateCommittedResource(
 			&heapProps,
 			D3D12_HEAP_FLAG_NONE,
 			&desc,
@@ -114,7 +114,7 @@ namespace Defenestrate
 	void VertexBuffer_DX12::Bind()
 	{
 		auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
-		cmdList.lock()->IASetVertexBuffers(0,1,&view);
+		cmdList->IASetVertexBuffers(0,1,&view);
 	}
 
 	void VertexBuffer_DX12::Unbind()
@@ -166,7 +166,7 @@ namespace Defenestrate
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-		HRESULT hr = device.lock()->CreateCommittedResource(
+		HRESULT hr = device->CreateCommittedResource(
 			&heapProps,
 			D3D12_HEAP_FLAG_NONE,
 			&desc,
@@ -198,7 +198,7 @@ namespace Defenestrate
 	void IndexBuffer_DX12::Bind() const
 	{
 		auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
-		cmdList.lock()->IASetIndexBuffer(&view);
+		cmdList->IASetIndexBuffer(&view);
 	}
 
 	void IndexBuffer_DX12::Unbind() const

@@ -18,12 +18,12 @@ namespace Defenestrate
 		rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
 
 		ID3D12DescriptorHeap* _rtvHeap = nullptr;
-		hr = device.lock()->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&_rtvHeap));
+		hr = device->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&_rtvHeap));
 		DFS_ASSERT(SUCCEEDED(hr));
 		rtvHeap.reset(_rtvHeap);
 
 		renderTargets.resize(spec.sampleCount);
-		incrSize = device.lock()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);;
+		incrSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);;
 	}
 
 	FrameBuffer_DX12::~FrameBuffer_DX12()
@@ -39,7 +39,7 @@ namespace Defenestrate
 	{
 		auto handle = rtvHeap->GetCPUDescriptorHandleForHeapStart();
 		handle.ptr += idx * incrSize;
-		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->OMSetRenderTargets(1, &handle, FALSE, nullptr);
+		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList()->OMSetRenderTargets(1, &handle, FALSE, nullptr);
 	}
 
 	void FrameBuffer_DX12::Unbind()
@@ -53,7 +53,7 @@ namespace Defenestrate
 		handle.ptr += idx * incrSize;
 
 		float c[4] = { colour.r,colour.g,colour.b,colour.a };
-		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->ClearRenderTargetView(handle, c, 0, nullptr);
+		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList()->ClearRenderTargetView(handle, c, 0, nullptr);
 	}
 
 	void FrameBuffer_DX12::CreateRenderTargets(SwapChain* swapChain)
@@ -89,7 +89,7 @@ namespace Defenestrate
 			rtvDesc.Format = texDesc.Format;
 			rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
 
-			device.lock()->CreateRenderTargetView(rt, &rtvDesc, rtvHandle);
+			device->CreateRenderTargetView(rt, &rtvDesc, rtvHandle);
 			rtvHandle.ptr += incrSize;
 
 		}
@@ -125,11 +125,11 @@ namespace Defenestrate
 		for (UINT i = 0; i < spec.sampleCount; i++)
 		{
 			ID3D12Resource* offscreenTarget = nullptr;
-			hr = device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &texDesc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, IID_PPV_ARGS(&offscreenTarget));
+			hr = device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &texDesc, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, IID_PPV_ARGS(&offscreenTarget));
 			DFS_ASSERT(SUCCEEDED(hr));
 			renderTargets[i].reset(offscreenTarget);
 
-			device.lock()->CreateRenderTargetView(offscreenTarget, &rtvDesc, rtvHandle);
+			device->CreateRenderTargetView(offscreenTarget, &rtvDesc, rtvHandle);
 			rtvHandle.ptr += incrSize;
 		}
 	}

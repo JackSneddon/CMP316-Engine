@@ -24,7 +24,7 @@ namespace Defenestrate
 		scDesc.Windowed = TRUE;
 
 		IDXGISwapChain* tmpSC = nullptr;
-		hr = ctx->GetFactory().lock()->CreateSwapChain(ctx->GetCommandQueue().lock().get(), &scDesc, &tmpSC);
+		hr = ctx->GetFactory()->CreateSwapChain(ctx->GetCommandQueue().Get(), &scDesc, &tmpSC);
 		IDXGISwapChain3* swapChain = nullptr;
 		hr = tmpSC->QueryInterface(IID_PPV_ARGS(&swapChain));
 		tmpSC->Release();
@@ -53,9 +53,9 @@ namespace Defenestrate
 		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 
 		auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
-		cmdList.lock()->ResourceBarrier(1, &barrier);
-		cmdList.lock()->RSSetViewports(1, &viewport);
-		cmdList.lock()->RSSetScissorRects(1, &scissor);
+		cmdList->ResourceBarrier(1, &barrier);
+		cmdList->RSSetViewports(1, &viewport);
+		cmdList->RSSetScissorRects(1, &scissor);
 
 
 		frameBuffer->Bind();
@@ -72,7 +72,7 @@ namespace Defenestrate
 		barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
 		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->ResourceBarrier(1, &barrier);
+		RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList()->ResourceBarrier(1, &barrier);
 
 		frameBuffer->Unbind();
 	}

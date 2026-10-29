@@ -20,7 +20,7 @@ namespace Defenestrate
 		heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 		heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
-		hr = device.lock()->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&heap));
+		hr = device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&heap));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 
@@ -45,14 +45,14 @@ namespace Defenestrate
 		desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-		hr = device.lock()->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&buffer));
+		hr = device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&buffer));
 		DFS_ASSERT(SUCCEEDED(hr));
 
 		D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc = {};
 		cbvDesc.BufferLocation = buffer->GetGPUVirtualAddress();
 		cbvDesc.SizeInBytes = bufferSize;
 
-		device.lock()->CreateConstantBufferView(&cbvDesc, heap->GetCPUDescriptorHandleForHeapStart());
+		device->CreateConstantBufferView(&cbvDesc, heap->GetCPUDescriptorHandleForHeapStart());
 	}
 
 	UniformBuffer_DX12::~UniformBuffer_DX12()
@@ -66,13 +66,13 @@ namespace Defenestrate
 		switch (bufferType)
 		{
 		case BufferType::ConstantBuffer:
-			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootConstantBufferView(slot, buffer->GetGPUVirtualAddress());
+			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList()->SetGraphicsRootConstantBufferView(slot, buffer->GetGPUVirtualAddress());
 			break;
 		case BufferType::ShaderResource:
-			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootShaderResourceView(slot, buffer->GetGPUVirtualAddress());
+			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList()->SetGraphicsRootShaderResourceView(slot, buffer->GetGPUVirtualAddress());
 			break;
 		case BufferType::UnorderedAccess:
-			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock()->SetGraphicsRootUnorderedAccessView(slot, buffer->GetGPUVirtualAddress());
+			RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList()->SetGraphicsRootUnorderedAccessView(slot, buffer->GetGPUVirtualAddress());
 			break;
 		}
 

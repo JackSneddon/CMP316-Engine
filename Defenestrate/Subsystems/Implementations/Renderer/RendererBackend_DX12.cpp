@@ -19,7 +19,7 @@ namespace Defenestrate
 
 	struct RendererBackend_DX12::Impl
 	{
-		std::unique_ptr<ID3D12Fence> fence = nullptr;
+		ComPtr<ID3D12Fence> fence = nullptr;
 
 		HANDLE fenceEvent;
 		UINT fenceVal = 0;
@@ -39,7 +39,6 @@ namespace Defenestrate
 
 	RendererBackend_DX12::~RendererBackend_DX12()
 	{
-		impl->fence->Release();
 	}
 
 	void RendererBackend_DX12::Init(std::shared_ptr<Platform> platformPtr)
@@ -59,7 +58,7 @@ namespace Defenestrate
 		// create device, virtual GPU representation
 		ID3D12Device* device = nullptr;
 		hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
-		_context->device.reset(device);
+		_context->device.Attach(device);
 
 		/*ID3D12InfoQueue* iq = nullptr;
 		if (SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&iq)))) {
@@ -72,24 +71,24 @@ namespace Defenestrate
 		queueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
 		queueDesc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
 		hr = device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&commandQueue));
-		_context->commandQueue.reset(commandQueue);
+		_context->commandQueue.Attach(commandQueue);
 
 		// create command allocator, used to allocate memory on GPU for commands
 		ID3D12CommandAllocator* commandAllocator = nullptr;
 		hr = device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator));
 		hr = commandAllocator->Reset();
-		_context->commandAllocator.reset(commandAllocator);
+		_context->commandAllocator.Attach(commandAllocator);
 
 		// create command list, stores a list of commands to run on GPU
 		ID3D12GraphicsCommandList* commandList = nullptr;
 		hr = device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator, nullptr, IID_PPV_ARGS(&commandList));
 		hr = commandList->Close();
-		_context->commandList.reset(commandList);
+		_context->commandList.Attach(commandList);
 
 		// helps create swap chain
 		IDXGIFactory4* factory = nullptr;
 		hr = CreateDXGIFactory1(IID_PPV_ARGS(&factory));
-		_context->factory.reset(factory);
+		_context->factory.Attach(factory);
 
 		// get monitor resolution
 		IDXGIAdapter* adapter = nullptr;
@@ -107,13 +106,13 @@ namespace Defenestrate
 		hr = device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
 
 		impl->fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-		impl->fence.reset(fence);
+		impl->fence.Attach(fence);
 	}
 
 	void RendererBackend_DX12::ShutDown()
 	{
 		DFS_INFO("Renderer Backend shutting down...");
-		impl->fence->Release();
+		impl->fence->Release(); impl->fence.Reset();
 		DFS_INFO("Success!");
 	}
 
@@ -128,7 +127,7 @@ namespace Defenestrate
 		impl->renderTarget = nullptr;
 
 		hr = _context->commandAllocator->Reset(); DFS_ASSERT(SUCCEEDED(hr));
-		hr = _context->commandList->Reset(_context->commandAllocator.get(), nullptr); DFS_ASSERT(SUCCEEDED(hr));
+		hr = _context->commandList->Reset(_context->commandAllocator.Get(), nullptr); DFS_ASSERT(SUCCEEDED(hr));
 
 		_context->commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	}
@@ -279,7 +278,7 @@ namespace Defenestrate
 		hr = _context->commandList->Close();
 		DFS_ASSERT(SUCCEEDED(hr));
 
-		ID3D12CommandList* commandLists[] = { _context->commandList.get() };
+		ID3D12CommandList* commandLists[] = { _context->commandList.Get() };
 		_context->commandQueue->ExecuteCommandLists(1, commandLists);
 
 		// now present
@@ -290,7 +289,7 @@ namespace Defenestrate
 
 		// Wait on the CPU for the GPU frame to finish
 		const UINT64 currentFenceValue = ++impl->fenceVal;
-		hr = _context->commandQueue->Signal(impl->fence.get(), currentFenceValue);
+		hr = _context->commandQueue->Signal(impl->fence.Get(), currentFenceValue);
 
 		if (impl->fence->GetCompletedValue() < currentFenceValue) {
 			hr = impl->fence->SetEventOnCompletion(currentFenceValue, impl->fenceEvent);

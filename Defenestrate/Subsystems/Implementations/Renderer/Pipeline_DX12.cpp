@@ -73,7 +73,7 @@ namespace Defenestrate
         ID3DBlob* errorBlob = nullptr;
         hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1_0, &signatureBlob, &errorBlob);
         DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
-        hr = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice().lock()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSig));
+        hr = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSig));
         DFS_ASSERT_MSG(SUCCEEDED(hr), (const char*)errorBlob->GetBufferPointer());
 
         if (signatureBlob) { signatureBlob->Release(); signatureBlob = nullptr; };
@@ -188,7 +188,7 @@ namespace Defenestrate
         psDesc.SampleDesc.Quality = desc.sampleQuality;
 
         // finaly make the pipeline
-        hr = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice().lock()->CreateGraphicsPipelineState(&psDesc, IID_PPV_ARGS(&pipelineState));
+        hr = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice()->CreateGraphicsPipelineState(&psDesc, IID_PPV_ARGS(&pipelineState));
         DFS_ASSERT(SUCCEEDED(hr));
     }
 
@@ -200,7 +200,7 @@ namespace Defenestrate
 
     void PipelineState_DX12::Bind()
     {
-        auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList().lock();
+        auto cmdList = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetCommandList();
         ID3D12DescriptorHeap* heaps[] = { Texture_DX12::Heap() };
         cmdList->SetDescriptorHeaps(1, heaps);
         cmdList->SetGraphicsRootSignature(shaderInputLayout->rootSig);
