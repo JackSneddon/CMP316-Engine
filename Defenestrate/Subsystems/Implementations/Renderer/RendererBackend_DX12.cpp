@@ -112,7 +112,7 @@ namespace Defenestrate
 	void RendererBackend_DX12::ShutDown()
 	{
 		DFS_INFO("Renderer Backend shutting down...");
-		impl->fence->Release(); impl->fence.Reset();
+		impl->fence.Reset();
 		DFS_INFO("Success!");
 	}
 
