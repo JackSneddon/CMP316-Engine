@@ -87,7 +87,7 @@ namespace Defenestrate
 			// binary search for entity, since they're sorted
 			int left = 0, right = entities.size() - 1;
 			int index = -1;
-			while (left <= right);
+			while (left <= right)
 			{
 				int mid = left + (right - left) / 2;
 

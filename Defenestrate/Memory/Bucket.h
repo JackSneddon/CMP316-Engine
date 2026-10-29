@@ -190,7 +190,7 @@ namespace Defenestrate
 		void Remove(const Handle& handle)
 		{
 			//if (!Has(handle)) DFS_WARN("Attempted to remove a non-existant or already removed item from a bucket: %s | %i:%i", typeid(T).name(), handle.owner, handle.n);
-
+			if (!Has(handle)) return;
 			// before removal, find the handle of the item that will replace the removed item
 			Handle oldTop;
 			T* pOldTop = &(*(dense.end()--));
