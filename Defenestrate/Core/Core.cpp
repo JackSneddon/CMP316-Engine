@@ -106,27 +106,37 @@ namespace Defenestrate
 
 		platform = Platform::CreatePlatform();
 		gui = std::make_shared<GUI>();
+		input = std::make_shared<Input>();
 		auto renderBackend = RendererBackend::Create();
 		resourceManager = std::make_shared<ResourceManager>();
 
 		// INIT ALL SYSTEMS HERE
+		//platform
 		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {MinimalFrame(); });
-		gui->Init(app->GetConfig());
-		renderBackend->Init(platform);
-		resourceManager->Init(); resourceManager->MountSHARD(app->GetConfig().SHARDFile);
-
-		// REGISTER ALL SERVICES HERE
 		serviceLocator.Register<Platform>(platform);
+
+		//gui
+		gui->Init(app->GetConfig());
+		gui->SubscribeToEvents(platform);
 		serviceLocator.Register<GUI>(gui);
+
+		// input
+		input->Init();
+		serviceLocator.Register<Input>(input);
+
+		// rendering backend
+		renderBackend->Init(platform);
 		RenderCommand::Init(renderBackend);
+
+		// resource manager
+		resourceManager->Init(); resourceManager->MountSHARD(app->GetConfig().SHARDFile);
 		serviceLocator.Register<ResourceManager>(resourceManager);
+
 
 		// CREATE ALL SUB-MANAGERS FOR RESOURCE MANAGER HERE
 		resourceManager->RegisterSubManager<TextureSubManager, Texture>(TextureSubManager::CreateManager());
 		resourceManager->RegisterSubManager<ShaderBlobSubManager, ShaderBlob>(std::make_shared<ShaderBlobSubManager>());
 
-		//late init
-		gui->SubscribeToEvents(platform);
 
 		DFS_INFO("Core initialised succesfully.")
 	}
@@ -138,6 +148,7 @@ namespace Defenestrate
 		// shut down systems in reverse order of init
 		resourceManager->ShutDown();
 		RenderCommand::ShutDown();
+		input->Shutdown();
 		gui->Shutdown();
 		platform->Shutdown();
 

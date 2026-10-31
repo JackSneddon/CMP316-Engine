@@ -304,5 +304,11 @@ void Game::CreateInstances()
 
 		rendered().SetData(data);
 		rendered().SetTransform(transform);
+
+		if (i == 2)
+		{
+			auto move = scene.AddBehaviour<Moveable>(entity);
+			move() = Moveable(transform);
+		}
 	}
 }

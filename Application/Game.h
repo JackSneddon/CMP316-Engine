@@ -3,6 +3,7 @@
 #include "Behaviours/Rendered.h"
 #include "Behaviours/Transform.h"
 #include "Behaviours/WindowRep.h"
+#include "Behaviours/Moveable.h"
 
 class Game : public Defenestrate::App
 {

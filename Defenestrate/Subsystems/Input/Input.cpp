@@ -1,12 +1,16 @@
 #include "Input.h"
 #include <SDL3/SDL.h>
+#include <Defenestrate/Core/Core.h>
 
 namespace Defenestrate
 {
 	void Input::Init()
 	{
 		DFS_INFO("Initialising Input...");
-		keyboardState = Key::UNKNOWN;
+		down = Key::UNKNOWN;
+		pressed = Key::UNKNOWN;
+		auto& platform = Core::serviceLocator.Get<Platform>();
+		platform->SubscribeToSytemEvents((std::bind(&Input::CheckEvent, this, std::placeholders::_1));
 		DFS_INFO("Input initialised succesfully!");
 	}
 
@@ -48,14 +52,29 @@ namespace Defenestrate
 			switch (e.type)
 			{
 			case SDL_EVENT_MOUSE_MOTION:
+			{
 				const auto& m = e.motion;
-				
+				mousePos = { m.x, m.y };
+				mouseDelta = { m.xrel, m.yrel };
+			}
 				break;
 			case SDL_EVENT_MOUSE_BUTTON_DOWN:
+			{
+				const auto& m = e.button;
+				mouseButtons |= 1 << m.button;
+			}
 				break;
 			case SDL_EVENT_MOUSE_BUTTON_UP:
+			{
+				const auto& m = e.button;
+				mouseButtons &= ~(1 << m.button);
+			}
 				break;
 			case SDL_EVENT_MOUSE_WHEEL:
+			{
+				const auto& m = e.wheel;
+				scroll = m.mouse_y;
+			}
 				break;
 			}
 		}
@@ -75,22 +94,26 @@ namespace Defenestrate
 	}
 	bool Input::LeftClick() const
 	{
-		return false;
+		return (bool)(mouseButtons & (1 << SDL_BUTTON_LEFT));
 	}
 	bool Input::RightClick() const
 	{
-		return false;
+		return (bool)(mouseButtons & (1 << SDL_BUTTON_RIGHT));
+	}
+	bool Input::MouseButton(const uint16_t& button) const
+	{
+		return (bool)(mouseButtons & (1 << button));
 	}
 	float2 Input::MouseDelta() const
 	{
-		return float2();
+		return mouseDelta;
 	}
 	float2 Input::MousePos() const
 	{
-		return float2();
+		return mousePos;
 	}
-	float Input::Scroll() const
+	int Input::Scroll() const
 	{
-		return 0.0f;
+		return scroll;
 	}
 }

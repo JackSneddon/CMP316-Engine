@@ -16,6 +16,7 @@
 #include "Defenestrate/Application/App.h"
 #include "Defenestrate/Platform/Platform.h"
 #include "Defenestrate/Subsystems/GUI/GUI.h"
+#include "Defenestrate/Subsystems/Input/Input.h"
 #include "Defenestrate/Subsystems/Renderer/Renderer.h"
 #include "Defenestrate/Subsystems/EntityManagement/Tub.h"
 #include "Defenestrate/Subsystems/EntityManagement/Scene.h"

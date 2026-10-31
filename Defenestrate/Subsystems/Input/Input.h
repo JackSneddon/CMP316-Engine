@@ -83,8 +83,8 @@ namespace Defenestrate
 		PIPE    = 1 << 0x0000007cu /**< '|' */,
 		RIGHTBRACE =1<<0x0000007du /**< '}' */,
 		TILDE   = 1 << 0x0000007eu /**< '~' */,
-		DELETE  = 1 << 0x0000007fu /**< '\x7F' */,
-		PLUSMINUS  =1<<0x000000b1u /**< '\xB1' */,
+		DEL = 1 << 0x0000007fu /**< '\x7F' */,
+		PLUSMINUS  =1<<0x000000b1u /**< '\xB1' */
 	};
 	ENUM_CLASS_BITWISE_OPERATORS(Key)
 
@@ -116,13 +116,44 @@ namespace Defenestrate
 		/// <returns>true if just pressed</returns>
 		bool IsPressed(const Key& key) const;
 
+		/// <summary>
+		/// Check if left click is pressed.
+		/// </summary>
+		/// <returns>true if left clicked</returns>
 		bool LeftClick() const;
+		/// <summary>
+		/// Check if right click is pressed.
+		/// </summary>
+		/// <returns>true if right clicked</returns>
 		bool RightClick() const;
+		/// <summary>
+		/// Checks if the given mouse button index is pressed.
+		/// </summary>
+		/// <param name="button">button index</param>
+		/// <returns>true if pressed</returns>
+		bool MouseButton(const uint16_t& button) const;
+		/// <summary>
+		/// Mouse movement difference from last frame.
+		/// </summary>
+		/// <returns>Delta</returns>
 		float2 MouseDelta() const;
+		/// <summary>
+		/// Position of the mouse relative to the current window.
+		/// </summary>
+		/// <returns>Mouse Position</returns>
 		float2 MousePos() const;
-		float Scroll() const;
+		/// <summary>
+		/// Mouse scroll in signed ticks.
+		/// </summary>
+		/// <returns>scroll in signed ticks.</returns>
+		int Scroll() const;
 	private:
 		Key down;
 		Key pressed;
+
+		float2 mousePos;
+		float2 mouseDelta;
+		uint16_t mouseButtons;
+		int scroll;
 	};
 }

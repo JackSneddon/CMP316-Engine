@@ -4,6 +4,7 @@
 #include "Defenestrate/Core/ServiceLocator.h"
 #include <Defenestrate/Subsystems/GUI/GUI.h>
 #include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
+#include "Defenestrate/Subsystems/Input/Input.h"
 #include <memory>
 
 namespace Defenestrate
@@ -32,6 +33,8 @@ namespace Defenestrate
 		std::shared_ptr<Platform> platform;
 		std::shared_ptr<GUI> gui;
 		std::shared_ptr<ResourceManager> resourceManager;
+		std::shared_ptr<Input> input;
+
 		std::unique_ptr<App> app;
 
 	public:
