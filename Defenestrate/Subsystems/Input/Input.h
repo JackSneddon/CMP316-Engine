@@ -10,91 +10,111 @@ namespace Defenestrate
 	enum class Key : uint8_t
 	{
 		UNKNOWN = 0 /**< 0 */,
-		RETURN  = 1 << 0x0000000du /**< '\r' */,
-		ESCAPE  = 1 << 0x0000001bu /**< '\x1B' */,
-		BACKSPACE  =1<<0x00000008u /**< '\b' */,
-		TAB     = 1 << 0x00000009u /**< '\t' */,
-		SPACE   = 1 << 0x00000020u /**< ' ' */,
-		EXCLAIM = 1 << 0x00000021u /**< '!' */,
-		DBLAPOSTROPHE = 1 << 0x00000022u /**< '"' */,
-		HASH    = 1 << 0x00000023u /**< '#' */,
-		DOLLAR  = 1 << 0x00000024u /**< '$' */,
-		PERCENT = 1 << 0x00000025u /**< '%' */,
-		AMPERSAND  =1<<0x00000026u /**< '&' */,
-		APOSTROPHE =1<<0x00000027u /**< '\'' */,
-		LEFTPAREN  =1<<0x00000028u /**< '(' */,
-		RIGHTPAREN =1<<0x00000029u /**< ')' */,
-		ASTERISK   =1<<0x0000002au /**< '*' */,
-		PLUS    = 1 << 0x0000002bu /**< '+' */,
-		COMMA   = 1 << 0x0000002cu /**< ',' */,
-		MINUS   = 1 << 0x0000002du /**< '-' */,
-		PERIOD  = 1 << 0x0000002eu /**< '.' */,
-		SLASH   = 1 << 0x0000002fu /**< '/' */,
-		ZERO       = 1 << 0x00000030u /**< '0' */,
-		ONE       = 1 << 0x00000031u /**< '1' */,
-		TWO       = 1 << 0x00000032u /**< '2' */,
-		THREE       = 1 << 0x00000033u /**< '3' */,
-		FOUR       = 1 << 0x00000034u /**< '4' */,
-		FIVE       = 1 << 0x00000035u /**< '5' */,
-		SIX       = 1 << 0x00000036u /**< '6' */,
-		SEVEN       = 1 << 0x00000037u /**< '7' */,
-		EIGHT       = 1 << 0x00000038u /**< '8' */,
-		NINE       = 1 << 0x00000039u /**< '9' */,
-		COLON   = 1 << 0x0000003au /**< ':' */,
-		SEMICOLON  =1<<0x0000003bu /**< ';' */,
-		LESS    = 1 << 0x0000003cu /**< '<' */,
-		EQUALS  = 1 << 0x0000003du /**< '=' */,
-		GREATER = 1 << 0x0000003eu /**< '>' */,
-		QUESTION   =1<<0x0000003fu /**< '?' */,
-		AT      = 1 << 0x00000040u /**< '@' */,
-		LEFTBRACKET=1<<0x0000005bu /**< '[' */,
-		BACKSLASH  =1<<0x0000005cu /**< '\\' */,
-		RIGHTBRACKET = 1 << 0x0000005du /**< ']' */,
-		CARET   = 1 << 0x0000005eu /**< '^' */,
-		UNDERSCORE =1<<0x0000005fu /**< '_' */,
-		GRAVE   = 1 << 0x00000060u /**< '`' */,
-		A       = 1 << 0x00000061u /**< 'a' */,
-		B       = 1 << 0x00000062u /**< 'b' */,
-		C       = 1 << 0x00000063u /**< 'c' */,
-		D       = 1 << 0x00000064u /**< 'd' */,
-		E       = 1 << 0x00000065u /**< 'e' */,
-		F       = 1 << 0x00000066u /**< 'f' */,
-		G       = 1 << 0x00000067u /**< 'g' */,
-		H       = 1 << 0x00000068u /**< 'h' */,
-		I       = 1 << 0x00000069u /**< 'i' */,
-		J       = 1 << 0x0000006au /**< 'j' */,
-		K       = 1 << 0x0000006bu /**< 'k' */,
-		L       = 1 << 0x0000006cu /**< 'l' */,
-		M       = 1 << 0x0000006du /**< 'm' */,
-		N       = 1 << 0x0000006eu /**< 'n' */,
-		O       = 1 << 0x0000006fu /**< 'o' */,
-		P       = 1 << 0x00000070u /**< 'p' */,
-		Q       = 1 << 0x00000071u /**< 'q' */,
-		R       = 1 << 0x00000072u /**< 'r' */,
-		S       = 1 << 0x00000073u /**< 's' */,
-		T       = 1 << 0x00000074u /**< 't' */,
-		U       = 1 << 0x00000075u /**< 'u' */,
-		V       = 1 << 0x00000076u /**< 'v' */,
-		W       = 1 << 0x00000077u /**< 'w' */,
-		X       = 1 << 0x00000078u /**< 'x' */,
-		Y       = 1 << 0x00000079u /**< 'y' */,
-		Z       = 1 << 0x0000007au /**< 'z' */,
-		LEFTBRACE  =1<<0x0000007bu /**< '{' */,
-		PIPE    = 1 << 0x0000007cu /**< '|' */,
-		RIGHTBRACE =1<<0x0000007du /**< '}' */,
-		TILDE   = 1 << 0x0000007eu /**< '~' */,
-		DEL = 1 << 0x0000007fu /**< '\x7F' */,
-		PLUSMINUS  =1<<0x000000b1u /**< '\xB1' */
+		RETURN  =  0x0000000du /**< '\r' */,
+		ESCAPE  =  0x0000001bu /**< '\x1B' */,
+		BACKSPACE  =0x00000008u /**< '\b' */,
+		TAB     =  0x00000009u /**< '\t' */,
+		SPACE   =  0x00000020u /**< ' ' */,
+		EXCLAIM =  0x00000021u /**< '!' */,
+		DBLAPOSTROPHE =  0x00000022u /**< '"' */,
+		HASH    =  0x00000023u /**< '#' */,
+		DOLLAR  =  0x00000024u /**< '$' */,
+		PERCENT =  0x00000025u /**< '%' */,
+		AMPERSAND  =0x00000026u /**< '&' */,
+		APOSTROPHE =0x00000027u /**< '\'' */,
+		LEFTPAREN  =0x00000028u /**< '(' */,
+		RIGHTPAREN =0x00000029u /**< ')' */,
+		ASTERISK   =0x0000002au /**< '*' */,
+		PLUS    =  0x0000002bu /**< '+' */,
+		COMMA   =  0x0000002cu /**< ',' */,
+		MINUS   =  0x0000002du /**< '-' */,
+		PERIOD  =  0x0000002eu /**< '.' */,
+		SLASH   =  0x0000002fu /**< '/' */,
+		ZERO       =  0x00000030u /**< '0' */,
+		ONE       =  0x00000031u /**< '1' */,
+		TWO       =  0x00000032u /**< '2' */,
+		THREE       =  0x00000033u /**< '3' */,
+		FOUR       =  0x00000034u /**< '4' */,
+		FIVE       =  0x00000035u /**< '5' */,
+		SIX       =  0x00000036u /**< '6' */,
+		SEVEN       =  0x00000037u /**< '7' */,
+		EIGHT       =  0x00000038u /**< '8' */,
+		NINE       =  0x00000039u /**< '9' */,
+		COLON   =  0x0000003au /**< ':' */,
+		SEMICOLON  =0x0000003bu /**< ';' */,
+		LESS    =  0x0000003cu /**< '<' */,
+		EQUALS  =  0x0000003du /**< '=' */,
+		GREATER =  0x0000003eu /**< '>' */,
+		QUESTION   =0x0000003fu /**< '?' */,
+		AT      =  0x00000040u /**< '@' */,
+		LEFTBRACKET=0x0000005bu /**< '[' */,
+		BACKSLASH  =0x0000005cu /**< '\\' */,
+		RIGHTBRACKET =  0x0000005du /**< ']' */,
+		CARET   =  0x0000005eu /**< '^' */,
+		UNDERSCORE =0x0000005fu /**< '_' */,
+		GRAVE   =  0x00000060u /**< '`' */,
+		A       =  0x00000061u /**< 'a' */,
+		B       =  0x00000062u /**< 'b' */,
+		C       =  0x00000063u /**< 'c' */,
+		D       =  0x00000064u /**< 'd' */,
+		E       =  0x00000065u /**< 'e' */,
+		F       =  0x00000066u /**< 'f' */,
+		G       =  0x00000067u /**< 'g' */,
+		H       =  0x00000068u /**< 'h' */,
+		I       =  0x00000069u /**< 'i' */,
+		J       =  0x0000006au /**< 'j' */,
+		K       =  0x0000006bu /**< 'k' */,
+		L       =  0x0000006cu /**< 'l' */,
+		M       =  0x0000006du /**< 'm' */,
+		N       =  0x0000006eu /**< 'n' */,
+		O       =  0x0000006fu /**< 'o' */,
+		P       =  0x00000070u /**< 'p' */,
+		Q       =  0x00000071u /**< 'q' */,
+		R       =  0x00000072u /**< 'r' */,
+		S       =  0x00000073u /**< 's' */,
+		T       =  0x00000074u /**< 't' */,
+		U       =  0x00000075u /**< 'u' */,
+		V       =  0x00000076u /**< 'v' */,
+		W       =  0x00000077u /**< 'w' */,
+		X       =  0x00000078u /**< 'x' */,
+		Y       =  0x00000079u /**< 'y' */,
+		Z       =  0x0000007au /**< 'z' */,
+		LEFTBRACE  =0x0000007bu /**< '{' */,
+		PIPE    =  0x0000007cu /**< '|' */,
+		RIGHTBRACE =0x0000007du /**< '}' */,
+		TILDE   =  0x0000007eu /**< '~' */,
+		DEL =  0x0000007fu /**< '\x7F' */,
+		PLUSMINUS  =0x000000b1u /**< '\xB1' */
 	};
-	ENUM_CLASS_BITWISE_OPERATORS(Key)
+	ENUM_CLASS_BITWISE_OPERATORS(Key);;;;;;
+
+	class KeyCombo
+	{
+	public:
+		static constexpr size_t Size = 256;
+
+		KeyCombo() = default;
+		KeyCombo(Key k)
+		{
+			if (k != Key::UNKNOWN) bits.set(static_cast<size_t>(k));
+		}
+
+		KeyCombo& operator|=(const KeyCombo& o) { bits |= o.bits; return *this; }
+		friend KeyCombo operator|(KeyCombo a, const KeyCombo& b) { a |= b; return a; }
+
+		const std::bitset<Size>& Bits() const { return bits; }
+	private:
+		std::bitset<Size> bits;
+	};
 
 	class Input
 	{
 		friend class Core;
+		friend class Platform;
 	public:
+		Input() = default;
 		~Input() = default;
 	protected:
-		Input() = default;
 		void Init();
 		void Shutdown();
 
@@ -108,13 +128,13 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="key">key/combo</param>
 		/// <returns>true if held down</returns>
-		bool IsDown(const Key& key) const;
+		bool IsDown(const KeyCombo& key) const;
 		/// <summary>
 		/// Checks if the given key/combo has just been pressed.
 		/// </summary>
 		/// <param name="key">key/combo</param>
 		/// <returns>true if just pressed</returns>
-		bool IsPressed(const Key& key) const;
+		bool IsPressed(const KeyCombo& key) const;
 
 		/// <summary>
 		/// Check if left click is pressed.
@@ -148,8 +168,8 @@ namespace Defenestrate
 		/// <returns>scroll in signed ticks.</returns>
 		int Scroll() const;
 	private:
-		Key down;
-		Key pressed;
+		std::bitset<KeyCombo::Size> down;
+		std::bitset<KeyCombo::Size> pressed;
 
 		float2 mousePos;
 		float2 mouseDelta;

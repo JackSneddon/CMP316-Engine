@@ -7,10 +7,13 @@ namespace Defenestrate
 	void Input::Init()
 	{
 		DFS_INFO("Initialising Input...");
-		down = Key::UNKNOWN;
-		pressed = Key::UNKNOWN;
-		auto& platform = Core::serviceLocator.Get<Platform>();
-		platform->SubscribeToSytemEvents((std::bind(&Input::CheckEvent, this, std::placeholders::_1));
+		down = {};
+		down.reset();
+		pressed = {};
+		pressed.reset();
+
+		auto platform = Core::serviceLocator.Get<Platform>();
+		platform->SubscribeToSytemEvents(std::bind(&Input::CheckEvent, this, std::placeholders::_1));
 		DFS_INFO("Input initialised succesfully!");
 	}
 
@@ -29,20 +32,22 @@ namespace Defenestrate
 		{
 			const auto& ke = e.key;
 			const auto k = SDLtoKey(ke.key);
+			const size_t i = static_cast<size_t> (k);
 
 			if (ke.type == SDL_EVENT_KEY_UP)  // key up
 			{
-				down &= ~k;
-				pressed &= ~k;
+				down.reset(i);
+				pressed.reset(i);
 			}
 			else if (ke.repeat) // key down
 			{ 
-				down |= k; // key is down
-				pressed ^= k; // unset pressed, its now being held
+				down.set(i); // key is down
+				pressed.reset(i); // unset pressed, its now being held
 			}
 			else // key pressed
 			{
-				pressed |= k; // key is pressed
+				pressed.set(i); // key is pressed
+				down.set(i); // key is down
 			}
 		}
 
@@ -81,16 +86,19 @@ namespace Defenestrate
 	}
 	Key Input::SDLtoKey(uint32_t sdl)const
 	{
-		return (Key)(1 << sdl);
+		return sdl < KeyCombo::Size ? static_cast<Key>(sdl) : Key::UNKNOWN;
 	}
 
-	bool Input::IsDown(const Key& key)const
+	bool Input::IsDown(const KeyCombo& key)const
 	{
-		return (bool)(down & key);
+		const auto& b = key.Bits();
+		return b.any() && (down & b) == b; // all keys held
 	}
-	bool Input::IsPressed(const Key& key)const
+	bool Input::IsPressed(const KeyCombo& key)const
 	{
-		return (bool)(pressed & key);
+		const auto& b = key.Bits();
+		// whole combo held and at least one key went down this frame
+		return b.any() && (down & b) == b && (pressed & b).any();
 	}
 	bool Input::LeftClick() const
 	{

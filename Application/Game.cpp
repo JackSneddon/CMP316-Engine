@@ -110,9 +110,9 @@ void Game::StartApp()
 
 	scene.SetEntityCap(maxInstances);
 	scene.MakeBucket<Rendered>();
-	scene.MakeBucket<Rendered>();
 	scene.MakeBucket<Transform>();
 	scene.MakeBucket<WindowRep>();
+	scene.MakeBucket<Moveable>();
 
 	CreateInstances();
 
@@ -309,6 +309,7 @@ void Game::CreateInstances()
 		{
 			auto move = scene.AddBehaviour<Moveable>(entity);
 			move() = Moveable(transform);
+			move().OnLoad();
 		}
 	}
 }
