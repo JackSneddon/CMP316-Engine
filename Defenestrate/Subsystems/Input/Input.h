@@ -100,14 +100,29 @@ namespace Defenestrate
 
 		void CheckEvent(void* event);
 
-		Key SDLtoKey(uint32_t sdl);
+		Key SDLtoKey(uint32_t sdl)const;
 
 	public:
-		bool IsDown(const Key& key);
-		bool IsPressed(const Key& key);
-		bool IsUp(const Key& key);
+		/// <summary>
+		/// Checks if the given key/combo is held down.
+		/// </summary>
+		/// <param name="key">key/combo</param>
+		/// <returns>true if held down</returns>
+		bool IsDown(const Key& key) const;
+		/// <summary>
+		/// Checks if the given key/combo has just been pressed.
+		/// </summary>
+		/// <param name="key">key/combo</param>
+		/// <returns>true if just pressed</returns>
+		bool IsPressed(const Key& key) const;
 
+		bool LeftClick() const;
+		bool RightClick() const;
+		float2 MouseDelta() const;
+		float2 MousePos() const;
+		float Scroll() const;
 	private:
-		Key keyboardState;
+		Key down;
+		Key pressed;
 	};
 }
