@@ -309,6 +309,7 @@ void Game::CreateInstances()
 		{
 			auto move = scene.AddBehaviour<Moveable>(entity);
 			move() = Moveable(transform);
+			move().frameData = &frameData;
 			move().OnLoad();
 		}
 	}

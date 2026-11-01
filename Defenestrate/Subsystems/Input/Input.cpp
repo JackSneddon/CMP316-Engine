@@ -14,6 +14,8 @@ namespace Defenestrate
 
 		auto platform = Core::serviceLocator.Get<Platform>();
 		platform->SubscribeToSytemEvents(std::bind(&Input::CheckEvent, this, std::placeholders::_1));
+
+		SDL_WarpMouseGlobal(0.f, 0.f);
 		DFS_INFO("Input initialised succesfully!");
 	}
 
@@ -59,8 +61,11 @@ namespace Defenestrate
 			case SDL_EVENT_MOUSE_MOTION:
 			{
 				const auto& m = e.motion;
-				mousePos = { m.x, m.y };
 				mouseDelta = { m.xrel, m.yrel };
+				int2 windowPos = {};
+				SDL_GetWindowPosition(SDL_GetWindowFromID(m.windowID),&windowPos.x, &windowPos.y);
+				mousePos = windowPos;
+				mousePos += float2(m.x, m.y);
 			}
 				break;
 			case SDL_EVENT_MOUSE_BUTTON_DOWN:
