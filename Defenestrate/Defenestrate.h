@@ -11,6 +11,7 @@
 
 // Systems
 #include "Defenestrate/Core/Core.h"
+#include "Defenestrate/Core/Event.h"
 #include "Defenestrate/Memory/Pool.h"
 #include "Defenestrate/Memory/Bucket.h"
 #include "Defenestrate/Application/App.h"

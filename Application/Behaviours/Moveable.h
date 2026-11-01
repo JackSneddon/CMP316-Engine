@@ -15,6 +15,8 @@ public:
 	{
 		input = Defenestrate::Core::serviceLocator.Get<Defenestrate::Input>();
 		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
+
+		input->onMouseMoved.Subscribe([&](float2 mp, float2 md) {this->MoveTo(mp, md); });
 	}
 
 	void OnTick(const float& dt) override
@@ -25,7 +27,12 @@ public:
 		d.y = input->IsDown(Defenestrate::Key::S) ? -1.f : input->IsDown(Defenestrate::Key::W) ? 1.f : 0.f;
 		d *= dt * 0.5f;
 		
-		transform().Translation() = float3(platform->DesktopToWorldCoords(input->MousePos(), frameData->view, frameData->projection), 0.f);
+		//transform().Translation() = d;
+	}
+
+	void MoveTo(float2 mousePos, float2 mousDelta)
+	{
+		transform().Translation() = float3(platform->DesktopToWorldCoords(mousePos, frameData->view, frameData->projection), 0.f);
 	}
 
 public:

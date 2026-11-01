@@ -1,5 +1,6 @@
 #pragma once
 #define GLM_ENABLE_EXPERIMENTAL
+#define GLM_FORCE_SSE2
 #include <glm/ext.hpp>
 
 typedef glm::vec2 float2;

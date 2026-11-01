@@ -2,7 +2,7 @@
 #include <Defenestrate/common.h>
 #include <Defenestrate/types.h>
 #include <Defenestrate/macros.h>
-
+#include <Defenestrate/Core/Event.h>
 #include <bitset>
 
 namespace Defenestrate
@@ -88,6 +88,13 @@ namespace Defenestrate
 	};
 	ENUM_CLASS_BITWISE_OPERATORS(Key);;;;;;
 
+	enum class KeyState
+	{
+		UP,
+		DOWN,
+		PRESSED
+	};
+
 	class KeyCombo
 	{
 	public:
@@ -123,6 +130,8 @@ namespace Defenestrate
 		Key SDLtoKey(uint32_t sdl)const;
 
 	public:
+		
+// -=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=- FIRST LAYER INPUTS -=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=-
 		/// <summary>
 		/// Checks if the given key/combo is held down.
 		/// </summary>
@@ -135,7 +144,6 @@ namespace Defenestrate
 		/// <param name="key">key/combo</param>
 		/// <returns>true if just pressed</returns>
 		bool IsPressed(const KeyCombo& key) const;
-
 		/// <summary>
 		/// Check if left click is pressed.
 		/// </summary>
@@ -167,6 +175,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>scroll in signed ticks.</returns>
 		int Scroll() const;
+
 	private:
 		std::bitset<KeyCombo::Size> down;
 		std::bitset<KeyCombo::Size> pressed;
@@ -175,5 +184,39 @@ namespace Defenestrate
 		float2 mouseDelta;
 		uint16_t mouseButtons;
 		int scroll;
+
+// -=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=- SECOND LAYER INPUTS -=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=-
+	public:
+		/// <summary>
+		/// Subscribes a function to be called when a key is pressed.
+		/// </summary>
+		/// <param name="key">Key to sub to.</param>
+		/// <param name="callback">Function to subscribe</param>
+		void SubscribeToKeypress(Key key, std::function<void()> callback, KeyState state = KeyState::PRESSED);
+		/// <summary>
+		/// Unsubscribes a function from a keypress event.
+		/// </summary>
+		/// <param name="key">Key to unsub from.</param>
+		/// <param name="callback">Function to unsub.</param>
+		void UnSubscribeFromKeypress(Key key, std::function<void()> callback, KeyState state = KeyState::PRESSED);
+	public:
+		/// <summary>
+		/// Event called when mouse moves.
+		/// Provides subscribed callbacks with mouse position and delta respectively.
+		/// </summary>
+		Event <float2, float2> onMouseMoved;
+		/// <summary>
+		/// Event called on left click.
+		/// </summary>
+		Event<> onLeftClick;
+		/// <summary>
+		/// Event called on right click.
+		/// </summary>
+		Event<> onRightClick;
+	private:
+		std::map<Key, Event<>> keypressEvents;
+		std::map<Key, Event<>> keydownEvents;
+		std::map<Key, Event<>> keyupEvents;
+		
 	};
 }
