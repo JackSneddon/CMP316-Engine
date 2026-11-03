@@ -68,6 +68,7 @@ public: // scene funcs
 	}
 
 public:
+	void SetWindowSize(const uint2& winSize) { windowSize = winSize; }
 	void SetFrame(FrameData* f) { frame = f; }
 	void SetTransform(Behaviour<Transform> t) { transform = t; }
 	Behaviour<Transform> GetTransform() { return transform; }

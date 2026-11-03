@@ -24,6 +24,11 @@ namespace Defenestrate
 	struct EngineConfig
 	{
 		/// <summary>
+		/// True if the game is running in editor mode.
+		/// </summary>
+		bool isEditor;
+
+		/// <summary>
 		/// Fixed time step used by the physics simulation.
 		/// Given in seconds/step E.g. for 60 steps per second give 1/60.
 		/// </summary>

@@ -47,6 +47,11 @@ namespace Defenestrate
 		/// </summary>
 		void OnDrawUI();
 		/// <summary>
+		/// Call after draw UI.
+		/// Draw each entities editor panel.
+		/// </summary>
+		void OnDrawEditor();
+		/// <summary>
 		/// Call when the scene is exited.
 		/// </summary>
 		void OnExit();
@@ -128,10 +133,12 @@ namespace Defenestrate
 		/// <typeparam name="T">Behaviour.</typeparam>
 		/// <param name="e">Entity to add to.</param>
 		/// <returns>Behaviour handle for new behaviour.</returns>
-		template<typename T>
-		Behaviour<T> AddBehaviour(const Entity& e)
+		template<typename T, typename... Args>
+		Behaviour<T> AddBehaviour(const Entity& e, Args... args)
 		{
-			return GetBucket<T>().Add(e.id);
+			auto b = GetBucket<T>().Add(e.id, std::forward<Args>(args)...);
+			reinterpret_cast<BehaviorBase*>(&b())->entity = e;
+			return b;
 		}
 
 		/// <summary>
@@ -195,6 +202,7 @@ namespace Defenestrate
 			for (size_t i = 0; i < std::tuple_size<decltype(newBehaviours)>::value; i++)
 			{
 				std::get<i>(newBehaviours) = std::get<i>(copiedBehaviours);
+				std::get<i>(newBehaviours).entity = entity;
 			}
 
 			return std::make_pair(entity, newBehaviours);
@@ -211,5 +219,8 @@ namespace Defenestrate
 		std::vector<Entity> entities;
 		std::vector<Entity> entitiesToDestroy;
 		size_t maxEntities = 0;
+
+		// only used in editor mode
+		std::map<size_t, std::vector<std::pair<std::type_index, BehaviorBase*>>> editorGroups;
 	};
 }

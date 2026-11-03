@@ -183,72 +183,8 @@ void Game::OnRender()
 void Game::OnDrawUI()
 {
 	scene.OnDrawUI();
-	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
-	ImGui::Begin("Edit instances");
-	ImGui::Text(("FPS: " + std::to_string(platform->GetFPS())).c_str());
-	/*if (ImGui::Button("Make new instances"))
-	{
-		CreateInstances();
-	}*/
-	if (ImGui::Button("Close game"))
-	{
-		StopApp();
-	}
-	ImGui::End();
-
-	std::vector<const char*> textureNames;
-	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
-	textureNames.push_back("MissingTexture");
-	for (auto& handle : textureHandles)
-	{
-		textureNames.push_back(resourceManager->NameOf<Defenestrate::Texture>(handle));
-	}
-
-	ImGui::Begin("Instances");
-	for(auto& [handle, behaviour] : scene.GetBucket<Rendered>())
-	{
-		auto instance = behaviour->GetData();
-		char title[32];
-		snprintf(title, sizeof(title), "Edit Instance %d", (int)handle.owner);
-		ImGui::PushID(handle.owner);
-
-		if (ImGui::CollapsingHeader(title))
-		{
-			ImGui::SeparatorText("Rendered");
-
-			ImGui::ColorPicker4("Colour", (float*)&instance.colour);
-
-
-			int t = instance.textureID;
-			ImGui::ListBox("Texture", &t, textureNames.data(), textureNames.size());
-			instance.textureID = t;
-
-			behaviour->SetColour(instance.colour);
-			behaviour->SetTexture(instance.textureID);
-
-			ImGui::SeparatorText("Transform");
-			Defenestrate::Entity e; e.id = handle.owner;
-			auto transform = scene.GetBehaviour<Transform>(e);
-			float angle = transform().AsEulerZ();
-
-			ImGui::DragFloat3("Position", (float*)&transform().Translation());
-			ImGui::DragFloat3("Scale", (float*)&transform().Scale());
-			ImGui::SliderAngle("Angle", &angle);
-
-			transform().SetEulerZ(angle);
-
-			ImGui::SeparatorText("General");
-
-			if (ImGui::Button("Delete Instance"))
-			{
-				scene.Destroy(e);
-			}
-		}
-
-		ImGui::PopID();
-	}
-	ImGui::End();
+	if (config.isEditor) scene.OnDrawEditor();
 }
 
 void Game::CreateInstances()
@@ -269,7 +205,7 @@ void Game::CreateInstances()
 
 		transform().Scale() = float3(1.f, 1.f, 1.f);
 		transform().SetEulerAngles(0.f, 0.f, 0.f);
-		window() = WindowRep(uint2(200 + rand() % 500, 200 + rand() % 500));
+		window().SetWindowSize(uint2(200 + rand() % 500, 200 + rand() % 500));
 		window().SetFrame(&frameData);
 		window().SetTransform(transform);
 
@@ -308,7 +244,7 @@ void Game::CreateInstances()
 		if (i == 2)
 		{
 			auto move = scene.AddBehaviour<Moveable>(entity);
-			move() = Moveable(transform);
+			move().SetTransform(transform);
 			move().frameData = &frameData;
 			move().OnLoad();
 		}

@@ -1,4 +1,5 @@
 #pragma once
+#include <unordered_set>
 
 namespace Defenestrate { template<class T> struct BucketHandle; }
 
@@ -13,6 +14,7 @@ namespace Defenestrate
 
 	class BehaviorBase
 	{
+		friend class Scene;
 	public:
 		virtual ~BehaviorBase() = default;
 
@@ -47,6 +49,11 @@ namespace Defenestrate
 		/// </summary>
 		virtual void OnDrawUI() {};
 		/// <summary>
+		/// Runs after UI is drawn.
+		/// Draws the editor tab for this entity.
+		/// </summary>
+		virtual void OnDrawEditor() {};
+		/// <summary>
 		/// Runs when the scene is closing.
 		/// </summary>
 		virtual void OnExit() {};
@@ -55,7 +62,6 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>Entity index.</returns>
 		virtual const Entity Owner() const { return entity; }
-
 	protected:
 		Entity entity;
 	};

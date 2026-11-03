@@ -24,10 +24,20 @@
       ]
     },
     {
-      "type": "default",
+      "type": "native",
+      "name": "Application - Editor",
       "project": "CMakeLists.txt",
-      "projectTarget": "Application.exe (Application\\Application.exe)",
-      "name": "Application.exe (Application\\Application.exe)"
+      "projectTarget": "",
+      "args": [
+        "-SHARD",
+        "-c",
+        ".\\Resources\\",
+        "-COMPILE_SHADERS",
+        ".\\Resources\\Shaders\\",
+        "main",
+        "_6_6",
+        "-EDITOR"
+      ]
     }
   ]
 }

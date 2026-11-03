@@ -3,9 +3,11 @@
 
 // -=-=-=-=-=-=-=- ENGINE/APP CONFIGURATION -=-=-=-=-=-=-=-
 
-Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv)
+Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv, bool isEditor)
 {
 	Defenestrate::EngineConfig conf;
+	conf.isEditor = isEditor;
+
 	conf.physicsTimestep = 1.0 / 50.0;
 	conf.showGUIWindow = false;
 	conf.guiDesktopCoverPercent = 0.22f;

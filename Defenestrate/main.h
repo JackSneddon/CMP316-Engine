@@ -7,7 +7,7 @@ namespace Defenestrate
 {
 	class App;
 	class Core;
-	App* MakeApp(int argc, char** argv);
+	App* MakeApp(int argc, char** argv, bool isEditor);
 	Core* MakeCore(App* app);
 	namespace SHARD { int CreateShard(char* dir, bool useCompression); }
 	namespace PreProcessor { void CompileShaders(const std::string& shadersDir, const std::string& entrypoint, const std::string& languageTarget); }
@@ -23,6 +23,8 @@ struct Options
 	char* shadersDir = nullptr;
 	char* shaderEntrypoint = nullptr;
 	char* shaderTarget = nullptr;
+
+	bool openAsEditor = false;
 };
 
 static bool ParseArgs(int argc, char** argv, Options& opts)
@@ -58,6 +60,10 @@ static bool ParseArgs(int argc, char** argv, Options& opts)
 			opts.shaderEntrypoint = argv[++i];
 			opts.shaderTarget = argv[++i];
 		}
+		else if (arg == "-EDITOR")
+		{
+			opts.openAsEditor = true;
+		}
 		else
 		{
 			std::fprintf(stderr, "Unknown argument: %s\n", argv[i]);
@@ -76,11 +82,14 @@ int main(int argc, char** argv)
 
 	if (opts.compileShaders) Defenestrate::PreProcessor::CompileShaders(opts.shadersDir, opts.shaderEntrypoint, opts.shaderTarget);
 
-	if (opts.makeShard) return Defenestrate::SHARD::CreateShard(opts.shardDir, opts.compressShard);
-
+	if (opts.makeShard) // only return if not opening the editor
+	{
+		if (!opts.openAsEditor) return Defenestrate::SHARD::CreateShard(opts.shardDir, opts.compressShard);
+		else Defenestrate::SHARD::CreateShard(opts.shardDir, opts.compressShard);
+	}
 
 	// kickstart the engine
-	std::unique_ptr<Defenestrate::Core> core(Defenestrate::MakeCore(Defenestrate::MakeApp(argc, argv)));
+	std::unique_ptr<Defenestrate::Core> core(Defenestrate::MakeCore(Defenestrate::MakeApp(argc, argv, opts.openAsEditor)));
 
 	return core->Run();
 }

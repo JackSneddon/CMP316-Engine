@@ -10,6 +10,7 @@ kanban-plugin: board
 
 ## Doing
 
+- [ ] Scene Serialisation #Scene
 
 
 ## Done
@@ -85,7 +86,6 @@ kanban-plugin: board
 
 - [ ] Scene Manager #Scene
 - [ ] Scene loading #Scene
-- [ ] Scene Serialisation #Scene
 
 
 ## Resource Management

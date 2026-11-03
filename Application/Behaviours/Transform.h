@@ -29,8 +29,26 @@ public:
 public:
 	/*
 	* this is where scene-called functions would go
-	* transform has none though
+	* transform has none though, except editor
 	*/
+
+	virtual void OnDrawEditor() override
+	{
+		ImGui::DragFloat3("Translation: ", (float*)&translation);
+		ImGui::DragFloat3("Scale: ", (float*)&scale);
+
+		auto eulers = AsEuler();
+		ImGui::Text("Rotation: "); ImGui::SameLine(); ImGui::PushItemWidth(50.f);
+		ImGui::SliderAngle("X:", &eulers.x); ImGui::SameLine();
+		ImGui::SliderAngle("Y:", &eulers.y); ImGui::SameLine();
+		ImGui::SliderAngle("Z:", &eulers.z);
+		ImGui::PopItemWidth();
+		SetEulerAngles(eulers);
+
+		int o = parent.owner;
+		ImGui::InputInt("Parent: ", &o);
+		parent.owner =o;
+	}
 
 public:
 
@@ -62,7 +80,8 @@ public:
 	void SetEulerY(float y) { SetEulerAngles(AsEulerX(), y, AsEulerZ()); }
 	void SetEulerZ(float z) { SetEulerAngles(AsEulerX(), AsEulerY(), z); }
 
-	void SetEulerAngles(float x, float y, float z){dirty = true;rotation = glm::toQuat(glm::yawPitchRoll(y, x, z));}
+	void SetEulerAngles(float x, float y, float z) { dirty = true; rotation = glm::toQuat(glm::yawPitchRoll(y, x, z)); }
+	void SetEulerAngles(float3 angles) { SetEulerAngles(angles.x,angles.y, angles.z); }
 
 	void SetParent(Behaviour<Transform> p) { parent = p; }
 	Behaviour<Transform> GetParent() { return parent; }

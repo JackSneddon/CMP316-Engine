@@ -15,6 +15,16 @@ public: // scene functions
 		instance.transform = transform().Matrix();
 	}
 
+	virtual void OnDrawEditor() override
+	{
+		ImGui::PushItemWidth(150.f);
+		ImGui::ColorPicker4("Colour", (float*)&instance.colour);
+		ImGui::PopItemWidth();
+		int t = instance.textureID;
+		ImGui::InputInt("Texture ID", &t); instance.textureID = t;
+
+	}
+
 public:
 	void SetColour(const float4& c) { instance.colour = c; }
 	float4 GetColour() const { return instance.colour; }
