@@ -48,6 +48,8 @@ namespace Defenestrate
 
 		// create imgui
 		ImGui::CreateContext();
+		ImSearch::CreateContext();
+
 		ImGuiIO& io = ImGui::GetIO();
 		io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 		io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
@@ -73,6 +75,8 @@ namespace Defenestrate
 		SDL_WaitForGPUIdle(impl->device);
 		ImGui_ImplSDL3_Shutdown();
 		ImGui_ImplSDLGPU3_Shutdown();
+
+		ImSearch::DestroyContext();
 		ImGui::DestroyContext();
 
 		SDL_ReleaseWindowFromGPUDevice(impl->device, impl->window);

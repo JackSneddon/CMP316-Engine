@@ -4,6 +4,7 @@
 #include "Defenestrate/Core/Asserts.h"
 #include <memory>
 #include <map>
+#include <unordered_map>
 #include <stdint.h>
 #include <vector>
 #include <functional>

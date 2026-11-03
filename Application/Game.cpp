@@ -114,6 +114,21 @@ void Game::StartApp()
 	scene.MakeBucket<WindowRep>();
 	scene.MakeBucket<Moveable>();
 
+	if (config.isEditor)
+	{
+		editor = {};
+		editor.RegisterBehaviourAdder<Rendered>([](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void{
+			auto r = scene->AddBehaviour<Rendered>(e);
+			r().SetColour(float4(1.f, 1.f, 1.f, 1.f));
+			r().OnLoad();
+			});
+		editor.RegisterBehaviourAdder<Moveable>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
+			auto m = scene->AddBehaviour<Moveable>(e);
+			m().frameData = &frameData;
+			m().OnLoad();
+			});
+	}
+
 	CreateInstances();
 
 	scene.OnStart();
@@ -212,7 +227,7 @@ void Game::CreateInstances()
 		windows.push_back(window);
 	}
 
-	for (i; i < maxInstances; i++)
+	for (i; i < 12; i++)
 	{
 		auto [entity, behaviours] = scene.SpawnEntity<Transform, Rendered>();
 		auto [transform, rendered] = behaviours;

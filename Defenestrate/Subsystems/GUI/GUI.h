@@ -3,6 +3,7 @@
 #include "Defenestrate/common.h"
 #include "Defenestrate/Platform/Platform.h"
 #include "imgui.h"
+#include <Defenestrate/Subsystems/GUI/ImGui_Extensions/imsearch.h>
 
 namespace Defenestrate
 {

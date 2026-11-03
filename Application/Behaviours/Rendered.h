@@ -10,6 +10,11 @@ public:
 	DEFAULT_COPY_MOVE(Rendered);
 
 public: // scene functions
+	virtual void OnLoad() override
+	{
+		if (!transform) transform = scene->GetBehaviour<Transform>(entity);
+	}
+
 	virtual void OnRender() override
 	{
 		instance.transform = transform().Matrix();
