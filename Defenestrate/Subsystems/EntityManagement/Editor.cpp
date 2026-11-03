@@ -22,14 +22,15 @@ namespace Defenestrate
 
 			ImGui::PushID(entityID);
 
-			if (ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DefaultOpen, "Entity: %i", entityID))
+			if (ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DrawLinesFull | ImGuiTreeNodeFlags_Framed, "Entity: %i", entityID))
 			{
 				for (auto& [type, b] : behaviours)
 				{
 					ImGui::PushID(b);
-					if (ImGui::CollapsingHeader(type.name()))
+					if (ImGui::TreeNodeEx(type.name(), ImGuiTreeNodeFlags_DrawLinesFull))
 					{
 						b->OnDrawEditor();
+						ImGui::TreePop();
 					}
 
 					ImGui::PopID();
@@ -37,7 +38,6 @@ namespace Defenestrate
 
 				ImGui::TreePop();
 			}
-
 			ImGui::PopID();
 		}
 	}
