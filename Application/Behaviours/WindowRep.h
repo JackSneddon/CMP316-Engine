@@ -11,7 +11,7 @@ public:
 	DEFAULT_COPY_MOVE(WindowRep)
 
 public: // scene funcs
-	void OnStart() override
+	void OnLoad() override
 	{
 		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
 		uint2 monitorDim = platform->GetDesktopSize();
@@ -53,6 +53,8 @@ public: // scene funcs
 		auto fb = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
 		fb->CreateRenderTargets(swap.get());
 		swap->SetFrameBuffer(fb);
+
+		if(!transform) transform = scene->GetBehaviour<Transform>(entity);
 	}
 
 	void OnWindowMoved() override

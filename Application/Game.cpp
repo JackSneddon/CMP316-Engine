@@ -130,6 +130,12 @@ void Game::StartApp()
 			m().frameData = &frameData;
 			m().OnLoad();
 			});
+		editor.RegisterBehaviourAdder<WindowRep>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
+			auto w = scene->AddBehaviour<WindowRep>(e);
+			w().SetFrame(&frameData);
+			w().SetWindowSize(uint2(200 + rand() % 500, 200 + rand() % 500));
+			w().OnLoad();
+			});
 	}
 
 	CreateInstances();
