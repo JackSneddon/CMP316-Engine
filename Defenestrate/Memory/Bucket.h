@@ -23,8 +23,8 @@ namespace Defenestrate
 	template<class T>
 	struct BucketHandle
 	{
-		size_t owner;
-		size_t n; // if an owner has more than one of the same item
+		size_t owner=0;
+		size_t n=0; // if an owner has more than one of the same item
 		Bucket<T>* bucket = nullptr;
 
 		inline T& operator()() 

@@ -117,6 +117,9 @@ void Game::StartApp()
 	if (config.isEditor)
 	{
 		editor = {};
+		editor.RegisterBehaviourAdder<Transform>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
+			auto t = scene->AddBehaviour<Transform>(e);
+			});
 		editor.RegisterBehaviourAdder<Rendered>([](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void{
 			auto r = scene->AddBehaviour<Rendered>(e);
 			r().SetColour(float4(1.f, 1.f, 1.f, 1.f));

@@ -8,6 +8,7 @@ namespace Defenestrate
 		inspectorGroups.clear();
 		auto* scene = BehaviorBase::scene;
 
+		// collect and group behaviours to entities
 		for (auto& [typeindex, bucket] : scene->tub)
 		{
 			std::function<void(BehaviorBase*)> collector = [this, typeindex](BehaviorBase* b) {
@@ -17,6 +18,8 @@ namespace Defenestrate
 			bucket->ForEach(collector);
 		}
 
+
+		// display all the behaviours under each entity
 		for (auto& [entity, behaviours] : inspectorGroups)
 		{
 
@@ -66,6 +69,59 @@ namespace Defenestrate
 				ImGui::TreePop();
 			}
 			ImGui::PopID();
+		}
+
+		// create new entity
+		if (ImGui::CollapsingHeader("Create new Entity"))
+		{
+			// stage new behaviours to add
+			static const char* selectedBehaviour = behaviourAdders.begin()->first.name();
+			ImGui::SeparatorText("Stage Behaviours"); ImGui::SameLine();
+			if (ImGui::BeginCombo("##AddBehaviours", selectedBehaviour))
+			{
+				if (ImSearch::BeginSearch())
+				{
+					ImSearch::SearchBar();
+
+					for (auto& [type, adder] : behaviourAdders)
+					{
+						if (stagedAddedBehaviours.contains(type)) continue; // don't display already staged behaviours
+
+						ImSearch::SearchableItem(type.name(), [&](const char* name) {
+							if (ImGui::Selectable(name, name == selectedBehaviour))
+							{
+								selectedBehaviour = name;
+								stagedAddedBehaviours.insert(type);
+							}
+							});
+					}
+
+					ImSearch::EndSearch();
+				}
+
+				ImGui::EndCombo();
+			}
+
+			if (!stagedAddedBehaviours.empty())
+			{
+				ImGui::BeginListBox("Currently Staged: ");
+				for (auto& t : stagedAddedBehaviours)
+				{
+					ImGui::Selectable(t.name(), false);
+				}
+				ImGui::EndListBox();
+
+				if (ImGui::Button("Spawn Entity!"))
+				{
+					auto [entity, empty] = scene->SpawnEntity();
+					for (auto& t : stagedAddedBehaviours)
+					{
+						behaviourAdders[t](entity, scene);
+					}
+
+					stagedAddedBehaviours.clear();
+				}
+			}
 		}
 	}
 }
