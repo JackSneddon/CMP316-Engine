@@ -9,6 +9,7 @@ namespace Defenestrate
 {
 	class Scene
 	{
+		friend class Editor;
 	public:
 		Scene();
 		~Scene() = default;
@@ -46,11 +47,6 @@ namespace Defenestrate
 		/// Draws UI from entities.
 		/// </summary>
 		void OnDrawUI();
-		/// <summary>
-		/// Call after draw UI.
-		/// Draw each entities editor panel.
-		/// </summary>
-		void OnDrawEditor();
 		/// <summary>
 		/// Call when the scene is exited.
 		/// </summary>
@@ -219,8 +215,5 @@ namespace Defenestrate
 		std::vector<Entity> entities;
 		std::vector<Entity> entitiesToDestroy;
 		size_t maxEntities = 0;
-
-		// only used in editor mode
-		std::map<size_t, std::vector<std::pair<std::type_index, BehaviorBase*>>> editorGroups;
 	};
 }

@@ -45,9 +45,9 @@ public:
 		ImGui::PopItemWidth();
 		SetEulerAngles(eulers);
 
-		int o = parent.owner;
+		int o = parent? parent.owner : -1;
 		ImGui::InputInt("Parent: ", &o);
-		parent.owner =o;
+		if(parent) parent.owner =o;
 	}
 
 public:

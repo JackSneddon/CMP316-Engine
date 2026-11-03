@@ -1,6 +1,5 @@
 #include "Scene.h"
 #include <algorithm>
-#include <Defenestrate/Subsystems/GUI/GUI.h>
 
 
 namespace Defenestrate
@@ -70,44 +69,6 @@ namespace Defenestrate
 		for (auto& [typeindex, bucket] : tub)
 		{
 			bucket->ForEach(OnDrawUIBehaviours);
-		}
-	}
-
-	void Scene::OnDrawEditor()
-	{
-		editorGroups.clear();
-
-		for (auto& [typeindex, bucket] : tub)
-		{
-			std::function<void(BehaviorBase*)> collector = [this, typeindex](BehaviorBase* b) {
-				editorGroups[b->entity.id].push_back(std::make_pair(typeindex, b));
-				};
-
-			bucket->ForEach(collector);
-		}
-
-		for (auto& [entityID, behaviours] : editorGroups)
-		{
-
-			ImGui::PushID(entityID);
-
-			if (ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DefaultOpen, "Entity: %i", entityID))
-			{
-				for (auto& [type, b] : behaviours)
-				{
-					ImGui::PushID(b);
-					if (ImGui::CollapsingHeader(type.name()))
-					{
-						b->OnDrawEditor();
-					}
-
-					ImGui::PopID();
-				}
-
-				ImGui::TreePop();
-			}
-
-			ImGui::PopID();
 		}
 	}
 

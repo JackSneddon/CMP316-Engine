@@ -41,4 +41,6 @@ private:
 	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;
 
 	std::vector<Defenestrate::ResourceHandle> textureHandles;
+
+	Defenestrate::Editor editor;
 };

@@ -21,6 +21,7 @@
 #include "Defenestrate/Subsystems/Renderer/Renderer.h"
 #include "Defenestrate/Subsystems/EntityManagement/Tub.h"
 #include "Defenestrate/Subsystems/EntityManagement/Scene.h"
+#include "Defenestrate/Subsystems/EntityManagement/Editor.h"
 #include "Defenestrate/Subsystems/EntityManagement/BehaviourBase.h"
 #include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
 #include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"

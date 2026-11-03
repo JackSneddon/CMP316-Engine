@@ -184,7 +184,7 @@ void Game::OnDrawUI()
 {
 	scene.OnDrawUI();
 
-	if (config.isEditor) scene.OnDrawEditor();
+	if (config.isEditor) editor.DrawEditorUI();
 }
 
 void Game::CreateInstances()
