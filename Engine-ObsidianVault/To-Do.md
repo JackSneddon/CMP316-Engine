@@ -10,13 +10,13 @@ kanban-plugin: board
 
 ## Doing
 
-- [ ] Being work on #Scene
-- [ ] entity-component seperation #Entities
-- [ ] Scene interface #Scene
 
 
 ## Done
 
+- [ ] Event subscription based input #Input
+- [ ] Poll based input #Input
+- [ ] Begin work on #Input
 - [ ] smart component handles #Entities
 - [ ] components #Entities
 - [ ] Begin work on #Entities
@@ -55,19 +55,21 @@ kanban-plugin: board
 - [ ] Shader Precompilation #Resources
 - [ ] Resources loading from VFS #Resources
 - [ ] Load shaders from precompiled CSOs in shards #Resources #Rendering
+- [ ] Being work on #Scene
+- [ ] entity-component seperation #Entities
+- [ ] Scene interface #Scene
+- [ ] File System #Platform
+- [ ] Event Pump #Platform
 
 
 ## Subsystems/Services
 
 - [ ] Begin Work on #Physics
-- [ ] Begin work on #Input
 - [ ] Wrap glm in #Mathematics
 
 
 ## Platform
 
-- [ ] File System #Platform
-- [ ] Event Pump #Platform
 
 
 ## Renderer
@@ -102,6 +104,6 @@ kanban-plugin: board
 
 %% kanban:settings
 ```
-{"kanban-plugin":"board","list-collapse":[null,false,false,false,false,false,false,false,false,false]}
+{"kanban-plugin":"board","list-collapse":[null,false,true,false,false,false,false,false,false,false]}
 ```
 %%
