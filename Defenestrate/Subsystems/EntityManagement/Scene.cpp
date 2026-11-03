@@ -11,6 +11,7 @@ namespace Defenestrate
 
 	void Scene::OnLoad()
 	{
+		BehaviorBase::scene = this;
 		static std::function<void(BehaviorBase*)> OnLoadBehaviours = [](BehaviorBase* b) {b->OnLoad(); };
 		for (auto& [typeindex, bucket] : tub)
 		{

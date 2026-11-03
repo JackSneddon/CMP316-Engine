@@ -63,6 +63,7 @@ namespace Defenestrate
 		/// <returns>Entity index.</returns>
 		virtual const Entity Owner() const { return entity; }
 	protected:
+		inline static Scene* scene = nullptr;
 		Entity entity;
 	};
 }

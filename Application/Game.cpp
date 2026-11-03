@@ -244,9 +244,9 @@ void Game::CreateInstances()
 		if (i == 2)
 		{
 			auto move = scene.AddBehaviour<Moveable>(entity);
-			move().SetTransform(transform);
 			move().frameData = &frameData;
-			move().OnLoad();
 		}
 	}
+
+	scene.OnLoad();
 }

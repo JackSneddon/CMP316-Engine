@@ -6,7 +6,6 @@ class Moveable : public Defenestrate::BehaviorBase
 {
 public:
 	Moveable() = default;
-	Moveable(Behaviour<Transform> t) : transform(t) {};
 	virtual ~Moveable() = default;
 	DEFAULT_COPY_MOVE(Moveable)
 
@@ -17,6 +16,8 @@ public:
 		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
 
 		input->onMouseMoved.Subscribe([&](float2 mp, float2 md) {this->MoveTo(mp, md); });
+
+		transform = scene->GetBehaviour<Transform>(entity);
 	}
 
 	void OnTick(const float& dt) override
@@ -37,7 +38,6 @@ public:
 	}
 
 public:
-	void SetTransform(Behaviour<Transform> t) { transform = t; }
 	void MoveTo(float2 mousePos, float2 mousDelta)
 	{
 		if (!followMouse) return;
