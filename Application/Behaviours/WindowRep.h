@@ -62,7 +62,6 @@ public: // scene funcs
 		if (!moveWindowOrByWindow) return;
 
 		auto coords = platform->WorldToDesktopCoords(transform().Translation(), frame->view, frame->projection);
-		DFS_DEBUG("Coords: %i,%i", coords.x, coords.y);
 		platform->MoveWindowTo(window, coords);
 	}
 

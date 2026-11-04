@@ -151,7 +151,20 @@ namespace Defenestrate
 		auto it = impl->windowRegistry.find(handle);
 		if (it == impl->windowRegistry.end()) return;
 		auto* win = (*it).second;
+		int2 out = {};
+
+		SDL_GetWindowPosition(win, &out.x, &out.y);
+		if (out == pos) return;
+
+		// move window
 		SDL_SetWindowPosition(win, pos.x, pos.y);
+
+		// fake a window move event
+		SDL_Event e;
+		e.type = SDL_EVENT_WINDOW_EXPOSED;
+		e.window.windowID = SDL_GetWindowID(win);
+		e.window.timestamp = SDL_GetTicksNS();
+		SDL_PushEvent(&e);
 	}
 
 	int2 PlatformWindows::GetWindowPos(const WindowHandle& handle)
@@ -179,7 +192,7 @@ namespace Defenestrate
 
 	uint2 PlatformWindows::WorldToDesktopCoords(const float3& world, const matrix& view, const matrix& proj)
 	{
-		auto display = GetDesktopSize();
+		float2 display = GetDesktopSize();
 
 		float4 world4 = { world.x,world.y,world.z, 1.f };
 		float4 clip = proj * (view * world4);
