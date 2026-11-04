@@ -182,13 +182,13 @@ namespace Defenestrate
 		auto display = GetDesktopSize();
 
 		float4 world4 = { world.x,world.y,world.z, 1.f };
-		float4 clip = (proj * view) * world4;
+		float4 clip = proj * (view * world4);
 		clip /= clip.w;
 
 		int2 desktop =
 		{
-			((clip.x + 1.f) * display.x) * 0.5f,
-			((clip.y - 1.f) * -display.y) * 0.5f
+			((clip.x + 1.f) * 0.5f) * display.x,
+			((1.f - clip.y) * 0.5f) * display.y 
 		};
 
 		return desktop;
