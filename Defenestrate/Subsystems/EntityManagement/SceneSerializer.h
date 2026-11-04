@@ -6,17 +6,58 @@ namespace Defenestrate
 {
 	class SceneSerializer
 	{
+		struct SceneHeader
+		{
+			// name of this scene
+			char sceneName[63];
+			// number of behaviours this scene uses
+			uint32_t numBehaviours;
+		};
+
+		struct BehaviourDef
+		{
+			// name of the behaviour from type_info
+			char name[63];
+			// internal file id for this behaviour that entities can reference to
+			size_t internalID;
+		};
+
+		struct EntityDef
+		{// entity ID is not listed, entities are written to / read from in order 0 -> ...
+			// size of this entity in bytes
+			uint32_t mySize;
+
+			/// <summary>
+			/// list of behavior data and their sizes
+			/// size does not include the bytes taken up by the size definition
+			/// </summary>
+			std::vector<std::pair<size_t, std::vector<std::byte>>> behavioursToData;
+		};
+
 		friend class Core;
 		friend class Editor;
 	public:
+		using BehaviourSerializer = std::function<std::vector<std::byte>(BehaviorBase* b)>;
+
 		SceneSerializer() = default;
 		~SceneSerializer() = default;
 
+	public:
+		template<class T> requires std::derived_from<T, BehaviorBase>
+		void RegisterBehaviourSerializer(BehaviourSerializer&& bs)
+		{
+			bSers[typeid(T)] = bs;
+		}
+
 	protected:
+		void SerializeScene(Scene* scene, const std::string& name = "Default");
+		Scene DeserializeScene(std::vector<std::byte> blob);
 
-		void SerializeScene(Scene* scene);
-		Scene DeserializeScene(const std::string& path);
 
+	protected:
+		struct EntityComparator { bool operator()(const Entity& a, const Entity& b) const { return a.id < b.id; } };
+
+		std::map<std::type_index, BehaviourSerializer> bSers;
 	};
-	
+
 }

@@ -47,6 +47,15 @@ namespace Defenestrate
 			return *reinterpret_cast<Bucket<T>*>(buckets[std::type_index(typeid(T))].get());
 		}
 
+		/// <summary>
+		/// The size of the tub in buckets.
+		/// </summary>
+		/// <returns>No. buckets.</returns>
+		size_t Size()
+		{
+			return buckets.size();
+		}
+
 		std::map<std::type_index, std::unique_ptr<BucketBase>>::iterator begin() { return buckets.begin(); };
 		std::map<std::type_index, std::unique_ptr<BucketBase>>::iterator end() { return buckets.end(); };
 

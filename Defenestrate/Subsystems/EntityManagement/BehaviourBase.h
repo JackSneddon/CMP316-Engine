@@ -16,6 +16,7 @@ namespace Defenestrate
 	{
 		friend class Scene;
 		friend class Editor;
+		friend class SceneSerializer;
 	public:
 		virtual ~BehaviorBase() = default;
 

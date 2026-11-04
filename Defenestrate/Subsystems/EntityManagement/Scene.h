@@ -10,6 +10,7 @@ namespace Defenestrate
 	class Scene
 	{
 		friend class Editor;
+		friend class SceneSerializer;
 	public:
 		Scene();
 		~Scene() = default;
