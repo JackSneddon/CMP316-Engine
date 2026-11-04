@@ -57,16 +57,32 @@ public: // scene funcs
 		if(!transform) transform = scene->GetBehaviour<Transform>(entity);
 	}
 
+	void OnTick(const float& dt) override
+	{
+		if (!moveWindowOrByWindow) return;
+
+		auto coords = platform->WorldToDesktopCoords(transform().Translation(), frame->view, frame->projection);
+		DFS_DEBUG("Coords: %i,%i", coords.x, coords.y);
+		platform->MoveWindowTo(window, coords);
+	}
+
 	void OnWindowMoved() override
 	{
-		//platform->MoveWindowTo(window, platform->WorldToDesktopCoords(transform().Translation(), frame.view, frame.projection));
+		if (moveWindowOrByWindow) return;
+
 		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), frame->view, frame->projection);
 		transform().Translation() = float3(coords.x, coords.y, 1.f);
+		
 	}
 
 	void OnExit() override
 	{
 		platform->DeleteWindow(window);
+	}
+
+	void OnDrawEditor() override
+	{
+		ImGui::Checkbox("Move window or by window", &moveWindowOrByWindow);
 	}
 
 public:
@@ -76,6 +92,7 @@ public:
 	Behaviour<Transform> GetTransform() { return transform; }
 	Defenestrate::SwapChainRef GetSwap() { return swap; }
 private:
+	bool moveWindowOrByWindow = false;
 	uint2 windowSize;
 	Behaviour<Transform> transform;
 	FrameData* frame = nullptr;

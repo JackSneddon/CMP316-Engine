@@ -185,7 +185,7 @@ namespace Defenestrate
 		float4 clip = (proj * view) * world4;
 		clip /= clip.w;
 
-		uint2 desktop =
+		int2 desktop =
 		{
 			((clip.x + 1.f) * display.x) * 0.5f,
 			((clip.y - 1.f) * -display.y) * 0.5f
