@@ -8,6 +8,7 @@ namespace Defenestrate
 	{
 		struct SceneHeader
 		{
+			char id[6] = "SCENE";
 			// name of this scene
 			char sceneName[63];
 			// number of behaviours this scene uses
@@ -19,7 +20,9 @@ namespace Defenestrate
 			// name of the behaviour from type_info
 			char name[63];
 			// internal file id for this behaviour that entities can reference to
-			size_t internalID;
+			uint64_t internalID;
+			// size of the data this behaviour uses
+			uint32_t size;
 		};
 
 		struct EntityDef
@@ -28,10 +31,9 @@ namespace Defenestrate
 			uint32_t mySize;
 
 			/// <summary>
-			/// list of behavior data and their sizes
-			/// size does not include the bytes taken up by the size definition
+			/// list of behavior data and their behaviour ID
 			/// </summary>
-			std::vector<std::pair<size_t, std::vector<std::byte>>> behavioursToData;
+			std::vector<std::pair<uint64_t, std::vector<std::byte>>> behavioursToData;
 		};
 
 		friend class Core;
@@ -44,21 +46,22 @@ namespace Defenestrate
 
 	public:
 		template<class T> requires std::derived_from<T, BehaviorBase>
-		void RegisterBehaviourSerializer(BehaviourSerializer&& bs)
+		void RegisterBehaviourSerializer(BehaviourSerializer&& bs, uint32_t size)
 		{
-			bSers[typeid(T)] = bs;
+			bSers[typeid(T)] = { size, bs };
 		}
 
 	protected:
 		void SerializeScene(Scene* scene, const std::string& name = "Default");
-		Scene DeserializeScene(std::vector<std::byte> blob);
+		Scene DeserializeScene(std::vector<std::byte>&& blob);
 
 
 	protected:
 		struct EntityComparator { bool operator()(const Entity& a, const Entity& b) const { return a.id < b.id; } };
 		std::map<Entity, std::vector<std::pair<std::type_index, BehaviorBase*>>, EntityComparator> entityAndBehaviours;
 
-		std::map<std::type_index, BehaviourSerializer> bSers;
+		std::map<std::type_index, std::pair<uint32_t, BehaviourSerializer>> bSers;
+		std::hash<std::string_view> behaviourHasher;
 	};
 
 }
