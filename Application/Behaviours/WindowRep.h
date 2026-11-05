@@ -37,7 +37,7 @@ public: // scene funcs
 		window = platform->MakeWindow(winDesc);
 
 		Defenestrate::SwapChainDesc desc = {};
-		desc.bufferCount = 2;
+		desc.bufferCount = 3;
 		desc.dimensions = winDesc.dimensions;
 		desc.windowHandle = window;
 		desc.rawWindowHandle = platform->GetWindowRawHandle(desc.windowHandle);
@@ -48,7 +48,7 @@ public: // scene funcs
 		Defenestrate::FrameBufferSpec fbSpec = {};
 		fbSpec.swapchainTarget = true;
 		fbSpec.dimensions = winDesc.dimensions;
-		fbSpec.sampleCount = 2;
+		fbSpec.sampleCount = 3;
 
 		auto fb = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
 		fb->CreateRenderTargets(swap.get());

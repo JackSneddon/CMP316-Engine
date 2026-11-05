@@ -80,7 +80,7 @@ void Game::StartApp()
 	Defenestrate::FrameBufferSpec fbSpec = {};
 	fbSpec.swapchainTarget = true;
 	fbSpec.dimensions = monitorDim;
-	fbSpec.sampleCount = 2;
+	fbSpec.sampleCount = 3;
 	sceneTarget = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
 	sceneTarget->CreateOffscreenRenderTargets(monitorDim);
 

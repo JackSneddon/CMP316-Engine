@@ -20,8 +20,9 @@ namespace Defenestrate
 		scDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 		scDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 		scDesc.OutputWindow = (HWND)description.rawWindowHandle;
-		scDesc.SampleDesc.Count = 1;
+		scDesc.SampleDesc.Count =1 ;
 		scDesc.Windowed = TRUE;
+		scDesc.Flags |= DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
 
 		IDXGISwapChain* tmpSC = nullptr;
 		hr = ctx->GetFactory()->CreateSwapChain(ctx->GetCommandQueue().Get(), &scDesc, &tmpSC);
@@ -85,7 +86,7 @@ namespace Defenestrate
 
 	void SwapChain_DX12::Present()
 	{
-		swapchain->Present(1, 0);
+		swapchain->Present(0, DXGI_PRESENT_ALLOW_TEARING);
 	}
 
 	void SwapChain_DX12::SetFrameBuffer(FrameBufferRef& fBuf)

@@ -15,8 +15,7 @@ namespace Defenestrate
 
 		// create behaviour defs and bucket entities
 		std::vector<BehaviourDef> bDefs;
-		std::map<Entity, std::vector<std::pair<std::type_index, BehaviorBase*>>, EntityComparator> entityAndBehaviours;
-
+		entityAndBehaviours.clear();
 		for (auto& [type, bucket] : scene->tub)
 		{
 			// create behaviour def
@@ -27,8 +26,8 @@ namespace Defenestrate
 
 
 			// bucket entities
-			std::function<void(BehaviorBase*)> collector = [entityAndBehaviours, type](BehaviorBase* b) {
-				entityAndBehaviours[b->entity].push_back(std::make_pair(type, b));
+			std::function<void(BehaviorBase*)> collector = [&](BehaviorBase* b) {
+				entityAndBehaviours[b->entity].push_back({type,b});
 				};
 
 			bucket->ForEach(collector);
@@ -72,10 +71,6 @@ namespace Defenestrate
 		{
 			// write size
 			out.write(reinterpret_cast<const char*>(&def.mySize), sizeof(EntityDef::mySize));
-
-			// TODO: FINISH WORKING HERE JACK
-			DFS_ASSERT_MSG(false "Jack start working here again");
-
 		}
 	}
 

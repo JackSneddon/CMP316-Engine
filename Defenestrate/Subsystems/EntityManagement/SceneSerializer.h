@@ -56,6 +56,7 @@ namespace Defenestrate
 
 	protected:
 		struct EntityComparator { bool operator()(const Entity& a, const Entity& b) const { return a.id < b.id; } };
+		std::map<Entity, std::vector<std::pair<std::type_index, BehaviorBase*>>, EntityComparator> entityAndBehaviours;
 
 		std::map<std::type_index, BehaviourSerializer> bSers;
 	};
