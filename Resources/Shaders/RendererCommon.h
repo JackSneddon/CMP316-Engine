@@ -61,13 +61,17 @@ struct FrameData
 struct VS_IN
 {
 	float3 pos SEMANTIC(POSITION)
+	float3 normal SEMANTIC(NORMAL)
+	float2 uv SEMANTIC(TEXCOORD0)
 };
 
 struct VS_OUT
 {
 	float4 pos SEMANTIC(SV_POSITION)
 	float3 worldPos SEMANTIC(WORLD)
-	float2 UV SEMANTIC(TEXCOORD)
+	float3 normal SEMANTIC(NORMAL)
+	float2 UV SEMANTIC(TEXCOORD0)
+
 	nointerpolation int instanceID SEMANTIC(SV_InstanceID)
 };
 

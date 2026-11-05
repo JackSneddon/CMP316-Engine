@@ -6,6 +6,7 @@ namespace Defenestrate
 {
 	VertexBuffer_DX12::VertexBuffer_DX12(const uint32_t& count)
 	{
+		this->count = count;
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 
 		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(uint32_t);
@@ -57,6 +58,8 @@ namespace Defenestrate
 
 	VertexBuffer_DX12::VertexBuffer_DX12(VS_IN* vertices, const uint32_t& count)
 	{
+		this->count = count;
+
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
 
 		const UINT64 bufferSize = static_cast<UINT64>(count) * sizeof(VS_IN);

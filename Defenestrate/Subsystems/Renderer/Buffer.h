@@ -42,6 +42,8 @@ namespace Defenestrate
 		virtual const BufferLayout& GetLayout() const = 0;
 		virtual void SetLayout(const BufferLayout& layout) = 0;
 
+		virtual uint32_t Count() const = 0;
+
 		static VertexBufferRef CreateBuffer(const uint32_t& count);
 		static VertexBufferRef CreateBuffer(VS_IN* vertices, const uint32_t& count);
 	};

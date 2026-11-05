@@ -17,10 +17,12 @@ namespace Defenestrate
 
 		virtual const BufferLayout& GetLayout() const final override;
 		virtual void SetLayout(const BufferLayout& layout) final override;
+
+		virtual uint32_t Count() const final override { return count; }
 	private:
 		ID3D12Resource* vertexBuffer = nullptr;
 		D3D12_VERTEX_BUFFER_VIEW view = {};
-
+		uint32_t count = 0;
 		BufferLayout layout;
 	};
 

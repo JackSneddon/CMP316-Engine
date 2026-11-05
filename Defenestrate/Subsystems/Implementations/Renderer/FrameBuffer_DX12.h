@@ -25,10 +25,16 @@ namespace Defenestrate
 		D3D12_CPU_DESCRIPTOR_HANDLE GetRTVHandle();
 
 		virtual const FrameBufferSpec& GetSpec() const final override;
+
+	private:
+		void SetCurrentIndex(UINT index) { idx = index; };
+
 	private:
 		FrameBufferSpec spec;
 		std::unique_ptr<ID3D12DescriptorHeap> rtvHeap = nullptr;
+		std::unique_ptr<ID3D12DescriptorHeap> dsvHeap = nullptr;
 		std::vector<std::unique_ptr<ID3D12Resource>> renderTargets;
+		std::unique_ptr<ID3D12Resource> DSV;
 		UINT idx = 0;
 		UINT incrSize = 0;
 		uint2 dim;

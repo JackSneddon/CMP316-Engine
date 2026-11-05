@@ -170,8 +170,7 @@ namespace Defenestrate
 		_context->commandList->RSSetViewports(1, &viewport);
 		_context->commandList->RSSetScissorRects(1, &scissorRect);
 
-		auto handle = impl->renderTarget->GetRTVHandle(); // need to hold for a second since this returns a temporary, l-value error
-		_context->commandList->OMSetRenderTargets(1, &handle, FALSE, nullptr);
+		target->Bind();
 	}
 
 	void RendererBackend_DX12::DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance)

@@ -43,12 +43,12 @@ namespace Defenestrate
 	// doesn't actually bind the swapchain to the pipeline, since you don't do that, but usage stays consistent with other rendering resources this way
 	void SwapChain_DX12::Bind()
 	{
-		UINT backBufferIdx = swapchain->GetCurrentBackBufferIndex();
+		frameBuffer->SetCurrentIndex(swapchain->GetCurrentBackBufferIndex());
 
 		D3D12_RESOURCE_BARRIER barrier = {};
 		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 		barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-		barrier.Transition.pResource = frameBuffer->renderTargets[backBufferIdx].get();
+		barrier.Transition.pResource = frameBuffer->GetCurrentBackBuffer();
 		barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
 		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
 		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
@@ -64,12 +64,12 @@ namespace Defenestrate
 
 	void SwapChain_DX12::Unbind()
 	{
-		UINT backBufferIdx = swapchain->GetCurrentBackBufferIndex();
+		frameBuffer->SetCurrentIndex(swapchain->GetCurrentBackBufferIndex());
 
 		D3D12_RESOURCE_BARRIER barrier = {};
 		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 		barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-		barrier.Transition.pResource = frameBuffer->renderTargets[backBufferIdx].get();
+		barrier.Transition.pResource = frameBuffer->GetCurrentBackBuffer();
 		barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
 		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
@@ -98,14 +98,15 @@ namespace Defenestrate
 	{
 		float2 fPos = pos;
 		float2 fDim = dim;
-		viewport = { fPos.x, fPos.y, fDim.x, fDim.y };
+		viewport = { fPos.x, fPos.y, fDim.x, fDim.y, 0.f, 1.f };
 		scissor = { static_cast<long>(pos.x),static_cast<long>(pos.y),static_cast<long>(pos.x+dim.x),static_cast<long>(pos.y+dim.y) };
 		box = { pos.x, pos.y, 0, pos.x + dim.x, pos.y + dim.y, 1 };
 	}
 
 	ID3D12Resource* SwapChain_DX12::GetCurrentBackBuffer()
 	{
-		return frameBuffer->renderTargets[swapchain->GetCurrentBackBufferIndex()].get();
+		frameBuffer->SetCurrentIndex(swapchain->GetCurrentBackBufferIndex());
+		return frameBuffer->GetCurrentBackBuffer();
 	}
 
 	D3D12_BOX* SwapChain_DX12::GetBox()

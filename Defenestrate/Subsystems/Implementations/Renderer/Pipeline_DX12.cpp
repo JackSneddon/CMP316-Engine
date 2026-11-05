@@ -153,7 +153,7 @@ namespace Defenestrate
 
         // depth
         psDesc.DepthStencilState = {
-            .DepthEnable = FALSE,
+            .DepthEnable = TRUE,
             .DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL,
             .DepthFunc = D3D12_COMPARISON_FUNC_GREATER,
 
@@ -178,8 +178,14 @@ namespace Defenestrate
         };
 
         // input
-        psDesc.InputLayout.NumElements = 0;
-        psDesc.InputLayout.pInputElementDescs = nullptr;
+        D3D12_INPUT_ELEMENT_DESC inputElements[] = {
+            { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+            { "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+            { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+        };
+        psDesc.InputLayout.NumElements = 3;
+        psDesc.InputLayout.pInputElementDescs = inputElements;
+
         psDesc.IBStripCutValue = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED;
         psDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
         psDesc.NumRenderTargets = 1;

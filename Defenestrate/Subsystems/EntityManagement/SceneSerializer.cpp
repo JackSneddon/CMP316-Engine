@@ -100,7 +100,7 @@ namespace Defenestrate
 
 		// retrieve the header
 		SceneHeader header = {};
-		header.id = data.
+		//header.id = data.
 
 		return Scene();
 	}
