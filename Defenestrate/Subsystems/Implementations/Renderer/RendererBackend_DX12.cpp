@@ -176,12 +176,14 @@ namespace Defenestrate
 	void RendererBackend_DX12::DrawIndexedInstanced(const uint& indicesPerInstance, const uint& instanceCount, const uint& startIndex, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, startInstance, 0);
 		_context->commandList->DrawIndexedInstanced(indicesPerInstance, instanceCount, startIndex, startVertex, startInstance);
 	}
 
 	void RendererBackend_DX12::DrawInstanced(const uint& vertsPerInstance, const uint& instanceCount, const uint& startVertex, const uint& startInstance)
 	{
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
+		_context->commandList->SetGraphicsRoot32BitConstant(0, startInstance, 0);
 		_context->commandList->DrawInstanced(vertsPerInstance, instanceCount, startVertex, startInstance);
 	}
 
