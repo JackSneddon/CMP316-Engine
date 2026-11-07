@@ -228,7 +228,7 @@ void Game::CreateInstances()
 		auto [entity, behaviours] = scene.SpawnEntity<Transform, WindowRep>();
 		auto [transform, window] = behaviours;
 
-		transform().Scale() = float3(1.f, 1.f, 1.f);
+		transform().LocalScale() = float3(1.f, 1.f, 1.f);
 		transform().SetEulerAngles(0.f, 0.f, 0.f);
 		window().SetWindowSize(uint2(200 + rand() % 500, 200 + rand() % 500));
 		window().SetFrame(&frameData);
@@ -242,15 +242,15 @@ void Game::CreateInstances()
 		auto [entity, behaviours] = scene.SpawnEntity<Transform, Rendered>();
 		auto [transform, rendered] = behaviours;
 
-		transform().Translation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
+		transform().LocalTranslation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };
 		transform().SetEulerZ(float(rand() % 360));
-		transform().Scale() = float3((float)(rand() % 3) + 1.f);
+		transform().LocalScale() = float3((float)(rand() % 3) + 1.f);
 
 		if (i % 4 == 0)
 		{
 			transform().SetParent(windows[w++]().GetTransform());
-			transform().Scale() = float3(5.f, 5.f, 5.f);
-			transform().Translation() = float3();
+			transform().LocalScale() = float3(5.f, 5.f, 5.f);
+			transform().LocalTranslation() = float3();
 		}
 
 		InstanceData data = {};
