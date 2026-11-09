@@ -30,14 +30,14 @@ namespace Defenestrate
 		hr = tmpSC->QueryInterface(IID_PPV_ARGS(&swapChain));
 		tmpSC->Release();
 		tmpSC = nullptr;
-		swapchain.reset(swapChain);
+		swapchain.Attach(swapChain);
 
 		SetScissor({ 0,0 }, description.dimensions);
 	}
 
 	SwapChain_DX12::~SwapChain_DX12()
 	{
-		swapchain->Release();
+		
 	}
 
 	// doesn't actually bind the swapchain to the pipeline, since you don't do that, but usage stays consistent with other rendering resources this way

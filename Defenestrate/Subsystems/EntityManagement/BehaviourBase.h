@@ -72,7 +72,7 @@ namespace Defenestrate
 		/// Never serialize a ptr or behaviour reference.
 		/// </summary>
 		/// <returns>Data blob repreesenting this behaviours data.</returns>
-		virtual std::vector<std::byte> Serialize() {};
+		virtual std::vector<std::byte> Serialize() { return {}; };
 		/// <summary>
 		/// Creates and adds a behaviour from a blob.
 		/// </summary>

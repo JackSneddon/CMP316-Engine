@@ -211,6 +211,18 @@ namespace Defenestrate
 		/// <param name="toDestroy">Entity to destroy.</param>
 		void Destroy(const Entity& toDestroy);
 
+	public:
+		/// <summary>
+		/// resets the scene.
+		/// </summary>
+		void clear()
+		{
+			OnExit();
+
+			entities.clear();
+			entitiesToDestroy.clear();
+			tub.EmptyBuckets();
+		}
 	private:
 		Tub tub;
 		std::vector<Entity> entities;

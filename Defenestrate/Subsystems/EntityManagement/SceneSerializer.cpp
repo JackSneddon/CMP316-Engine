@@ -98,6 +98,9 @@ namespace Defenestrate
 
 	void SceneSerializer::DeserializeScene(std::vector<std::byte>&& blob, Scene* scene)
 	{
+		// make sure this scene is empty
+		scene->clear();
+
 		// capture blob
 		// create using this string constructor because the blob is full of null terminators
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
@@ -164,5 +167,7 @@ namespace Defenestrate
 				it->second(entity, std::move(data), scene);
 			}
 		}
+
+		scene->OnLoad();
 	}
 }

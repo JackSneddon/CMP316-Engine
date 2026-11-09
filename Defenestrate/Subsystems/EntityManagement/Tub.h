@@ -56,6 +56,17 @@ namespace Defenestrate
 			return buckets.size();
 		}
 
+		/// <summary>
+		/// Clears all the buckets in this tub without removing the buckets.
+		/// </summary>
+		void EmptyBuckets()
+		{
+			for (auto& [id, bucket] : buckets)
+			{
+				bucket->Clear();
+			}
+		}
+
 		std::map<std::type_index, std::unique_ptr<BucketBase>>::iterator begin() { return buckets.begin(); };
 		std::map<std::type_index, std::unique_ptr<BucketBase>>::iterator end() { return buckets.end(); };
 

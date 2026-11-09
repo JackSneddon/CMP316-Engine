@@ -56,8 +56,8 @@ namespace Defenestrate
 		void RegisterBehaviourDeSerializer()
 		{
 			bDeSers[behaviourHasher(typeid(T).name())] = [](const Entity& e, std::vector<std::byte>&& blob, Scene* scene) {
-				auto [b] = scene->AddBehaviour<T>(e);
-				b().DeSerialize(blob);
+				auto b = scene->AddBehaviour<T>(e);
+				b().DeSerialize(std::move(blob));
 				};
 		}
 

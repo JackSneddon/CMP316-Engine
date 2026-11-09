@@ -2,7 +2,9 @@
 #include "Defenestrate/Subsystems/Renderer/SwapChain.h"
 #include <d3d12.h>
 #include <dxgi1_6.h>
+#include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
 namespace Defenestrate
 {
 	class SwapChain_DX12 final : public SwapChain
@@ -29,7 +31,7 @@ namespace Defenestrate
 
 	private:
 		SwapChainDesc description;
-		std::unique_ptr<IDXGISwapChain3> swapchain = nullptr;
+		ComPtr<IDXGISwapChain3> swapchain = nullptr;
 		std::shared_ptr<FrameBuffer_DX12> frameBuffer = nullptr;
 
 		D3D12_VIEWPORT viewport;

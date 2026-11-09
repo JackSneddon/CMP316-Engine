@@ -17,6 +17,7 @@ namespace Defenestrate
 		virtual ~BucketBase() = default;
 		virtual void ForEach(std::function<void(BehaviorBase* behaviour)>& callOn) = 0;
 		virtual void Remove(const size_t& owner) = 0;
+		virtual void Clear() = 0;
 	};
 
 	
@@ -224,7 +225,7 @@ namespace Defenestrate
 		/// <summary>
 		/// Clears the bucket.
 		/// </summary>
-		void Clear()
+		virtual void Clear() override
 		{
 			sparse.clear();
 			dense.clear();

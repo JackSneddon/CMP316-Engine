@@ -47,12 +47,15 @@ private:
 public: // serialiation
 	std::vector<std::byte> Serialize() override
 	{
-
+		std::vector<std::byte> data;
+		Defenestrate::SceneSerializer::Insert(&instance, sizeof(instance), data);
+		return data;
 	}
 
 	void DeSerialize(std::vector<std::byte>&& blob) override
 	{
-
+		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
+		Defenestrate::SceneSerializer::ReadFrom(&instance, sizeof(instance), data);
 	}
 
 };

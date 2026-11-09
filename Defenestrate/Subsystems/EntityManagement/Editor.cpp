@@ -1,5 +1,6 @@
 #include "Editor.h"
 #include <Defenestrate/Subsystems/GUI/GUI.h>
+#include <Defenestrate/Core/Core.h>
 
 namespace Defenestrate
 {
@@ -129,6 +130,15 @@ namespace Defenestrate
 		if (ImGui::Button("Save scene"))
 		{
 			serializer->SerializeScene(BehaviorBase::scene, name);
+		}
+		if (ImGui::Button("Load scene"))
+		{
+			auto vfs = Core::serviceLocator.Get<ResourceManager>()->GetVFS();
+			std::string path = "Scenes/";
+			path += name;
+			path += ".scene";
+			
+			serializer->DeserializeScene(vfs->ReadFile(path), BehaviorBase::scene);
 		}
 	}
 }

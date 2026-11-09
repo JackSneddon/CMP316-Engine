@@ -2,7 +2,9 @@
 #include "Defenestrate/Subsystems/Renderer/FrameBuffer.h"
 #include <d3d12.h>
 #include <dxgi1_6.h>
+#include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
 namespace Defenestrate
 {
 	class FrameBuffer_DX12 final : public FrameBuffer
@@ -31,10 +33,10 @@ namespace Defenestrate
 
 	private:
 		FrameBufferSpec spec;
-		std::unique_ptr<ID3D12DescriptorHeap> rtvHeap = nullptr;
-		std::unique_ptr<ID3D12DescriptorHeap> dsvHeap = nullptr;
-		std::vector<std::unique_ptr<ID3D12Resource>> renderTargets;
-		std::unique_ptr<ID3D12Resource> DSV;
+		ComPtr<ID3D12DescriptorHeap> rtvHeap = nullptr;
+		ComPtr<ID3D12DescriptorHeap> dsvHeap = nullptr;
+		std::vector<ComPtr<ID3D12Resource>> renderTargets;
+		ComPtr<ID3D12Resource> DSV;
 		UINT idx = 0;
 		UINT incrSize = 0;
 		uint2 dim;

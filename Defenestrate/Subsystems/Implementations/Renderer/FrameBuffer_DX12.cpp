@@ -20,7 +20,7 @@ namespace Defenestrate
 		ID3D12DescriptorHeap* _rtvHeap = nullptr;
 		hr = device->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&_rtvHeap));
 		DFS_ASSERT(SUCCEEDED(hr));
-		rtvHeap.reset(_rtvHeap);
+		rtvHeap.Attach(_rtvHeap);
 
 		if (spec.hasDSV)
 		{
@@ -32,7 +32,7 @@ namespace Defenestrate
 			ID3D12DescriptorHeap* _dsvHeap = nullptr;
 			hr = device->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&_dsvHeap));
 			DFS_ASSERT(SUCCEEDED(hr));
-			dsvHeap.reset(_dsvHeap);
+			dsvHeap.Attach(_dsvHeap);
 		}
 
 		renderTargets.resize(spec.sampleCount);
@@ -41,14 +41,7 @@ namespace Defenestrate
 
 	FrameBuffer_DX12::~FrameBuffer_DX12()
 	{
-		rtvHeap->Release();
-		for (auto& r : renderTargets)
-		{
-			r->Release();
-		}
 
-		dsvHeap->Release();
-		DSV->Release();
 	}
 
 	void FrameBuffer_DX12::Bind()
@@ -87,7 +80,7 @@ namespace Defenestrate
 	void FrameBuffer_DX12::CreateRenderTargets(SwapChain* swapChain)
 	{
 		auto device = RenderCommand::GetGraphicsContextAs<GraphicsContext_DX12>().lock()->GetDevice();
-		auto* swapchain = dynamic_cast<SwapChain_DX12*>(swapChain)->swapchain.get();
+		auto* swapchain = dynamic_cast<SwapChain_DX12*>(swapChain)->swapchain.Get();
 		HRESULT hr;
 
 		// make render targets
@@ -99,7 +92,7 @@ namespace Defenestrate
 			ID3D12Resource* rt = nullptr;
 			hr = swapchain->GetBuffer(i, IID_PPV_ARGS(&rt));
 			DFS_ASSERT(SUCCEEDED(hr));
-			renderTargets[i].reset(rt);
+			renderTargets[i].Attach(rt);
 
 			D3D12_RESOURCE_DESC texDesc = {};
 			texDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
@@ -154,10 +147,10 @@ namespace Defenestrate
 		ID3D12Resource* dsv = nullptr;
 		hr = device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &texDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &optClear, IID_PPV_ARGS(&dsv));
 		DFS_ASSERT(SUCCEEDED(hr));
-		DSV.reset(dsv);
+		DSV.Attach(dsv);
 
 		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
-		device->CreateDepthStencilView(DSV.get(), &dsvDesc, dsvHandle);
+		device->CreateDepthStencilView(DSV.Get(), &dsvDesc, dsvHandle);
 	}
 
 	void FrameBuffer_DX12::CreateOffscreenRenderTargets(const uint2& dim)
@@ -194,7 +187,7 @@ namespace Defenestrate
 				ID3D12Resource* offscreenTarget = nullptr;
 				hr = device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &texDesc, D3D12_RESOURCE_STATE_PRESENT, nullptr, IID_PPV_ARGS(&offscreenTarget));
 				DFS_ASSERT(SUCCEEDED(hr));
-				renderTargets[i].reset(offscreenTarget);
+				renderTargets[i].Attach(offscreenTarget);
 
 				device->CreateRenderTargetView(offscreenTarget, &rtvDesc, rtvHandle);
 				rtvHandle.ptr += incrSize;
@@ -232,10 +225,10 @@ namespace Defenestrate
 		ID3D12Resource* dsv = nullptr;
 		hr = device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &texDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &optClear, IID_PPV_ARGS(&dsv));
 		DFS_ASSERT(SUCCEEDED(hr));
-		DSV.reset(dsv);
+		DSV.Attach(dsv);
 
 		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
-		device->CreateDepthStencilView(DSV.get(), &dsvDesc, dsvHandle);
+		device->CreateDepthStencilView(DSV.Get(), &dsvDesc, dsvHandle);
 	}
 
 	unsigned int FrameBuffer_DX12::GetCurrentBufferIndex()
@@ -245,7 +238,7 @@ namespace Defenestrate
 
 	ID3D12Resource* FrameBuffer_DX12::GetCurrentBackBuffer()
 	{
-		return renderTargets[GetCurrentBufferIndex()].get();
+		return renderTargets[GetCurrentBufferIndex()].Get();
 	}
 
 	D3D12_CPU_DESCRIPTOR_HANDLE FrameBuffer_DX12::GetRTVHandle()

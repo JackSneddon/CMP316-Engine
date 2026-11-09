@@ -90,6 +90,12 @@ namespace Defenestrate
 			return Get(ResourceModule::MakeHandle("name"));
 		}
 
+		/// <summary>
+		/// Gets the name for the given handles.
+		/// </summary>
+		/// <typeparam name="T">What type is this handle for.</typeparam>
+		/// <param name="handle">Handle.</param>
+		/// <returns>String name of handle.</returns>
 		template<typename T>
 		const char* NameOf(ResourceHandle handle)
 		{
@@ -103,6 +109,13 @@ namespace Defenestrate
 
 			return it->second->NameOf(handle);
 		}
+
+		/// <summary>
+		/// Gets the virtual file system the resource manager uses.
+		/// </summary>
+		/// <returns>Shared ptr</returns>
+		std::shared_ptr<VirtualFileSystem> GetVFS() { return vfs; }
+
 	private:
 		std::map<std::type_index, ResourceManRef> subManagers;
 		std::shared_ptr<VirtualFileSystem> vfs;

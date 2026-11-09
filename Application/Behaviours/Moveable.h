@@ -57,6 +57,7 @@ public: // serialiation
 	{
 		std::vector<std::byte> data;
 		Defenestrate::SceneSerializer::Insert(&followMouse, sizeof(followMouse), data);
+		return data;
 	}
 
 	void DeSerialize(std::vector<std::byte>&& blob) override

@@ -59,7 +59,7 @@ public: // scene funcs
 
 	void OnTick(const float& dt) override
 	{
-		if (!moveWindowOrByWindow) return;
+		if (!moveWindowOrByWindow || !frame) return;
 
 		auto coords = platform->WorldToDesktopCoords(transform().Translation(), frame->view, frame->projection);
 		platform->MoveWindowTo(window, coords);
@@ -67,7 +67,7 @@ public: // scene funcs
 
 	void OnWindowMoved() override
 	{
-		if (moveWindowOrByWindow) return;
+		if (moveWindowOrByWindow || !frame) return;
 
 		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), frame->view, frame->projection);
 		transform().Translation() = float3(coords.x, coords.y, 1.f);
@@ -77,6 +77,7 @@ public: // scene funcs
 	void OnExit() override
 	{
 		platform->DeleteWindow(window);
+		swap.reset();
 	}
 
 	void OnDrawEditor() override
@@ -104,11 +105,17 @@ private:
 public: // serialiation
 	std::vector<std::byte> Serialize() override
 	{
-
+		std::vector<std::byte> data;
+		Defenestrate::SceneSerializer::Insert(&windowSize, sizeof(windowSize), data);
+		Defenestrate::SceneSerializer::Insert(&moveWindowOrByWindow, sizeof(moveWindowOrByWindow), data);
+		return data;
 	}
 
 	void DeSerialize(std::vector<std::byte>&& blob) override
 	{
+		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
+		Defenestrate::SceneSerializer::ReadFrom(&windowSize, sizeof(windowSize), data);
+		Defenestrate::SceneSerializer::ReadFrom(&moveWindowOrByWindow, sizeof(moveWindowOrByWindow), data);
 
 	}
 

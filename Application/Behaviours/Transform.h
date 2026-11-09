@@ -140,12 +140,21 @@ private:
 public: // serialiation
 	std::vector<std::byte> Serialize() override
 	{
-
+		std::vector<std::byte> data;
+		Defenestrate::SceneSerializer::Insert(&translation, sizeof(translation), data);
+		Defenestrate::SceneSerializer::Insert(&scale, sizeof(scale), data);
+		Defenestrate::SceneSerializer::Insert(&rotation, sizeof(rotation), data);
+		return data;
 	}
 
 	void DeSerialize(std::vector<std::byte>&& blob) override
 	{
+		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
+		Defenestrate::SceneSerializer::ReadFrom(&translation, sizeof(translation), data);
+		Defenestrate::SceneSerializer::ReadFrom(&scale, sizeof(scale), data);
+		Defenestrate::SceneSerializer::ReadFrom(&rotation, sizeof(rotation), data);
 
+		dirty = true;
 	}
 
 };
