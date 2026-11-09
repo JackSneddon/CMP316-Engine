@@ -168,6 +168,7 @@ namespace Defenestrate
 			}
 		}
 
+		BehaviorBase::scene = scene;
 		scene->OnLoad();
 	}
 }

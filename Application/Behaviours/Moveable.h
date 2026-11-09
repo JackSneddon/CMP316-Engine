@@ -18,6 +18,12 @@ public:
 		input->onMouseMoved.Subscribe([&](float2 mp, float2 md) {this->MoveTo(mp, md); });
 
 		transform = scene->GetBehaviour<Transform>(entity);
+
+		for (auto& [h, b] : scene->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
+		}
 	}
 
 	void OnTick(const float& dt) override
@@ -41,12 +47,11 @@ public:
 	void MoveTo(float2 mousePos, float2 mousDelta)
 	{
 		if (!followMouse) return;
-		transform().Translation() = float3(platform->DesktopToWorldCoords(mousePos, frameData->view, frameData->projection), 0.f);
+		transform().Translation() = float3(platform->DesktopToWorldCoords(mousePos, cam().frameData.view, cam().frameData.projection), 0.f);
 	}
 
-public:
-	FrameData* frameData;
 private:
+	Behaviour<Camera> cam;
 	Behaviour<Transform> transform;
 	std::shared_ptr < Defenestrate::Input > input;
 	std::shared_ptr < Defenestrate::Platform > platform;

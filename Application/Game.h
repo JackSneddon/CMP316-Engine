@@ -4,6 +4,7 @@
 #include "Behaviours/Transform.h"
 #include "Behaviours/WindowRep.h"
 #include "Behaviours/Moveable.h"
+#include "Behaviours/Camera.h"
 
 class Game : public Defenestrate::App
 {
@@ -35,7 +36,6 @@ private:
 	Defenestrate::UniformBufferRef frameDataBuffer;
 
 	uint32_t frameDataBufferSize = 0;
-	FrameData frameData;
 	
 	std::vector<std::shared_ptr<Defenestrate::SwapChain>> swapChains;
 	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;

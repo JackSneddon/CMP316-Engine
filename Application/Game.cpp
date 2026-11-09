@@ -91,11 +91,6 @@ void Game::StartApp()
 	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
 	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
 
-	float viewWidth = 50.f * platform->GetDesktopAspectRatio();
-	float viewHeight = 50.f;
-	frameData.projection = glm::orthoLH_ZO(-viewWidth*0.5f, viewWidth*0.5f, -viewHeight*0.5f, viewHeight*0.5f, 1000.f, 0.01f);
-	frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-
 	// create default texture
 	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("frog", "Textures/default.png"));
@@ -114,6 +109,7 @@ void Game::StartApp()
 	scene.MakeBucket<Transform>();
 	scene.MakeBucket<WindowRep>();
 	scene.MakeBucket<Moveable>();
+	scene.MakeBucket<Camera>();
 
 	// reigster editor adders
 	if (config.isEditor)
@@ -131,13 +127,15 @@ void Game::StartApp()
 			});
 		editor.RegisterBehaviourAdder<Moveable>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
 			auto m = scene->AddBehaviour<Moveable>(e);
-			m().frameData = &frameData;
 			m().OnLoad();
 			});
 		editor.RegisterBehaviourAdder<WindowRep>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
 			auto w = scene->AddBehaviour<WindowRep>(e);
-			w().SetFrame(&frameData);
 			w().SetWindowSize(uint2(200 + rand() % 500, 200 + rand() % 500));
+			w().OnLoad();
+			});
+		editor.RegisterBehaviourAdder<Camera>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
+			auto w = scene->AddBehaviour<Camera>(e);
 			w().OnLoad();
 			});
 	}
@@ -151,6 +149,8 @@ void Game::StartApp()
 	serializer.RegisterBehaviourDeSerializer<Rendered>();
 	serializer.RegisterBehaviourSerializer<WindowRep>();
 	serializer.RegisterBehaviourDeSerializer<WindowRep>();
+	serializer.RegisterBehaviourSerializer<Camera>();
+	serializer.RegisterBehaviourDeSerializer<Camera>();
 
 	CreateInstances();
 
@@ -207,7 +207,11 @@ void Game::OnRender()
 			instanceCount++;
 		}
 		});
-	frameDataBuffer->SetData(&frameData, frameDataBufferSize, 0);
+	for (auto& [h, b] : scene.GetBucket<Camera>())
+	{
+		frameDataBuffer->SetData(&b->frameData, frameDataBufferSize, 0);
+		break;
+	}
 
 	Defenestrate::RenderCommand::DrawInstanced(6,instanceCount,0,0); 
 
@@ -244,7 +248,6 @@ void Game::CreateInstances()
 		transform().LocalScale() = float3(1.f, 1.f, 1.f);
 		transform().SetEulerAngles(0.f, 0.f, 0.f);
 		window().SetWindowSize(uint2(200 + rand() % 500, 200 + rand() % 500));
-		window().SetFrame(&frameData);
 		window().SetTransform(transform);
 
 		windows.push_back(window);
@@ -282,7 +285,7 @@ void Game::CreateInstances()
 		if (i == 2)
 		{
 			auto move = scene.AddBehaviour<Moveable>(entity);
-			move().frameData = &frameData;
+			auto cam = scene.AddBehaviour<Camera>(entity);
 		}
 	}
 

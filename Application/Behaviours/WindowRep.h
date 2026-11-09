@@ -1,6 +1,7 @@
 #pragma once
 #include "Transform.h"
 #include <Defenestrate/Defenestrate.h>
+#include "Camera.h"
 
 class WindowRep : public Defenestrate::BehaviorBase
 {
@@ -55,21 +56,27 @@ public: // scene funcs
 		swap->SetFrameBuffer(fb);
 
 		if(!transform) transform = scene->GetBehaviour<Transform>(entity);
+
+		for (auto& [h, b] : scene->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
+		}
 	}
 
 	void OnTick(const float& dt) override
 	{
-		if (!moveWindowOrByWindow || !frame) return;
+		if (!moveWindowOrByWindow || !cam) return;
 
-		auto coords = platform->WorldToDesktopCoords(transform().Translation(), frame->view, frame->projection);
+		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
 		platform->MoveWindowTo(window, coords);
 	}
 
 	void OnWindowMoved() override
 	{
-		if (moveWindowOrByWindow || !frame) return;
+		if (moveWindowOrByWindow || !cam) return;
 
-		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), frame->view, frame->projection);
+		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().frameData.view, cam().frameData.projection);
 		transform().Translation() = float3(coords.x, coords.y, 1.f);
 		
 	}
@@ -87,7 +94,6 @@ public: // scene funcs
 
 public:
 	void SetWindowSize(const uint2& winSize) { windowSize = winSize; }
-	void SetFrame(FrameData* f) { frame = f; }
 	void SetTransform(Behaviour<Transform> t) { transform = t; }
 	Behaviour<Transform> GetTransform() { return transform; }
 	Defenestrate::SwapChainRef GetSwap() { return swap; }
@@ -95,7 +101,7 @@ private:
 	bool moveWindowOrByWindow = false;
 	uint2 windowSize;
 	Behaviour<Transform> transform;
-	FrameData* frame = nullptr;
+	Behaviour<Camera> cam;
 
 	Defenestrate::WindowHandle window;
 	Defenestrate::SwapChainRef swap;
