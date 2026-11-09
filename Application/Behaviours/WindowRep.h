@@ -77,7 +77,7 @@ public: // scene funcs
 		if (moveWindowOrByWindow || !cam) return;
 
 		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().frameData.view, cam().frameData.projection);
-		transform().Translation() = float3(coords.x, coords.y, 1.f);
+		transform().LocalTranslationw() = float3(coords.x, coords.y, 1.f);
 		
 	}
 

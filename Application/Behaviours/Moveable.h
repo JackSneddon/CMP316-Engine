@@ -35,7 +35,7 @@ public:
 		d.y = input->IsDown(Defenestrate::Key::S) ? -1.f : input->IsDown(Defenestrate::Key::W) ? 1.f : 0.f;
 		d *= dt * 0.5f;
 		
-		transform().Translation() += d;
+		transform().LocalTranslation() += d;
 	}
 
 	void OnDrawEditor() override
