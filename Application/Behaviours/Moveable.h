@@ -51,4 +51,18 @@ private:
 	std::shared_ptr < Defenestrate::Input > input;
 	std::shared_ptr < Defenestrate::Platform > platform;
 	bool followMouse = false;
+
+public: // serialiation
+	std::vector<std::byte> Serialize() override
+	{
+		std::vector<std::byte> data;
+		Defenestrate::SceneSerializer::Insert(&followMouse, sizeof(followMouse), data);
+	}
+
+	void DeSerialize(std::vector<std::byte>&& blob) override
+	{
+		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
+		Defenestrate::SceneSerializer::ReadFrom(&followMouse, sizeof(followMouse), data);
+	}
+
 };

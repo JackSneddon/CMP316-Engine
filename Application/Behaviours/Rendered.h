@@ -44,4 +44,15 @@ public:
 private:
 	InstanceData instance;
 	Behaviour<Transform> transform;
+public: // serialiation
+	std::vector<std::byte> Serialize() override
+	{
+
+	}
+
+	void DeSerialize(std::vector<std::byte>&& blob) override
+	{
+
+	}
+
 };

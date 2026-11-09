@@ -123,5 +123,12 @@ namespace Defenestrate
 				}
 			}
 		}
+
+		static char name[128] = "";
+		ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
+		if (ImGui::Button("Save scene"))
+		{
+			serializer->SerializeScene(BehaviorBase::scene, name);
+		}
 	}
 }

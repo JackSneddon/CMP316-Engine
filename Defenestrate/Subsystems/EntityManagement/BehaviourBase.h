@@ -64,6 +64,21 @@ namespace Defenestrate
 		/// </summary>
 		/// <returns>Entity index.</returns>
 		virtual const Entity Owner() const { return entity; }
+
+		// serialization
+
+		/// <summary>
+		/// Serializes the behaviour.
+		/// Never serialize a ptr or behaviour reference.
+		/// </summary>
+		/// <returns>Data blob repreesenting this behaviours data.</returns>
+		virtual std::vector<std::byte> Serialize() {};
+		/// <summary>
+		/// Creates and adds a behaviour from a blob.
+		/// </summary>
+		/// <param name="blob">>Behaviour data blob.</param>
+		virtual void DeSerialize(std::vector<std::byte>&& blob) {};
+
 	protected:
 		inline static Scene* scene = nullptr;
 		Entity entity;

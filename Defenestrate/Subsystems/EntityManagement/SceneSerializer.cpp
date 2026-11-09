@@ -15,6 +15,7 @@ namespace Defenestrate
 
 		// create behaviour defs and bucket entities
 		std::vector<BehaviourDef> bDefs;
+		bDefs.reserve(head.numBehaviours);
 		entityAndBehaviours.clear();
 		for (auto& [type, bucket] : scene->tub)
 		{
@@ -25,7 +26,6 @@ namespace Defenestrate
 
 			auto it = bSers.find(type);
 			DFS_ASSERT_MSG(it != bSers.end(), "Tried to serialise a behaviour with no registered serialiser");
-			def.size = it->second.first;
 			bDefs.push_back(def);
 
 			// bucket entities
@@ -48,19 +48,21 @@ namespace Defenestrate
 			{
 				auto it = bSers.find(id);
 				DFS_ASSERT_MSG(it != bSers.end(), "Tried to serialise a behaviour with no registered serialiser");
-				auto data = it->second.second(behaviour);
+				auto data = it->second(behaviour);
 
-				def.mySize += (data.size() * sizeof(std::byte)) + sizeof(uint64_t);
+				def.mySize += (data.size() * sizeof(std::byte)) + sizeof(uint64_t) + sizeof(uint32_t);
 
-				def.behavioursToData.push_back(std::make_pair(
+				def.behaviourIDSizeData.push_back({
 					behaviourHasher(id.name()), // behaviour id
+					data.size(),
 					std::move(data) // data
-				));
+					});
 
-				eDefs.push_back(def);
 			}
+			eDefs.emplace_back(std::move(def));
 		}
 
+		head.numEntities = eDefs.size();
 
 		// write all this to a file
 		std::ofstream out("Resources/Scenes/" + name + ".scene", std::ios::binary);
@@ -70,13 +72,13 @@ namespace Defenestrate
 		out.write(reinterpret_cast<const char*>(&head.id), sizeof(char) * 6);
 		out.write(reinterpret_cast<const char*>(&head.sceneName), sizeof(char) * 63);
 		out.write(reinterpret_cast<const char*>(&head.numBehaviours), sizeof(uint32_t));
+		out.write(reinterpret_cast<const char*>(&head.numEntities), sizeof(uint32_t));
 
 		// write each behaviour def
 		for (auto& def : bDefs)
 		{
 			out.write(reinterpret_cast<const char*>(&def.name), sizeof(char)*63);
 			out.write(reinterpret_cast<const char*>(&def.internalID), sizeof(uint64_t));
-			out.write(reinterpret_cast<const char*>(&def.size), sizeof(uint32_t));
 		}
 
 		// write out each entity
@@ -85,23 +87,82 @@ namespace Defenestrate
 			// write size
 			out.write(reinterpret_cast<const char*>(&def.mySize), sizeof(EntityDef::mySize));
 
-			for (auto& [id, data] : def.behavioursToData)
+			for (auto& [id, size, data] : def.behaviourIDSizeData)
 			{
 				out.write(reinterpret_cast<const char*>(&id), sizeof(uint64_t));
+				out.write(reinterpret_cast<const char*>(&size), sizeof(uint32_t));
 				out.write(reinterpret_cast<const char*>(data.data()), data.size() * sizeof(std::byte));
 			}
 		}
 	}
 
-	Scene SceneSerializer::DeserializeScene(std::vector<std::byte>&& blob)
+	void SceneSerializer::DeserializeScene(std::vector<std::byte>&& blob, Scene* scene)
 	{
 		// capture blob
-		std::vector<std::byte> data(blob);
+		// create using this string constructor because the blob is full of null terminators
+		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
+		DFS_ASSERT(!data.fail());
 
 		// retrieve the header
 		SceneHeader header = {};
-		//header.id = data.
+		data.read(reinterpret_cast<char*>(&header.id), sizeof(char)*6);
+		data.read(reinterpret_cast<char*>(&header.sceneName), sizeof(char)*63);
+		data.read(reinterpret_cast<char*>(&header.numBehaviours), sizeof(uint32_t));
+		data.read(reinterpret_cast<char*>(&header.numEntities), sizeof(uint32_t));
 
-		return Scene();
+		DFS_ASSERT_MSG(strncmp(header.id, "SCENE", 6) == 0, "The provided data was not a scene!");
+
+		// retrieve behaviours
+		std::vector<BehaviourDef> bDefs;
+		bDefs.resize(header.numBehaviours);
+		for (auto& d : bDefs)
+		{
+			data.read(reinterpret_cast<char*>(&d.name), sizeof(char)*63);
+			data.read(reinterpret_cast<char*>(&d.internalID), sizeof(uint64_t));
+		}
+
+		// retrieve entities
+		std::vector<EntityDef> eDefs;
+		eDefs.resize(header.numEntities);
+		
+		for (size_t i = 0; i < eDefs.size(); i++)
+		{
+			data.read(reinterpret_cast<char*>(&eDefs[i].mySize), sizeof(uint32_t));
+
+			// retreive behaviour data
+			int64_t size = eDefs[i].mySize;
+			while (size > 0)
+			{
+				eDefs[i].behaviourIDSizeData.push_back({});
+				auto& [id, readSize, bData] = eDefs[i].behaviourIDSizeData.back();
+
+				data.read(reinterpret_cast<char*>(&id), sizeof(uint64_t));
+				data.read(reinterpret_cast<char*>(&readSize), sizeof(uint32_t));
+
+				bData.resize(readSize);
+				data.read(reinterpret_cast<char*>(bData.data()), readSize);
+
+				size -= readSize * sizeof(std::byte);
+				size -= sizeof(uint64_t);
+				size -= sizeof(uint32_t);
+			}
+		}
+		
+		// create entities
+		for (auto& eDef : eDefs)
+		{
+			auto [entity, empty] = scene->SpawnEntity();
+
+			for (auto& [id, size, data] : eDef.behaviourIDSizeData)
+			{
+				auto it = bDeSers.find(id);
+				if (it == bDeSers.end())
+				{
+					DFS_ERROR("Scene tried to deserialize a behaviour without a registered deserializer!");
+					continue;
+				}
+				it->second(entity, std::move(data), scene);
+			}
+		}
 	}
 }

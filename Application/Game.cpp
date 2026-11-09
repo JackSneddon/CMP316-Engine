@@ -115,9 +115,12 @@ void Game::StartApp()
 	scene.MakeBucket<WindowRep>();
 	scene.MakeBucket<Moveable>();
 
+	// reigster editor adders
 	if (config.isEditor)
 	{
 		editor = {};
+		editor.SetSerializer(&serializer);
+
 		editor.RegisterBehaviourAdder<Transform>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
 			auto t = scene->AddBehaviour<Transform>(e);
 			});
@@ -138,6 +141,16 @@ void Game::StartApp()
 			w().OnLoad();
 			});
 	}
+
+	// regiseter (de)serializers
+	serializer.RegisterBehaviourSerializer<Moveable>();
+	serializer.RegisterBehaviourDeSerializer<Moveable>();
+	serializer.RegisterBehaviourSerializer<Transform>();
+	serializer.RegisterBehaviourDeSerializer<Transform>();
+	serializer.RegisterBehaviourSerializer<Rendered>();
+	serializer.RegisterBehaviourDeSerializer<Rendered>();
+	serializer.RegisterBehaviourSerializer<WindowRep>();
+	serializer.RegisterBehaviourDeSerializer<WindowRep>();
 
 	CreateInstances();
 

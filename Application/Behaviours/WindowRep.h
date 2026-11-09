@@ -100,4 +100,16 @@ private:
 	Defenestrate::SwapChainRef swap;
 
 	std::shared_ptr<Defenestrate::Platform> platform;
+
+public: // serialiation
+	std::vector<std::byte> Serialize() override
+	{
+
+	}
+
+	void DeSerialize(std::vector<std::byte>&& blob) override
+	{
+
+	}
+
 };

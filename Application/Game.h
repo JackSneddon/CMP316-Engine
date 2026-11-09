@@ -43,4 +43,5 @@ private:
 	std::vector<Defenestrate::ResourceHandle> textureHandles;
 
 	Defenestrate::Editor editor;
+	Defenestrate::SceneSerializer serializer;
 };
