@@ -56,6 +56,7 @@ public: // serialiation
 	{
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
 		Defenestrate::SceneSerializer::ReadFrom(&instance, sizeof(instance), data);
+		transform = {};
 	}
 
 };
