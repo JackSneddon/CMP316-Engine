@@ -144,7 +144,8 @@ public: // serialiation
 		Defenestrate::SceneSerializer::Insert(&translation, sizeof(translation), data);
 		Defenestrate::SceneSerializer::Insert(&scale, sizeof(scale), data);
 		Defenestrate::SceneSerializer::Insert(&rotation, sizeof(rotation), data);
-		bool hasParent = false; if (parent)hasParent = true;
+		bool hasParent = false; 
+		if (parent){ hasParent = true; }
 		Defenestrate::SceneSerializer::Insert(&hasParent, sizeof(hasParent), data);
 		Defenestrate::SceneSerializer::Insert(&parent.owner, sizeof(parent.owner), data);
 		Defenestrate::SceneSerializer::Insert(&parent.n, sizeof(parent.n), data);
@@ -159,10 +160,18 @@ public: // serialiation
 		Defenestrate::SceneSerializer::ReadFrom(&rotation, sizeof(rotation), data);
 		bool hasParent = false;
 		Defenestrate::SceneSerializer::ReadFrom(&hasParent, sizeof(hasParent), data);
-		parent = {};
-		Defenestrate::SceneSerializer::ReadFrom(&parent.owner, sizeof(parent.owner), data);
-		Defenestrate::SceneSerializer::ReadFrom(&parent.n, sizeof(parent.n), data);
-		if (hasParent)scene->FillHandle(parent);
+		if (hasParent)
+		{
+			parent = {};
+			Defenestrate::SceneSerializer::ReadFrom(&parent.owner, sizeof(parent.owner), data);
+			Defenestrate::SceneSerializer::ReadFrom(&parent.n, sizeof(parent.n), data);
+			scene->FillHandle(parent);
+		}
+		else {
+			parent.bucket = nullptr;
+			parent.owner = 1010101010;
+			parent.n = 444444444444444444;
+		}
 
 		dirty = true;
 	}
