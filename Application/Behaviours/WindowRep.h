@@ -114,7 +114,6 @@ public: // serialiation
 		std::vector<std::byte> data;
 		Defenestrate::SceneSerializer::Insert(&windowSize, sizeof(windowSize), data);
 		Defenestrate::SceneSerializer::Insert(&moveWindowOrByWindow, sizeof(moveWindowOrByWindow), data);
-		Defenestrate::SceneSerializer::Insert(&cam, sizeof(cam), data);
 
 		return data;
 	}
@@ -124,7 +123,6 @@ public: // serialiation
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
 		Defenestrate::SceneSerializer::ReadFrom(&windowSize, sizeof(windowSize), data);
 		Defenestrate::SceneSerializer::ReadFrom(&moveWindowOrByWindow, sizeof(moveWindowOrByWindow), data);
-		Defenestrate::SceneSerializer::ReadFrom(&cam, sizeof(cam), data); scene->FillHandle(cam);
 	}
 
 };

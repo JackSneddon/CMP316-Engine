@@ -242,7 +242,7 @@ void Game::CreateInstances()
 	std::vector<Behaviour<WindowRep>> windows;
 	for(i;i<2;i++)
 	{
-		auto [entity, behaviours] = scene.SpawnEntity<Transform, WindowRep>("Window "+i);
+		auto [entity, behaviours] = scene.SpawnEntity<Transform, WindowRep>("Window "+ std::to_string(i));
 		auto [transform, window] = behaviours;
 
 		transform().LocalScale() = float3(1.f, 1.f, 1.f);
@@ -255,7 +255,7 @@ void Game::CreateInstances()
 
 	for (i; i < 12; i++)
 	{
-		auto [entity, behaviours] = scene.SpawnEntity<Transform, Rendered>("Entity " + i);
+		auto [entity, behaviours] = scene.SpawnEntity<Transform, Rendered>("Entity " + std::to_string(i));
 		auto [transform, rendered] = behaviours;
 
 		transform().LocalTranslation() = { float3((rand() % 15) - 7.5, (rand() % 15) - 7.5, 0.f) };

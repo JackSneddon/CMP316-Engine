@@ -144,7 +144,8 @@ public: // serialiation
 		Defenestrate::SceneSerializer::Insert(&translation, sizeof(translation), data);
 		Defenestrate::SceneSerializer::Insert(&scale, sizeof(scale), data);
 		Defenestrate::SceneSerializer::Insert(&rotation, sizeof(rotation), data);
-		Defenestrate::SceneSerializer::Insert(&parent, sizeof(parent), data);
+		Defenestrate::SceneSerializer::Insert(&parent.owner, sizeof(parent.owner), data);
+		Defenestrate::SceneSerializer::Insert(&parent.n, sizeof(parent.n), data);
 		return data;
 	}
 
@@ -154,7 +155,9 @@ public: // serialiation
 		Defenestrate::SceneSerializer::ReadFrom(&translation, sizeof(translation), data);
 		Defenestrate::SceneSerializer::ReadFrom(&scale, sizeof(scale), data);
 		Defenestrate::SceneSerializer::ReadFrom(&rotation, sizeof(rotation), data);
-		Defenestrate::SceneSerializer::ReadFrom(&parent, sizeof(parent), data); scene->FillHandle(parent);
+		Defenestrate::SceneSerializer::ReadFrom(&parent.owner, sizeof(parent.owner), data);
+		Defenestrate::SceneSerializer::ReadFrom(&parent.n, sizeof(parent.n), data);
+		scene->FillHandle(parent);
 
 		dirty = true;
 	}

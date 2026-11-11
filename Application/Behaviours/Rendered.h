@@ -12,7 +12,7 @@ public:
 public: // scene functions
 	virtual void OnLoad() override
 	{
-		if (!transform) transform = scene->GetBehaviour<Transform>(entity);
+		transform = scene->GetBehaviour<Transform>(entity);
 	}
 
 	virtual void OnRender() override
