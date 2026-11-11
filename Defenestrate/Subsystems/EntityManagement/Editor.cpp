@@ -112,7 +112,7 @@ namespace Defenestrate
 				}
 				ImGui::EndListBox();
 
-				char name[MAX_ENTITY_NAME_LENGTH];
+				static char name[MAX_ENTITY_NAME_LENGTH] = "";
 				ImGui::InputTextWithHint("Entity name", "Orc? Maybe a Tauren? Certainly not a human.", name, MAX_ENTITY_NAME_LENGTH);
 				if (ImGui::Button("Spawn Entity!"))
 				{

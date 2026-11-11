@@ -112,7 +112,7 @@ namespace Defenestrate
 
 		// INIT ALL SYSTEMS HERE
 		//platform
-		DFS_ASSERT(platform->Init(app->GetConfig())); //platform->SetOnWindowMoveCallback([&]() {MinimalFrame(); });
+		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {MinimalFrame(); });
 		serviceLocator.Register<Platform>(platform);
 
 		//gui
