@@ -5,6 +5,8 @@
 #include "Tub.h"
 #include "BehaviourBase.h"
 
+#define MAX_ENTITY_NAME_LENGTH 32u
+
 namespace Defenestrate
 {
 	class Scene
@@ -174,12 +176,17 @@ namespace Defenestrate
 		/// <typeparam name="...T">Behaviours to add.</typeparam>
 		/// <returns>Entity handle and tuple of behaviour handles.</returns>
 		template<typename... T>
-		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntity()
+		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntity(const std::string& name)
 		{
 			Entity e = {};
-			if (!entities.empty()) e = entities.back();
-			e.id++;
-			entities.push_back(e);
+			if (name.length() > MAX_ENTITY_NAME_LENGTH)
+			{
+				auto old = name;
+				name = old.substr(0, MAX_ENTITY_NAME_LENGTH);
+				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old, name);
+			}
+			e.id = hasher(name);
+			entities[e] = name;
 
 			return std::make_pair(e, AddBehaviours<T...>(e));
 		}
@@ -191,9 +198,9 @@ namespace Defenestrate
 		/// <param name="copy">Entity to copy.</param>
 		/// <returns>Entity handle and tuple of requested behaviour handles.</returns>
 		template<typename... T>
-		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnCopy(const Entity& copy)
+		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnCopy(const Entity& copy, const std::string& newName)
 		{
-			auto [entity, newBehaviours] = SpawnEntity<T...>();
+			auto [entity, newBehaviours] = SpawnEntity<T...>(newName);
 			auto copiedBehaviours = GetBehaviours<T...>(copy);
 
 			for (size_t i = 0; i < std::tuple_size<decltype(newBehaviours)>::value; i++)
@@ -201,8 +208,40 @@ namespace Defenestrate
 				std::get<i>(newBehaviours) = std::get<i>(copiedBehaviours);
 				std::get<i>(newBehaviours).entity = entity;
 			}
-
+			
 			return std::make_pair(entity, newBehaviours);
+		}
+
+		/// <summary>
+		/// Retrieve an entity by its string name
+		/// </summary>
+		/// <param name="name">string name</param>
+		/// <returns>Entity</returns>
+		Entity GetEntityByName(const std::string& name)
+		{
+			auto hash = hasher(name);
+			for (auto& [e, n] : entities)
+			{
+				if (e.id == hash) return e;
+			}
+			DFS_ERROR("Failed to find entity by name: %s", name);
+			return {};
+		}
+
+		/// <summary>
+		/// Retrieve the name of an entity.
+		/// </summary>
+		/// <param name="e">Entity</param>
+		/// <returns>String name</returns>
+		std::string GetName(const Entity& e)
+		{
+			auto it = entities.find(e);
+			if (it == entities.end())
+			{
+				DFS_ERROR("Tried to get the name of an entity that does not exist!");
+				return "";
+			}
+			return it->second;
 		}
 
 		/// <summary>
@@ -225,8 +264,9 @@ namespace Defenestrate
 		}
 	private:
 		Tub tub;
-		std::vector<Entity> entities;
+		std::map<Entity, std::string> entities;
 		std::vector<Entity> entitiesToDestroy;
 		size_t maxEntities = 0;
+		std::hash<std::string> hasher;
 	};
 }

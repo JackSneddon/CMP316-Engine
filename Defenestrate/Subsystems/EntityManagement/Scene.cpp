@@ -87,7 +87,8 @@ namespace Defenestrate
 		for (auto& entity : entitiesToDestroy)
 		{
 			// binary search for entity, since they're sorted
-			int left = 0, right = entities.size() - 1;
+			/*
+			*int left = 0, right = entities.size() - 1;
 			int index = -1;
 			while (left <= right)
 			{
@@ -113,6 +114,8 @@ namespace Defenestrate
 
 			// remove from entities list
 			entities.erase(entities.begin() + index);
+			*/
+			entities.erase(entity);
 		}
 
 		entitiesToDestroy.clear();
