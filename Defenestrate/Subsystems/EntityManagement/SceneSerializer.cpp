@@ -42,6 +42,7 @@ namespace Defenestrate
 		{
 			EntityDef def = {};
 			def.mySize = 0;
+			strncpy(def.name, scene->GetName(entity).c_str(), MAX_ENTITY_NAME_LENGTH);
 
 			// for each behaviour serialize it and add it to this entity
 			for (auto& [id, behaviour] : behaviours)
@@ -51,7 +52,7 @@ namespace Defenestrate
 				auto data = it->second(behaviour);
 
 				def.mySize += (data.size() * sizeof(std::byte)) + sizeof(uint64_t) + sizeof(uint32_t);
-
+				
 				def.behaviourIDSizeData.push_back({
 					behaviourHasher(id.name()), // behaviour id
 					data.size(),
@@ -86,6 +87,7 @@ namespace Defenestrate
 		{
 			// write size
 			out.write(reinterpret_cast<const char*>(&def.mySize), sizeof(EntityDef::mySize));
+			out.write(def.name, sizeof(char) * MAX_ENTITY_NAME_LENGTH);
 
 			for (auto& [id, size, data] : def.behaviourIDSizeData)
 			{
@@ -131,6 +133,7 @@ namespace Defenestrate
 		for (size_t i = 0; i < eDefs.size(); i++)
 		{
 			data.read(reinterpret_cast<char*>(&eDefs[i].mySize), sizeof(uint32_t));
+			data.read(eDefs[i].name, sizeof(char) * MAX_ENTITY_NAME_LENGTH);
 
 			// retreive behaviour data
 			int64_t size = eDefs[i].mySize;
@@ -154,7 +157,7 @@ namespace Defenestrate
 		// create entities
 		for (auto& eDef : eDefs)
 		{
-			auto [entity, empty] = scene->SpawnEntity();
+			auto [entity, empty] = scene->SpawnEntity(eDef.name);
 
 			for (auto& [id, size, data] : eDef.behaviourIDSizeData)
 			{

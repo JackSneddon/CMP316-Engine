@@ -62,6 +62,7 @@ public: // serialiation
 	{
 		std::vector<std::byte> data;
 		Defenestrate::SceneSerializer::Insert(&followMouse, sizeof(followMouse), data);
+		Defenestrate::SceneSerializer::Insert(&cam, sizeof(cam), data);
 		return data;
 	}
 
@@ -69,6 +70,8 @@ public: // serialiation
 	{
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
 		Defenestrate::SceneSerializer::ReadFrom(&followMouse, sizeof(followMouse), data);
+		Defenestrate::SceneSerializer::ReadFrom(&cam, sizeof(cam), data); scene->FillHandle(cam);
+
 	}
 
 };

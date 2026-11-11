@@ -27,8 +27,10 @@ namespace Defenestrate
 
 		struct EntityDef
 		{// entity ID is not listed, entities are written to / read from in order 0 -> ...
-			// size of this entity in bytes
+			// size of this entities behaviour data in bytes
 			uint32_t mySize;
+			//string name of the entity
+			char name[MAX_ENTITY_NAME_LENGTH];
 
 			/// <summary>
 			/// list of behavior IDs, their data size, and their data

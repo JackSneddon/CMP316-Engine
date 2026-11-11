@@ -176,7 +176,7 @@ namespace Defenestrate
 		/// <typeparam name="...T">Behaviours to add.</typeparam>
 		/// <returns>Entity handle and tuple of behaviour handles.</returns>
 		template<typename... T>
-		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntity(const std::string& name)
+		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntity(std::string name)
 		{
 			Entity e = {};
 			if (name.length() > MAX_ENTITY_NAME_LENGTH)
@@ -245,6 +245,19 @@ namespace Defenestrate
 		}
 
 		/// <summary>
+		/// Fills and empty handle, for data retrevial.
+		/// </summary>
+		/// <typeparam name="T">Behaviour</typeparam>
+		/// <param name="handle">Handle to fill</param>
+		/// <param name="e">Optional: entity it belongs to</param>
+		template<class T>
+		void FillHandle(Behaviour<T>& handle, const Entity& e = {0})
+		{
+			handle.bucket = &tub.GetBucket<T>();
+			if (e.id != 0) handle.owner = e.id;
+		}
+
+		/// <summary>
 		/// Schedule an entity for destruction.
 		/// </summary>
 		/// <param name="toDestroy">Entity to destroy.</param>
@@ -264,7 +277,8 @@ namespace Defenestrate
 		}
 	private:
 		Tub tub;
-		std::map<Entity, std::string> entities;
+		struct EntityComparator { bool operator()(const Entity& a, const Entity& b) const { return a.id < b.id; } };
+		std::map<Entity, std::string, EntityComparator> entities;
 		std::vector<Entity> entitiesToDestroy;
 		size_t maxEntities = 0;
 		std::hash<std::string> hasher;
