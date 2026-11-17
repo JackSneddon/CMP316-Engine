@@ -20,7 +20,7 @@ namespace Defenestrate
 		void* Get(const char* name) { return Get(MakeHandle(name)); }
 		const char* NameOf(ResourceHandle handle) { return handleNames[handle]; }
 	protected:
-		static ResourceHandle MakeHandle(const char* name) { static std::hash<const char*> hasher = {}; return static_cast<ResourceHandle>(hasher(name)); }
+		static ResourceHandle MakeHandle(const char* name) { static std::hash<std::string> hasher = {}; return static_cast<ResourceHandle>(hasher(name)); }
 
 		virtual void Init(std::shared_ptr<VirtualFileSystem> _vfs) = 0;
 		virtual void ShutDown() = 0;

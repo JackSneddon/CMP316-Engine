@@ -87,7 +87,7 @@ namespace Defenestrate
 		template<typename T>
 		T* Get(const char* name)
 		{
-			return Get(ResourceModule::MakeHandle("name"));
+			return Get<T>(ResourceModule::MakeHandle(name));
 		}
 
 		/// <summary>
