@@ -44,6 +44,9 @@ FetchContent_MakeAvailable(glm)
 FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git GIT_TAG docking GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(imgui)
 
+FetchContent_Declare(box2d GIT_REPOSITORY https://github.com/erincatto/box2d.git GIT_TAG v3.2.0 GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(box2d)
+
 
 if(WIN32)
     FetchContent_Declare(
@@ -147,6 +150,7 @@ target_link_libraries(Engine PRIVATE SDL3_image::SDL3_image)
 target_link_libraries(Engine PUBLIC glm::glm)
 target_link_libraries(Engine PUBLIC imgui)
 target_link_libraries(Engine PUBLIC Preprocessor)
+target_link_libraries(Engine PUBLIC box2d)
 
 if(WIN32)
 	target_link_libraries(Engine PRIVATE d3d12.lib)
