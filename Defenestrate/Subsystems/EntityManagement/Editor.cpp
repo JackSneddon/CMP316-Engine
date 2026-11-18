@@ -26,7 +26,7 @@ namespace Defenestrate
 
 			ImGui::PushID(entity.id);
 
-			if (ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DrawLinesFull | ImGuiTreeNodeFlags_Framed, "Entity: %i", entity.id))
+			if (ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DrawLinesFull | ImGuiTreeNodeFlags_Framed, "Entity: %s", scene->GetName(entity).c_str()))
 			{
 				// listing and modifying behaviours
 				for (auto& [type, b] : behaviours)
