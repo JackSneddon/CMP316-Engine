@@ -1,6 +1,6 @@
 #pragma once
 #include <Defenestrate/Defenestrate.h>
-#include "Transform.h"
+#include <Defenestrate/DefenestrateBehaviours.h>
 
 class Rendered : public Defenestrate::BehaviorBase
 {

@@ -1,10 +1,8 @@
 #pragma once
 #include <Defenestrate/Defenestrate.h>
+#include <Defenestrate/DefenestrateBehaviours.h>
 #include "Behaviours/Rendered.h"
-#include "Behaviours/Transform.h"
-#include "Behaviours/WindowRep.h"
 #include "Behaviours/Moveable.h"
-#include "Behaviours/Camera.h"
 
 class Game : public Defenestrate::App
 {

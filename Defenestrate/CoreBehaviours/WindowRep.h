@@ -1,7 +1,7 @@
 #pragma once
 #include "Transform.h"
-#include <Defenestrate/Defenestrate.h>
 #include "Camera.h"
+#include <Defenestrate/Defenestrate.h>
 
 class WindowRep : public Defenestrate::BehaviorBase
 {

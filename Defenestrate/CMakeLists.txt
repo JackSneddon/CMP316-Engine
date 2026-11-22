@@ -8,10 +8,11 @@ target_sources(Engine PRIVATE
 	macros.h
 	types.h
  "common.h"
-"../Resources/Shaders/RendererCommon.h")
+"../Resources/Shaders/RendererCommon.h" "DefenestrateBehaviours.h")
 
 add_subdirectory(Core)
 add_subdirectory(Subsystems)
 add_subdirectory(Application)
 add_subdirectory(Platform)
 add_subdirectory(Memory)
+add_subdirectory(CoreBehaviours)
