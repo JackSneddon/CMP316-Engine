@@ -150,7 +150,7 @@ target_link_libraries(Engine PRIVATE SDL3_image::SDL3_image)
 target_link_libraries(Engine PUBLIC glm::glm)
 target_link_libraries(Engine PUBLIC imgui)
 target_link_libraries(Engine PUBLIC Preprocessor)
-target_link_libraries(Engine PUBLIC box2d)
+target_link_libraries(Engine PRIVATE box2d)
 
 if(WIN32)
 	target_link_libraries(Engine PRIVATE d3d12.lib)

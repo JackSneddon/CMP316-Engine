@@ -1,8 +1,5 @@
 #pragma once
 
-// contains all engine modules
-//...... there are none yet
-
 // Util
 #include "Defenestrate/macros.h"
 #include "Defenestrate/types.h"
@@ -20,6 +17,7 @@
 #include "Defenestrate/Subsystems/Input/Input.h"
 #include "Defenestrate/Subsystems/Renderer/Renderer.h"
 #include "Defenestrate/Subsystems/EntityManagement/Tub.h"
+#include "Defenestrate/Subsystems/Physics/PhysicsSystem.h"
 #include "Defenestrate/Subsystems/EntityManagement/Scene.h"
 #include "Defenestrate/Subsystems/EntityManagement/Editor.h"
 #include "Defenestrate/Subsystems/EntityManagement/BehaviourBase.h"

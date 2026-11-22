@@ -35,6 +35,11 @@ namespace Defenestrate
 		double physicsTimestep;
 
 		/// <summary>
+		/// Number of substeps the physics system should do per physics step
+		/// </summary>
+		uint physicsSubSteps;
+
+		/// <summary>
 		/// Whether or not to display the window that GUI is tied to. 
 		/// Does not hide GUI.
 		/// </summary>

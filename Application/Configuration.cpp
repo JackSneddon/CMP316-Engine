@@ -9,6 +9,8 @@ Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv, bool isEditor)
 	conf.isEditor = isEditor;
 
 	conf.physicsTimestep = 1.0 / 50.0;
+	conf.physicsSubSteps = 4;
+
 	conf.showGUIWindow = false;
 	conf.guiDesktopCoverPercent = 0.22f;
 	conf.guiWindowAspect = 1.f; // square
