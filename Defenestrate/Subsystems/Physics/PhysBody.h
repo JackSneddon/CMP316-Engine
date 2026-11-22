@@ -5,6 +5,18 @@
 namespace Defenestrate
 {
 	struct PhysBodyDescription; // forward decl
+	
+	struct PhysCollider
+	{
+		enum Shape
+		{
+			RECT = 0,
+			CIRCLE = 1,
+			CAPSULSE = 2,
+		};
+		Shape shape;
+		uint2 dimensions;
+	};
 
 	class PhysBody
 	{
