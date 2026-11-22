@@ -1,4 +1,5 @@
 #include "PhysBody.h"
+#include "B2DImpl/PhysBody_B2D.h"
 #include "PhysicsSystem.h"
 
 
@@ -9,7 +10,7 @@ namespace Defenestrate
 		switch (PhysicsSystem::GetAPI())
 		{
 		case PhysicsSystem::API::Box2D:
-			return std::make_shared<PhysicsSystem_B2D>(desc);
+			return std::make_unique<PhysBody_B2D>(desc);
 			break;
 		default:
 			DFS_ASSERT_MSG(false, "Tried to create a physics body with an unsuported API!");

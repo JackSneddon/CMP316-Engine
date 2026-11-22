@@ -4,10 +4,7 @@
 
 namespace Defenestrate
 {
-	struct PhysBodyDescription
-	{
-		PhysBody::BodyType bodyType;
-	};
+	struct PhysBodyDescription; // forward decl
 
 	class PhysBody
 	{
@@ -43,18 +40,18 @@ namespace Defenestrate
 
 		virtual void AddTorque(const float& t) = 0;
 
-		virtual float GetMass() = 0;
+		virtual float GetMass() const = 0;
 		virtual void SetMass(const float& m) = 0;
 
-		virtual float2 GetSimPosition() = 0;
+		virtual float2 GetSimPosition() const = 0;
 		virtual void SetSimPosition(const float2& p) = 0;
 
-		virtual float GetSimRotation() = 0;
+		virtual float GetSimRotation() const = 0;
 		virtual void SetSimRotation(const float& r) = 0;
 
 		virtual void SetContactEventsEnabled(bool enabled) = 0;
 
-		virtual BodyType GetType() = 0;
+		virtual BodyType GetType() const = 0;
 		virtual void SetType(const BodyType& type) = 0;
 
 
@@ -63,4 +60,8 @@ namespace Defenestrate
 	};
 	using OwnedPhysBody = std::unique_ptr<PhysBody>;
 
+	struct PhysBodyDescription
+	{
+		PhysBody::BodyType bodyType;
+	};
 }
