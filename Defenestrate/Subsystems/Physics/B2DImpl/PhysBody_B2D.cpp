@@ -23,79 +23,158 @@ namespace Defenestrate
 	}
 	float PhysBody_B2D::GetAngularDamping() const
 	{
-		return 0.0f;
+		return body.GetAngularDamping();
 	}
 	void PhysBody_B2D::SetAngularDamping(const float& ad)
 	{
+		body.SetAngularDamping(ad);
 	}
 	float PhysBody_B2D::GetLinearDamping() const
 	{
-		return 0.0f;
+		return body.GetLinearDamping();
 	}
-	void PhysBody_B2D::SetLinearDamping(const float& ld) const
+	void PhysBody_B2D::SetLinearDamping(const float& ld)
 	{
+		body.SetLinearDamping(ld);
 	}
 	float PhysBody_B2D::GetAngularVelocity() const
 	{
-		return 0.0f;
+		return body.GetAngularVelocity();
 	}
 	void PhysBody_B2D::SetAngularVelocity(const float& av)
 	{
+		body.SetAngularVelocity(av);
 	}
 	float2 PhysBody_B2D::GetVelocity() const
 	{
-		return float2();
+		auto v = body.GetLinearVelocity();
+		return { v.x,v.y };
 	}
 	void PhysBody_B2D::SetVelocity(const float2& v)
 	{
+		body.SetLinearVelocity({ v.x,v.y });
 	}
 	void PhysBody_B2D::AddImpulseAngular(const float& i)
 	{
+		body.ApplyAngularImpulse(i, true);
 	}
 	void PhysBody_B2D::AddImpulse(const float2& i)
 	{
+		body.ApplyLinearImpulseToCenter({ i.x,i.y }, true);
 	}
-	void PhysBody_B2D::AddImpulse(const float2& i, const float& relPos)
+	void PhysBody_B2D::AddImpulse(const float2& i, const float2& relPos)
 	{
+		body.ApplyLinearImpulse({ i.x,i.y }, { relPos.x, relPos.y }, true);
 	}
 	void PhysBody_B2D::AddForce(const float2& f)
 	{
+		body.ApplyForceToCenter({ f.x,f.y }, true);
 	}
-	void PhysBody_B2D::AddForce(const float2& f, const float& relPos)
+	void PhysBody_B2D::AddForce(const float2& f, const float2& relPos)
 	{
+		body.ApplyForce({ f.x,f.y }, { relPos.x,relPos.y }, true);
 	}
 	void PhysBody_B2D::AddTorque(const float& t)
 	{
+		body.ApplyTorque(t, true);
 	}
 	float PhysBody_B2D::GetMass() const
 	{
-		return 0.0f;
+		return body.GetMass();
 	}
 	void PhysBody_B2D::SetMass(const float& m)
 	{
+		auto md = body.GetMassData();
+		md.mass = m;
+		body.SetMassData(md);
 	}
 	float2 PhysBody_B2D::GetSimPosition() const
 	{
-		return float2();
+		auto p = body.GetPosition();
+		return { p.x,p.y };
 	}
-	void PhysBody_B2D::SetSimPosition(const float2& p)
+	void PhysBody_B2D::SetSimPosition(const float2& p, const bool& asForce)
 	{
+		auto t = body.GetTransform();
+		t.p = { p.x,p.y };
+		if (asForce)
+		{
+			body.SetTargetTransform(t, PhysicsSystem::GetTimestep(), true);
+			return;
+		}
+
+		body.SetTransform(t.p, t.q);
 	}
 	float PhysBody_B2D::GetSimRotation() const
 	{
-		return 0.0f;
+		return b2Rot_GetAngle(body.GetRotation());
 	}
-	void PhysBody_B2D::SetSimRotation(const float& r)
+	void PhysBody_B2D::SetSimRotation(const float& r, const bool& asForce)
 	{
+		auto t = body.GetTransform();
+		t.q = b2Rot(r);
+		if (asForce)
+		{
+			body.SetTargetTransform(t, PhysicsSystem::GetTimestep(), true);
+			return;
+		}
+
+		body.SetTransform(t.p, t.q);
 	}
 	void PhysBody_B2D::SetContactEventsEnabled(bool enabled)
 	{
+		body.EnableContactEvents(enabled);
+		body.EnableHitEvents(enabled);
+		eventsEnabled = enabled;
 	}
 	PhysBody::BodyType PhysBody_B2D::GetType() const
 	{
-		return BodyType();
+		switch (body.GetType())
+		{
+		case b2_staticBody: return PhysBody::STATIC;
+		case b2_kinematicBody: return PhysBody::KINEMATIC;
+		case b2_dynamicBody: return PhysBody::DYNAMIC;
+		default : return PhysBody::STATIC;
+		}
 	}
 	void PhysBody_B2D::SetType(const BodyType& type)
 	{
+		switch(type)
+		{
+		case STATIC: return body.SetType(b2_staticBody); break;
+		case KINEMATIC: return body.SetType(b2_kinematicBody); break;
+		case DYNAMIC: return body.SetType(b2_dynamicBody); break;
+		}
+	}
+	void PhysBody_B2D::AddColider(const PhysCollider& col)
+	{
+		b2::Shape::Params p = {};
+		p.isSensor = col.isTrigger;
+		p.enableContactEvents = !col.isTrigger && eventsEnabled;
+		p.enableHitEvents = !col.isTrigger && eventsEnabled;
+		p.enableSensorEvents = col.isTrigger && eventsEnabled;
+		
+		switch (col.shape)
+		{
+		case PhysCollider::RECT:
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2MakeBox(col.dimensions.widthHeight.x * .5f, col.dimensions.widthHeight.y * .5f))] = col;
+			break;
+		case PhysCollider::CIRCLE:
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Circle{ .center = b2Vec2_zero, .radius = col.dimensions.radius })] = col;
+			break;
+		case PhysCollider::CAPSULSE:
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Capsule{ .center1 = {col.dimensions.centre1.x, col.dimensions.centre1.y}, .center2 = {col.dimensions.centre2.x, col.dimensions.centre2.y}, .radius = col.dimensions.radius })] = col;
+			break;
+		}
+	}
+	std::vector<PhysCollider> PhysBody_B2D::GetColliders() const
+	{
+		std::vector<PhysCollider> cols;
+		cols.reserve(colliders.size());
+		for (auto& [bCol, col] : colliders)
+		{
+			cols.push_back(col);
+		}
+		return cols;
 	}
 }

@@ -27,7 +27,9 @@ namespace Defenestrate
 		static API GetAPI() { return api; };
 		static std::shared_ptr<PhysicsSystem> Create();
 
-	private:
+		static float GetTimestep() { return timeStep; };
+	protected:
+		static inline float timeStep = 0.f;
 		static bool apiSet;
 		static API api;
 	};

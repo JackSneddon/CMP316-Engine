@@ -17,7 +17,7 @@ namespace Defenestrate
 		virtual void SetAngularDamping(const float& ad) final override;
 
 		virtual float GetLinearDamping() const final override;
-		virtual void SetLinearDamping(const float& ld) const final override;
+		virtual void SetLinearDamping(const float& ld) final override;
 
 		virtual float GetAngularVelocity() const final override;
 		virtual void SetAngularVelocity(const float& av) final override;
@@ -27,10 +27,10 @@ namespace Defenestrate
 
 		virtual void AddImpulseAngular(const float& i) final override;
 		virtual void AddImpulse(const float2& i) final override;
-		virtual void AddImpulse(const float2& i, const float& relPos) final override;
+		virtual void AddImpulse(const float2& i, const float2& relPos) final override;
 
 		virtual void AddForce(const float2& f) final override;
-		virtual void AddForce(const float2& f, const float& relPos) final override;
+		virtual void AddForce(const float2& f, const float2& relPos) final override;
 
 		virtual void AddTorque(const float& t) final override;
 
@@ -38,18 +38,22 @@ namespace Defenestrate
 		virtual void SetMass(const float& m) final override;
 
 		virtual float2 GetSimPosition() const final override;
-		virtual void SetSimPosition(const float2& p) final override;
+		virtual void SetSimPosition(const float2& p, const bool& asForce = false) final override;
 
 		virtual float GetSimRotation() const final override;
-		virtual void SetSimRotation(const float& r) final override;
+		virtual void SetSimRotation(const float& r, const bool& asForce = false) final override;
 
 		virtual void SetContactEventsEnabled(bool enabled) final override;
 
 		virtual BodyType GetType() const final override;
 		virtual void SetType(const BodyType& type) final override;
 
+		virtual void AddColider(const PhysCollider& col) final override;
+		virtual std::vector<PhysCollider> GetColliders() const final override;
 	protected:
 		std::shared_ptr<PhysicsSystem_B2D> phys;
 		b2::Body body;
+		std::unordered_map<b2::ShapeRef, PhysCollider> colliders;
+		bool eventsEnabled = false;
 	};
 }

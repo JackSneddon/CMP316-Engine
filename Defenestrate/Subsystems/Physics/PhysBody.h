@@ -1,6 +1,7 @@
 #pragma once
 #include <Defenestrate/common.h>
 #include <Defenestrate/types.h>
+#include <unordered_map>
 
 namespace Defenestrate
 {
@@ -15,7 +16,20 @@ namespace Defenestrate
 			CAPSULSE = 2,
 		};
 		Shape shape;
-		uint2 dimensions;
+		union dimensions
+		{
+			// rect
+			float2 widthHeight;
+			// capsule
+			float2 centre1;
+			//capsile
+			float2 centre2;
+			// capsule/circle
+			float radius;
+
+			float _RESERVE_[5];
+		} dimensions;
+		bool isTrigger;
 	};
 
 	class PhysBody
@@ -35,7 +49,7 @@ namespace Defenestrate
 		virtual void SetAngularDamping(const float& ad) = 0;
 
 		virtual float GetLinearDamping() const = 0;
-		virtual void SetLinearDamping(const float& ld) const = 0;
+		virtual void SetLinearDamping(const float& ld) = 0;
 
 		virtual float GetAngularVelocity() const = 0;
 		virtual void SetAngularVelocity(const float& av) = 0;
@@ -45,10 +59,10 @@ namespace Defenestrate
 
 		virtual void AddImpulseAngular(const float& i) = 0;
 		virtual void AddImpulse(const float2& i) = 0;
-		virtual void AddImpulse(const float2& i, const float& relPos) = 0;
+		virtual void AddImpulse(const float2& i, const float2& relPos) = 0;
 
 		virtual void AddForce(const float2& f) = 0;
-		virtual void AddForce(const float2& f, const float& relPos) = 0;
+		virtual void AddForce(const float2& f, const float2& relPos) = 0;
 
 		virtual void AddTorque(const float& t) = 0;
 
@@ -56,17 +70,18 @@ namespace Defenestrate
 		virtual void SetMass(const float& m) = 0;
 
 		virtual float2 GetSimPosition() const = 0;
-		virtual void SetSimPosition(const float2& p) = 0;
+		virtual void SetSimPosition(const float2& p, const bool& asForce = false) = 0;
 
 		virtual float GetSimRotation() const = 0;
-		virtual void SetSimRotation(const float& r) = 0;
+		virtual void SetSimRotation(const float& r, const bool& asForce = false) = 0;
 
 		virtual void SetContactEventsEnabled(bool enabled) = 0;
 
 		virtual BodyType GetType() const = 0;
 		virtual void SetType(const BodyType& type) = 0;
 
-
+		virtual void AddColider(const PhysCollider& col) = 0;
+		virtual std::vector<PhysCollider> GetColliders() const = 0;
 	public:
 		static OwnedPhysBody MakeBody(const PhysBodyDescription& desc);
 	};

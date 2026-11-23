@@ -18,6 +18,8 @@ namespace Defenestrate
 
 		staticDefaults.type = b2_staticBody;
 		staticDefaults.enableContactRecycling = true;
+
+		PhysicsSystem::timeStep = conf.physicsTimestep;
 	}
 
 	void PhysicsSystem_B2D::ShutDown()
