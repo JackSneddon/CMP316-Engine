@@ -53,7 +53,9 @@ namespace Defenestrate
 	protected:
 		std::shared_ptr<PhysicsSystem_B2D> phys;
 		b2::Body body;
-		std::unordered_map<b2::ShapeRef, PhysCollider> colliders;
 		bool eventsEnabled = false;
+
+		struct ShapeComparator { bool operator()(const b2::ShapeRef& a, const b2::ShapeRef& b) const { return a.Handle().index1 < b.Handle().index1; } };
+		std::map<b2::ShapeRef, PhysCollider, ShapeComparator> colliders;
 	};
 }

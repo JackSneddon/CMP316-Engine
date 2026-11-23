@@ -6,7 +6,7 @@
 namespace Defenestrate
 {
 
-	void SceneSerializer::SerializeScene(Scene* scene, const std::string& name)
+	std::vector<std::byte> SceneSerializer::SerializeScene(Scene* scene, const std::string& name)
 	{
 		// create scene header
 		SceneHeader head = {};
@@ -66,7 +66,7 @@ namespace Defenestrate
 		head.numEntities = eDefs.size();
 
 		// write all this to a file
-		std::ofstream out("Resources/Scenes/" + name + ".scene", std::ios::binary);
+		std::ofstream out("SceneOutput_COPY_TO_RESOURCES/" + name + ".scene", std::ios::binary);
 		DFS_ASSERT_MSG(out.is_open(), "Failed to open scene file");
 		
 		// write header
@@ -96,6 +96,22 @@ namespace Defenestrate
 				out.write(reinterpret_cast<const char*>(data.data()), data.size() * sizeof(std::byte));
 			}
 		}
+		out.close();
+
+		// read in the file to return
+		std::ifstream fstream("SceneOutput_COPY_TO_RESOURCES/" + name + ".scene", std::ios::binary | std::ios::ate);
+		DFS_ASSERT_MSG(fstream.is_open(), "Failed to open scene file");
+
+		// read data directly from file into data buffer
+		std::vector<std::byte> blob;
+		blob.resize(fstream.tellg());
+
+		fstream.seekg(0);
+		fstream.read(reinterpret_cast<char*>(blob.data()), blob.size());
+
+		fstream.close();
+
+		return blob;
 	}
 
 	void SceneSerializer::DeserializeScene(std::vector<std::byte>&& blob, Scene* scene)

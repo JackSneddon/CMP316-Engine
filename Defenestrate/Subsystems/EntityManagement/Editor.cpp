@@ -1,11 +1,23 @@
-#include "Editor.h"
+﻿#include "Editor.h"
 #include <Defenestrate/Subsystems/GUI/GUI.h>
 #include <Defenestrate/Core/Core.h>
 
 namespace Defenestrate
 {
+
+	void Editor::OnBegin()
+	{
+		blobBeforePlay = std::move(serializer->SerializeScene(BehaviorBase::scene, "TEMP_DO_NOT_TOUCH"));
+		platform = Core::serviceLocator.Get<Platform>();
+	}
+
 	void Editor::DrawEditorUI()
 	{
+		// colours
+		ImColor clickableButton = ImGui::GetStyle().Colors[ImGuiCol_CheckMark];
+		ImColor unclickableButton = ImGui::GetStyle().Colors[ImGuiCol_ButtonHovered];
+
+
 		inspectorGroups.clear();
 		auto* scene = BehaviorBase::scene;
 
@@ -21,6 +33,7 @@ namespace Defenestrate
 
 
 		// display all the behaviours under each entity
+		ImGui::Begin("Entities");
 		for (auto& [entity, behaviours] : inspectorGroups)
 		{
 
@@ -126,7 +139,9 @@ namespace Defenestrate
 				}
 			}
 		}
+		ImGui::End();
 
+		ImGui::Begin("Scene save/load");
 		static char name[128] = "";
 		ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
 		if (ImGui::Button("Save scene"))
@@ -142,5 +157,52 @@ namespace Defenestrate
 			
 			serializer->DeserializeScene(vfs->ReadFile(path), BehaviorBase::scene);
 		}
+		ImGui::End();
+
+		ImGui::Begin("Play controller");
+
+		ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(clickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(clickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(clickableButton));
+		if (ImGui::Button(live ? "#" : ">", {25,25}))
+		{
+			if (live) // was live, now not
+			{
+				StopPlay();
+			}
+			else // was not live, now play
+			{
+				StartPlay();
+			}
+		}
+		ImGui::SameLine();
+		ImGui::PopStyleColor(3);
+		ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(!paused ? clickableButton : unclickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(!paused ? clickableButton : unclickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(!paused ? clickableButton : unclickableButton));
+		if (ImGui::Button("||",{ 25,25 }))
+		{
+			paused ^= true;
+		}
+		ImGui::PopStyleColor(3);
+		ImGui::Text("FPS: %f", platform->GetFPS());
+		ImGui::End();
+	}
+
+	void Editor::StartPlay()
+	{
+		paused = false;
+		live = true;
+		blobBeforePlay = std::move(serializer->SerializeScene(BehaviorBase::scene, "TEMP_DO_NOT_TOUCH"));
+		BehaviorBase::scene->OnStart();
+	}
+
+	void Editor::StopPlay()
+	{
+		paused = true;
+		live = false;
+		BehaviorBase::scene->OnExit(); 
+		serializer->DeserializeScene(std::move(blobBeforePlay), BehaviorBase::scene);
+		BehaviorBase::scene->OnTick(0.f); // give the scene ooooneeee tick, as a treat
 	}
 }

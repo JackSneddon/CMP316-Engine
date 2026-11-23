@@ -83,7 +83,7 @@ namespace Defenestrate
 		/// </summary>
 		/// <param name="scene">Scene to serialize</param>
 		/// <param name="name">Scene name</param>
-		void SerializeScene(Scene* scene, const std::string& name = "Default");
+		std::vector<std::byte> SerializeScene(Scene* scene, const std::string& name = "Default");
 		/// <summary>
 		/// Create a scene from a .SCENE file.
 		/// Expects all behaviours to be already registered on the scene.

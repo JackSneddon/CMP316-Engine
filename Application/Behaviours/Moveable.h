@@ -33,7 +33,7 @@ public:
 		d.z = 0.f;
 		d.x = input->IsDown(Defenestrate::Key::A) ? -1.f : input->IsDown(Defenestrate::Key::D) ? 1.f : 0.f;
 		d.y = input->IsDown(Defenestrate::Key::S) ? -1.f : input->IsDown(Defenestrate::Key::W) ? 1.f : 0.f;
-		d *= dt * 0.5f;
+		d *= dt * speed;
 		
 		transform().LocalTranslation() += d;
 	}
@@ -41,6 +41,7 @@ public:
 	void OnDrawEditor() override
 	{
 		ImGui::Checkbox("Follow mouse?", &followMouse);
+		ImGui::InputFloat("Speed", &speed);
 	}
 
 public:
@@ -56,12 +57,14 @@ private:
 	std::shared_ptr < Defenestrate::Input > input;
 	std::shared_ptr < Defenestrate::Platform > platform;
 	bool followMouse = false;
+	float speed = 1.f;
 
 public: // serialiation
 	std::vector<std::byte> Serialize() override
 	{
 		std::vector<std::byte> data;
 		Defenestrate::SceneSerializer::Insert(&followMouse, sizeof(followMouse), data);
+		Defenestrate::SceneSerializer::Insert(&speed, sizeof(speed), data);
 		return data;
 	}
 
@@ -69,6 +72,7 @@ public: // serialiation
 	{
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
 		Defenestrate::SceneSerializer::ReadFrom(&followMouse, sizeof(followMouse), data);
+		Defenestrate::SceneSerializer::ReadFrom(&speed, sizeof(speed), data);
 
 	}
 
