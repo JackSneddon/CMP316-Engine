@@ -30,7 +30,7 @@ public:
 
 			auto t = transform().Translation();
 			body->SetSimPosition({ t.x,t.y }, bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
-			body->SetSimRotation(transform().LocalEulerZ(), bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
+			//body->SetSimRotation(transform().LocalEulerZ(), bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
 		}
 		else if(bodDesc.bodyType != Defenestrate::PhysBody::STATIC)
 		{

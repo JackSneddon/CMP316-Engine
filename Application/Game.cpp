@@ -10,6 +10,7 @@ void Game::StartApp()
 	App::StartApp();
 	srand(time(0));
 
+	physics = Defenestrate::Core::serviceLocator.Get< Defenestrate::PhysicsSystem>();
 
 
 	Defenestrate::InputLayoutDescription shaderLayout = {};
@@ -27,7 +28,7 @@ void Game::StartApp()
 
 
 	// create a swap chain for each window
-	auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
+	platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 	uint2 monitorDim = platform->GetDesktopSize();
 
 	// create offscreen buffer
@@ -139,6 +140,7 @@ void Game::OnWindowMoved()
 void Game::OnPhysicsTick(const float& ft)
 {
 	if (config.isEditor && editor.DenyUpdates()) return;
+	physics->Step(platform->GetFixedTimestep());
 	scene.OnPhysicsTick(ft);
 }
 

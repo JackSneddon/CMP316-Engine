@@ -42,4 +42,7 @@ private:
 
 	Defenestrate::Editor editor;
 	Defenestrate::SceneSerializer serializer;
+
+	std::shared_ptr<Defenestrate::Platform> platform;
+	std::shared_ptr<Defenestrate::PhysicsSystem> physics;
 };
