@@ -153,12 +153,12 @@ namespace Defenestrate
 		p.enableContactEvents = !col.isTrigger && eventsEnabled;
 		p.enableHitEvents = !col.isTrigger && eventsEnabled;
 		p.enableSensorEvents = col.isTrigger && eventsEnabled;
-		p.updateBodyMass = false;
+		
 
 		switch (col.shape)
 		{
 		case PhysCollider::RECT:
-			colliders[body.CreateShape(b2::DestroyWithParent, p, b2MakeOffsetBox(col.dimensions.widthHeight.x * .5f, col.dimensions.widthHeight.y * .5f, { relPos.x, relPos.y }, {}))] = col;
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2MakeOffsetBox(col.dimensions.widthHeight.x * .5f, col.dimensions.widthHeight.y * .5f, { relPos.x, relPos.y }, b2Rot_identity))] = col;
 			break;
 		case PhysCollider::CIRCLE:
 			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Circle{ .center = {relPos.x, relPos.y}, .radius = col.dimensions.radius})] = col;
