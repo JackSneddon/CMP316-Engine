@@ -64,6 +64,7 @@ void Game::StartApp()
 	scene.MakeBucket<WindowRep>();
 	scene.MakeBucket<Moveable>();
 	scene.MakeBucket<Camera>();
+	scene.MakeBucket<PhysicsBody>();
 
 	// reigster editor adders
 	if (config.isEditor)
@@ -92,6 +93,10 @@ void Game::StartApp()
 			auto w = scene->AddBehaviour<Camera>(e);
 			w().OnLoad();
 			});
+		editor.RegisterBehaviourAdder<PhysicsBody>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
+			auto b = scene->AddBehaviour<PhysicsBody>(e);
+			b().OnLoad();
+			});
 	}
 
 	// regiseter (de)serializers
@@ -105,6 +110,8 @@ void Game::StartApp()
 	serializer.RegisterBehaviourDeSerializer<WindowRep>();
 	serializer.RegisterBehaviourSerializer<Camera>();
 	serializer.RegisterBehaviourDeSerializer<Camera>();
+	serializer.RegisterBehaviourSerializer<PhysicsBody>();
+	serializer.RegisterBehaviourDeSerializer<PhysicsBody>();
 
 	CreateInstances();
 

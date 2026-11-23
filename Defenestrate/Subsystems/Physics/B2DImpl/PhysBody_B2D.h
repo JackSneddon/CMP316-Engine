@@ -48,7 +48,7 @@ namespace Defenestrate
 		virtual BodyType GetType() const final override;
 		virtual void SetType(const BodyType& type) final override;
 
-		virtual void AddColider(const PhysCollider& col) final override;
+		virtual void AddColider(const PhysCollider& col, const float2& relPos) final override;
 		virtual std::vector<PhysCollider> GetColliders() const final override;
 	protected:
 		std::shared_ptr<PhysicsSystem_B2D> phys;

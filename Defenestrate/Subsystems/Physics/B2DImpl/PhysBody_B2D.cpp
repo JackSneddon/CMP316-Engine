@@ -146,7 +146,7 @@ namespace Defenestrate
 		case DYNAMIC: return body.SetType(b2_dynamicBody); break;
 		}
 	}
-	void PhysBody_B2D::AddColider(const PhysCollider& col)
+	void PhysBody_B2D::AddColider(const PhysCollider& col, const float2& relPos)
 	{
 		b2::Shape::Params p = {};
 		p.isSensor = col.isTrigger;
@@ -157,13 +157,13 @@ namespace Defenestrate
 		switch (col.shape)
 		{
 		case PhysCollider::RECT:
-			colliders[body.CreateShape(b2::DestroyWithParent, p, b2MakeBox(col.dimensions.widthHeight.x * .5f, col.dimensions.widthHeight.y * .5f))] = col;
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2MakeOffsetBox(col.dimensions.widthHeight.x * .5f, col.dimensions.widthHeight.y * .5f, { relPos.x, relPos.y }, {}))] = col;
 			break;
 		case PhysCollider::CIRCLE:
-			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Circle{ .center = b2Vec2_zero, .radius = col.dimensions.radius })] = col;
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Circle{ .center = {relPos.x, relPos.y}, .radius = col.dimensions.radius})] = col;
 			break;
 		case PhysCollider::CAPSULSE:
-			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Capsule{ .center1 = {col.dimensions.centre1.x, col.dimensions.centre1.y}, .center2 = {col.dimensions.centre2.x, col.dimensions.centre2.y}, .radius = col.dimensions.radius })] = col;
+			colliders[body.CreateShape(b2::DestroyWithParent, p, b2Capsule{ .center1 = {col.dimensions.centre1.x + relPos.x, col.dimensions.centre1.y + relPos.y}, .center2 = {col.dimensions.centre2.x + relPos.x, col.dimensions.centre2.y + relPos.y}, .radius = col.dimensions.radius })] = col;
 			break;
 		}
 	}

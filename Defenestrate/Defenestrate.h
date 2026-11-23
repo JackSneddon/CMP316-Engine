@@ -16,6 +16,7 @@
 #include "Defenestrate/Subsystems/GUI/GUI.h"
 #include "Defenestrate/Subsystems/Input/Input.h"
 #include "Defenestrate/Subsystems/Renderer/Renderer.h"
+#include "Defenestrate/Subsystems/Physics/PhysBody.h"
 #include "Defenestrate/Subsystems/EntityManagement/Tub.h"
 #include "Defenestrate/Subsystems/Physics/PhysicsSystem.h"
 #include "Defenestrate/Subsystems/EntityManagement/Scene.h"

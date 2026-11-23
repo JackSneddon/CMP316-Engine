@@ -65,6 +65,7 @@ namespace Defenestrate
 		while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
 		{
 			app->OnPhysicsTick(platform->GetFixedTimestep());
+			physics->Step(platform->GetFixedTimestep());
 		}
 		app->OnRender();
 
