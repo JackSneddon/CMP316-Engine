@@ -153,7 +153,8 @@ namespace Defenestrate
 		p.enableContactEvents = !col.isTrigger && eventsEnabled;
 		p.enableHitEvents = !col.isTrigger && eventsEnabled;
 		p.enableSensorEvents = col.isTrigger && eventsEnabled;
-		
+		p.updateBodyMass = false;
+
 		switch (col.shape)
 		{
 		case PhysCollider::RECT:

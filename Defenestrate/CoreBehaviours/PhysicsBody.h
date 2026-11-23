@@ -55,6 +55,9 @@ public:
 			return;
 		}
 
+		float m = GetMass();
+		if (ImGui::InputFloat("Mass", &m)) { SetMass(m); };
+
 		if (ImGui::Button("Add box"))
 		{
 			Defenestrate::PhysCollider bc = {
@@ -88,7 +91,7 @@ public:
 
 	void AddTorque(const float& t) { body->AddTorque(t); };
 
-	float GetMass() const { body->GetMass(); };
+	float GetMass() const { return body->GetMass(); };
 	void SetMass(const float& m) { body->SetMass(m); };
 
 	void SetContactEventsEnabled(bool enabled) { body->SetContactEventsEnabled(enabled); };

@@ -9,6 +9,7 @@ namespace Defenestrate
 
 		b2::World::Params wp = {};
 		world = { wp };
+		world.SetGravity({ 0.f, -9.8f });
 
 		dynamicDefaults.type = b2_dynamicBody;
 		dynamicDefaults.enableContactRecycling = false;
