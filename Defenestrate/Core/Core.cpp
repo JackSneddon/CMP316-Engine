@@ -5,6 +5,7 @@
 #include "Defenestrate/Subsystems/Renderer/RenderCommand.h"
 #include "Defenestrate/Subsystems/ResourceManager/TextureSubManager.h"
 #include "Defenestrate/Subsystems/ResourceManager/ShaderBlobSubManager.h"
+#include "Defenestrate/Subsystems/Physics/B2DImpl/PhysicsSystem_B2D.h"
 Defenestrate::ServiceLocator Defenestrate::Core::serviceLocator = {};
 
 
@@ -103,12 +104,14 @@ namespace Defenestrate
 		Platform::SetOS(Platform::OS::Windows);
 		RendererBackend::SetAPI(RendererBackend::API::DX12);
 #endif // _WIN32
+		PhysicsSystem::SetAPI(PhysicsSystem::API::Box2D);
 
 		platform = Platform::CreatePlatform();
 		gui = std::make_shared<GUI>();
 		input = std::make_shared<Input>();
 		auto renderBackend = RendererBackend::Create();
 		resourceManager = std::make_shared<ResourceManager>();
+		physics = PhysicsSystem::Create();
 
 		// INIT ALL SYSTEMS HERE
 		//platform
@@ -132,6 +135,8 @@ namespace Defenestrate
 		resourceManager->Init(); resourceManager->MountSHARD(app->GetConfig().SHARDFile);
 		serviceLocator.Register<ResourceManager>(resourceManager);
 
+		physics->Init(app->GetConfig());
+		serviceLocator.Register<PhysicsSystem>(physics);
 
 		// CREATE ALL SUB-MANAGERS FOR RESOURCE MANAGER HERE
 		resourceManager->RegisterSubManager<TextureSubManager, Texture>(TextureSubManager::CreateManager());
@@ -146,6 +151,7 @@ namespace Defenestrate
 		DFS_INFO("Core shutting down...");
 
 		// shut down systems in reverse order of init
+		physics->ShutDown();
 		resourceManager->ShutDown();
 		RenderCommand::ShutDown();
 		input->Shutdown();
