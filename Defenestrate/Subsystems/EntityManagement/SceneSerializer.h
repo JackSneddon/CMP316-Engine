@@ -29,7 +29,9 @@ namespace Defenestrate
 		{// entity ID is not listed, entities are written to / read from in order 0 -> ...
 			// size of this entities behaviour data in bytes
 			uint32_t mySize;
-			//string name of the entity
+			// id of the entity from its original hasher
+			uint64_t id;
+			// string name of the entity
 			char name[MAX_ENTITY_NAME_LENGTH];
 
 			/// <summary>

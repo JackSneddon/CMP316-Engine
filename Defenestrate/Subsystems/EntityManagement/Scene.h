@@ -192,6 +192,29 @@ namespace Defenestrate
 		}
 
 		/// <summary>
+		/// Spawns an entity with given behaviours
+		/// </summary>
+		/// <typeparam name="...T">Behaviours to add.</typeparam>
+		/// <param name="name">Name of entity.</param>
+		/// <param name="forceID">Forced ID to use instead of hashed name.</param>
+		/// <returns>Entity handle and tuple of behaviour handles</returns>
+		template<typename... T>
+		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntity(std::string name, size_t forceID)
+		{
+			Entity e = {};
+			if (name.length() > MAX_ENTITY_NAME_LENGTH)
+			{
+				auto old = name;
+				name = old.substr(0, MAX_ENTITY_NAME_LENGTH);
+				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old, name);
+			}
+			e.id = forceID;
+			entities[e] = name;
+
+			return std::make_pair(e, AddBehaviours<T...>(e));
+		}
+
+		/// <summary>
 		/// Spawns a copy of an entity.
 		/// </summary>
 		/// <typeparam name="...T">Behaviours to get handles for from copy.</typeparam>
