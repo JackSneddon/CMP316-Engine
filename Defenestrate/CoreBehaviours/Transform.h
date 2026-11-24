@@ -52,7 +52,7 @@ public:
 		if (ImGui::InputInt("Parent: ", &o)) parent.owner = o;
 
 		changed |= rotated;
-		dirty |= true;
+		if (changed) SetDirty();
 	}
 
 public:
@@ -91,20 +91,20 @@ public:
 	const float3& LocalTranslation() const { return translation; }
 	const float3& LocalScale() const { return scale; }
 	const glm::quat& LocalRotation() const { return rotation; }
-	float3& LocalTranslation() { dirty = true; return translation; }
-	float3& LocalScale() { dirty = true; return scale; }
-	glm::quat& LocalRotation() { dirty = true; return rotation; }
+	float3& LocalTranslation() { SetDirty(); return translation; }
+	float3& LocalScale() { SetDirty(); return scale; }
+	glm::quat& LocalRotation() { SetDirty(); return rotation; }
 
 	float3 Forward() const { return Rotation() * float3(0.f, 0.f, 1.f); };
 	float3 Right() const { return Rotation() * float3(1.f, 0.f, 0.f); };
 	float3 Up() const { return Rotation() * float3(0.f, 1.f, 0.f); };
 
 	// world setters
-	void SetWorldTranslation(const float3& t) { dirty = true; auto t4 = parent ? glm::inverse(parent().Matrix()) * float4(t, 1.f) : t; translation = float3(t4.x, t4.y, t4.z); };
+	void SetWorldTranslation(const float3& t) { SetDirty(); auto t4 = parent ? glm::inverse(parent().Matrix()) * float4(t, 1.f) : t; translation = float3(t4.x, t4.y, t4.z); };
 
-	void Translate(const float3& delta) { dirty = true; translation += delta; }
+	void Translate(const float3& delta) { SetDirty(); translation += delta; }
 
-	void Rotate(const glm::quat& deltaRot) { dirty = true; rotation *= deltaRot; }
+	void Rotate(const glm::quat& deltaRot) { SetDirty(); rotation *= deltaRot; }
 	void Rotate(const float3& eulerDeltas) { Rotate(glm::quat(eulerDeltas)); }
 
 	float LocalEulerX() const { return glm::eulerAngles(rotation).x; }
@@ -116,10 +116,10 @@ public:
 	void SetEulerY(float y) { SetEulerAngles(LocalEulerX(), y, LocalEulerZ()); }
 	void SetEulerZ(float z) { SetEulerAngles(LocalEulerX(), LocalEulerY(), z); }
 
-	void SetEulerAngles(float x, float y, float z) { dirty = true; rotation = glm::quat(float3(x, y, z)); }
+	void SetEulerAngles(float x, float y, float z) { SetDirty(); rotation = glm::quat(float3(x, y, z)); }
 	void SetEulerAngles(float3 angles) { SetEulerAngles(angles.x, angles.y, angles.z); }
 
-	void SetParent(Behaviour<Transform> p) { dirty = true; parent = p; }
+	void SetParent(Behaviour<Transform> p) { SetDirty(); parent = p; }
 	Behaviour<Transform> GetParent() { return parent; }
 private:
 	void MakeMatrix() const
@@ -130,6 +130,12 @@ private:
 			transform = glm::translate(translation) * glm::toMat4(rotation) * glm::scale(scale);
 		}
 	}
+
+	void SetDirty() const
+	{
+		dirty = true;
+		OnDirtied();
+	}
 private:
 	mutable Behaviour<Transform> parent;
 
@@ -139,6 +145,8 @@ private:
 
 	mutable matrix transform;
 	mutable bool dirty = false;
+public:	
+	mutable Defenestrate::Event<> OnDirtied;
 public: // serialiation
 	std::vector<std::byte> Serialize() override
 	{

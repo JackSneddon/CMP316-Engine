@@ -14,11 +14,13 @@ public:
 	{
 		transform = scene->GetBehaviour<Transform>(entity);
 		phys = Defenestrate::Core::serviceLocator.Get<Defenestrate::PhysicsSystem>();
+
 	}
 
 	void OnStart() override
 	{
 		if(!body) body = Defenestrate::PhysBody::MakeBody(bodDesc); 
+		transform().OnDirtied.Subscribe([this]() {this->transformUpdated = true;});
 
 		auto t = transform().Translation();
 		body->SetSimPosition({ t.x,t.y }, false);
@@ -29,10 +31,10 @@ public:
 
 	void OnPhysicsTick(const float& step) override
 	{
-		if (prevTransform != transform().Matrix()) // if transform moved, move body to that position
+		if (transformUpdated) // if transform moved, move body to that position
 		{
-			body->SetVelocity({});
-			body->SetAngularVelocity(0.f);
+			/*body->SetVelocity({});
+			body->SetAngularVelocity(0.f);*/
 
 			auto t = transform().Translation();
 			body->SetSimPosition({ t.x,t.y }, bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
@@ -44,7 +46,8 @@ public:
 			transform().SetWorldTranslation({sp.x,sp.y,transform().Translation().z});
 			transform().SetEulerZ(body->GetSimRotation());
 		}
-		prevTransform = transform().Matrix();
+
+		transformUpdated = false;
 	}
 
 	void OnDrawEditor() override
@@ -109,7 +112,7 @@ public:
 
 private:
 	Behaviour<Transform> transform;
-	matrix prevTransform;
+	bool transformUpdated = false;
 
 	std::shared_ptr<Defenestrate::PhysicsSystem> phys;
 	Defenestrate::OwnedPhysBody body;
