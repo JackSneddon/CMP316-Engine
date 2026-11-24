@@ -18,6 +18,7 @@ public:
 		input->onMouseMoved.Subscribe([&](float2 mp, float2 md) {this->MoveTo(mp, md); });
 
 		transform = scene->GetBehaviour<Transform>(entity);
+		body = scene->GetBehaviour<PhysicsBody>(entity);
 
 		for (auto& [h, b] : scene->GetBucket<Camera>())
 		{
@@ -26,16 +27,15 @@ public:
 		}
 	}
 
-	void OnTick(const float& dt) override
+	void OnPhysicsTick(const float& step) override
 	{
 		if (followMouse) return;
-		float3 d;
-		d.z = 0.f;
+		float2 d;
 		d.x = input->IsDown(Defenestrate::Key::A) ? -1.f : input->IsDown(Defenestrate::Key::D) ? 1.f : 0.f;
 		d.y = input->IsDown(Defenestrate::Key::S) ? -1.f : input->IsDown(Defenestrate::Key::W) ? 1.f : 0.f;
-		d *= dt * speed;
+		d *= speed;
 		
-		transform().LocalTranslation() += d;
+		body().AddForce(d * step);
 	}
 
 	void OnDrawEditor() override
@@ -47,13 +47,15 @@ public:
 public:
 	void MoveTo(float2 mousePos, float2 mousDelta)
 	{
-		if (!followMouse) return;
-		transform().Translation() = float3(platform->DesktopToWorldCoords(mousePos, cam().frameData.view, cam().frameData.projection), 0.f);
+		if (!followMouse || !(input->RightClick())) return;
+		auto dir = glm::normalize(float3(platform->DesktopToWorldCoords(mousePos, cam().frameData.view, cam().frameData.projection), 0.f) - transform().Translation());
+		body().AddForce(dir *speed* 0.2f);
 	}
 
 private:
 	Behaviour<Camera> cam;
 	Behaviour<Transform> transform;
+	Behaviour<PhysicsBody> body;
 	std::shared_ptr < Defenestrate::Input > input;
 	std::shared_ptr < Defenestrate::Platform > platform;
 	bool followMouse = false;

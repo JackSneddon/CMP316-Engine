@@ -259,6 +259,7 @@ void Game::CreateInstances()
 		{
 			auto move = scene.AddBehaviour<Moveable>(entity);
 			auto cam = scene.AddBehaviour<Camera>(entity);
+			auto bod = scene.AddBehaviour<PhysicsBody>(entity);
 		}
 	}
 

@@ -125,10 +125,17 @@ public:
 	{
 		std::vector<std::byte> data;
 		Defenestrate::SceneSerializer::Insert(&bodDesc, sizeof(bodDesc), data);
-		auto cols = GetColliders();
-		uint32_t size = cols.size();
-		Defenestrate::SceneSerializer::Insert(&size, sizeof(size), data);
-		Defenestrate::SceneSerializer::Insert(cols.data(), sizeof(cols[0]) * size, data);
+		if (body)
+		{
+			auto cols = GetColliders();
+			uint32_t size = cols.size();
+			Defenestrate::SceneSerializer::Insert(&size, sizeof(size), data);
+			Defenestrate::SceneSerializer::Insert(cols.data(), sizeof(cols[0]) * size, data);
+		}
+		else {
+			uint32_t size =0;
+			Defenestrate::SceneSerializer::Insert(&size, sizeof(size), data);
+		}
 
 
 		return data;
@@ -147,10 +154,13 @@ public:
 		// retrieve colliders
 		uint32_t size = 0;
 		Defenestrate::SceneSerializer::ReadFrom(&size, sizeof(size), data);
-		std::vector<Defenestrate::PhysCollider> cols; cols.resize(size);
-		Defenestrate::SceneSerializer::ReadFrom(cols.data(), sizeof(cols[0]) * cols.size(), data);
+		if (size > 0)
+		{
+			std::vector<Defenestrate::PhysCollider> cols; cols.resize(size);
+			Defenestrate::SceneSerializer::ReadFrom(cols.data(), sizeof(cols[0]) * cols.size(), data);
 
-		// add colliders to body
-		for (auto& c : cols) { AddColider(c); };
+			// add colliders to body
+			for (auto& c : cols) { AddColider(c); };
+		}
 	}
 };
