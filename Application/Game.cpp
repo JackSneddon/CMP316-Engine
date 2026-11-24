@@ -133,8 +133,8 @@ void Game::CloseApp()
 
 void Game::OnTick(const float& dt)
 {
-	if (config.isEditor && editor.DenyUpdates()) return;
 	scene.RunScheduledLists();
+	if (config.isEditor && editor.DenyUpdates()) return;
 	scene.OnTick(dt);
 }
 

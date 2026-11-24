@@ -17,8 +17,9 @@ namespace Defenestrate
 		void OnBegin();
 		void DrawEditorUI();
 		void DrawEntity(const Entity& entity);
-		void DrawBehaviours(const Entity& entity);
+		void DrawInspector(const Entity& entity);
 		bool DenyReparent(const size_t& ancestor, size_t self);
+
 
 		template<typename T> requires std::derived_from<T, BehaviorBase>
 		void RegisterBehaviourAdder(Adder a)

@@ -69,10 +69,6 @@ namespace Defenestrate
 		// entities left over either don't have parents or don't have transforms
 		for (const Entity& root : roots) DrawEntity(root);
 
-		//for (auto& [entity, behaviours] : inspectorGroups) DrawEntity(entity);
-
-		// listing and modifying behaviours
-		DrawBehaviours(selected);
 
 		// unparent dragged entity
 		ImGui::Selectable("[DROP HERE TO UNPARENT]", false, 0, ImVec2(0.f, 50.f));
@@ -96,7 +92,10 @@ namespace Defenestrate
 				t().SetParent(scene->GetBehaviour<Transform>({ pendingReparent->newParent }));
 			}
 		}
+		pendingReparent = {};
 
+		// listing and modifying behaviours
+		DrawInspector(selected);
 
 		// create new entity
 		if (ImGui::CollapsingHeader("Create new Entity"))
@@ -261,7 +260,7 @@ namespace Defenestrate
 			if (auto it = children.find(entity.id); it != children.end())
 			{
 				//ImGui::SeparatorText("Children");
-				for (const Entity& child : it->second) DrawEntity(child);
+				for (const auto& child : it->second) DrawEntity(child);
 			}
 
 			ImGui::TreePop();
@@ -269,7 +268,7 @@ namespace Defenestrate
 		ImGui::PopID();
 	}
 	
-	void Editor::DrawBehaviours(const Entity& entity)
+	void Editor::DrawInspector(const Entity& entity)
 	{
 		auto* scene = BehaviorBase::scene;
 
@@ -328,6 +327,23 @@ namespace Defenestrate
 				}
 				ImGui::EndCombo();
 			}
+
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.98f, 0.29f, 0.20f, 1.00f));
+			if (ImGui::Button("DELETE ENTITY"))
+			{
+				// reparent all children upwards
+				if (auto it = children.find(entity.id); it != children.end())
+				{
+					auto t = scene->GetBehaviour<Transform>(entity)().GetParent();
+					for (const auto& c : it->second)
+					{
+						scene->GetBehaviour<Transform>(c)().SetParent(t);
+					}
+				}
+				scene->Destroy(entity);
+				selected = { 0 };
+			}
+			ImGui::PopStyleColor();
 		}
 
 		ImGui::End();

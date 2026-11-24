@@ -115,6 +115,10 @@ namespace Defenestrate
 			// remove from entities list
 			entities.erase(entities.begin() + index);
 			*/
+			for (auto& [index,bucket] : tub)
+			{
+				bucket->Remove(entity.id);
+			}
 			entities.erase(entity);
 		}
 
