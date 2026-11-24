@@ -66,7 +66,12 @@ namespace Defenestrate
 		head.numEntities = eDefs.size();
 
 		// write all this to a file
-		std::ofstream out("SceneOutput_COPY_TO_RESOURCES/" + name + ".scene", std::ios::binary);
+		std::filesystem::path p = "SceneOutput_COPY_TO_RESOURCES/" + name + ".scene";
+		if (!std::filesystem::exists(p.parent_path())) // make sure the folder exists to avoid crashon
+		{
+			std::filesystem::create_directory(p.parent_path());
+		}
+		std::ofstream out(p, std::ios::binary);
 		DFS_ASSERT_MSG(out.is_open(), "Failed to open scene file");
 		
 		// write header
