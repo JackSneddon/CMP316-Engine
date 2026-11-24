@@ -31,6 +31,7 @@ public:
 
 	void OnPhysicsTick(const float& step) override
 	{
+		if (!body) return;
 		if (transformUpdated) // if transform moved, move body to that position
 		{
 			/*body->SetVelocity({});
@@ -55,25 +56,75 @@ public:
 		if (!body)
 		{
 			ImGui::Text("Set body: ");
-			if (ImGui::Button("Static")) { bodDesc.bodyType = Defenestrate::PhysBody::STATIC; } ImGui::SameLine();
-			if (ImGui::Button("Kinematic")) { bodDesc.bodyType = Defenestrate::PhysBody::KINEMATIC; } ImGui::SameLine();
-			if (ImGui::Button("Dynamic")) { bodDesc.bodyType = Defenestrate::PhysBody::DYNAMIC; }
+			bool stylepushed = false;
+			if (bodDesc.bodyType == Defenestrate::PhysBody::STATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+			if (ImGui::Button("Static")) { bodDesc.bodyType = Defenestrate::PhysBody::STATIC;} ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+			if (bodDesc.bodyType == Defenestrate::PhysBody::KINEMATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+			if (ImGui::Button("Kinematic")) { bodDesc.bodyType = Defenestrate::PhysBody::KINEMATIC; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+			if (bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+			if (ImGui::Button("Dynamic")) { bodDesc.bodyType = Defenestrate::PhysBody::DYNAMIC; } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
 
 			if (ImGui::Button("Make body")) { body = Defenestrate::PhysBody::MakeBody(bodDesc); };
 			return;
 		}
 
-		//float m = GetMass();
-		//if (ImGui::InputFloat("Mass", &m)) { SetMass(m); };
+		ImGui::SeparatorText("Body State");
+		float t = GetMass();
+		float2 t2 = {};
+		ImGui::InputFloat("Mass", &t, 0, 0, "%.3f", ImGuiInputTextFlags_ReadOnly);
+		t2 = GetVelocity();
+		ImGui::InputFloat2("Velocity", (float*)&t2, "%.3f", ImGuiInputTextFlags_ReadOnly);
+		t = GetAngularVelocity();
+		ImGui::InputFloat("Angular Velocity", &t, 0, 0, "%.3f", ImGuiInputTextFlags_ReadOnly);
 
-		if (ImGui::Button("Add box"))
+		ImGui::SeparatorText("Body Settings");
+		t = GetLinearDamping();
+		if (ImGui::InputFloat("Linear Damping", &t)) { SetLinearDamping(t); }
+		t = GetAngularDamping();
+		if (ImGui::InputFloat("Angular Damping", &t)) { SetAngularDamping(t); }
+		if (ImGui::Button(contactsEnabled ? "Disable Contact Events" : "Enable Contact Events")) { contactsEnabled ^= true; }
+
+		ImGui::Text("Body type: ");
+		bool stylepushed = false;
+		if (bodDesc.bodyType == Defenestrate::PhysBody::STATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Static")) { bodDesc.bodyType = Defenestrate::PhysBody::STATIC; body->SetType(Defenestrate::PhysBody::STATIC); } ImGui::SameLine(); if(stylepushed){ ImGui::PopStyleColor(); stylepushed = false;}
+		if (bodDesc.bodyType == Defenestrate::PhysBody::KINEMATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Kinematic")) { bodDesc.bodyType = Defenestrate::PhysBody::KINEMATIC; body->SetType(Defenestrate::PhysBody::KINEMATIC);} ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
+		if (bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Dynamic")) { bodDesc.bodyType = Defenestrate::PhysBody::DYNAMIC; body->SetType(Defenestrate::PhysBody::DYNAMIC); } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
+		
+
+		ImGui::CollapsingHeader("Add collider");
+		static Defenestrate::PhysCollider stagedDesc = {};
+		static float2 offset = {};
+		if (stagedDesc.shape == Defenestrate::PhysCollider::RECT) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Rect")) { stagedDesc.shape = Defenestrate::PhysCollider::RECT; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+		if (stagedDesc.shape == Defenestrate::PhysCollider::CIRCLE) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Circle")) { stagedDesc.shape = Defenestrate::PhysCollider::CIRCLE; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
+		if (stagedDesc.shape == Defenestrate::PhysCollider::CAPSULSE) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Capsule")) { stagedDesc.shape = Defenestrate::PhysCollider::CAPSULSE; }if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+
+		switch (stagedDesc.shape)
 		{
-			Defenestrate::PhysCollider bc = {
-				.shape = Defenestrate::PhysCollider::RECT,
-				.isTrigger = false
-			};
-			bc.dimensions.widthHeight = { transform().LocalScale().x, transform().LocalScale().y };
-			AddColider(bc);
+		case Defenestrate::PhysCollider::RECT:
+			ImGui::InputFloat2("Width/Height", (float*)&stagedDesc.dimensions.widthHeight);
+			break;
+		case Defenestrate::PhysCollider::CIRCLE:
+			ImGui::InputFloat("Radius", &stagedDesc.dimensions.radius);
+			break;
+		case Defenestrate::PhysCollider::CAPSULSE:
+			ImGui::InputFloat("Radius", &stagedDesc.dimensions.radius);
+			ImGui::InputFloat2("Centre A", (float*)&stagedDesc.dimensions.centre1);
+			ImGui::InputFloat2("Centre B", (float*)&stagedDesc.dimensions.centre2);
+			break;
+		}
+		ImGui::InputFloat2("Offset/Centre", (float*)&offset);
+
+		if (ImGui::Button("Make Collider"))
+		{
+			AddColider(stagedDesc, offset);
+			stagedDesc = {};
+			offset = {};
 		}
 	}
 public:
@@ -102,7 +153,7 @@ public:
 	float GetMass() const { return body->GetMass(); };
 	void SetMass(const float& m) { body->SetMass(m); };
 
-	void SetContactEventsEnabled(bool enabled) { body->SetContactEventsEnabled(enabled); };
+	void SetContactEventsEnabled(bool enabled) { body->SetContactEventsEnabled(enabled); contactsEnabled = enabled; };
 
 	Defenestrate::PhysBody::BodyType GetType() const { return body->GetType(); };
 	void SetType(const Defenestrate::PhysBody::BodyType& type) { body->SetType(type); };
@@ -113,6 +164,7 @@ public:
 private:
 	Behaviour<Transform> transform;
 	bool transformUpdated = false;
+	bool contactsEnabled = false;
 
 	std::shared_ptr<Defenestrate::PhysicsSystem> phys;
 	Defenestrate::OwnedPhysBody body;
