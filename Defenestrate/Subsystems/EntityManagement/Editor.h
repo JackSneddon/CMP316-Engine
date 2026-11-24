@@ -16,6 +16,9 @@ namespace Defenestrate
 	public:
 		void OnBegin();
 		void DrawEditorUI();
+		void DrawEntity(const Entity& entity);
+		void DrawBehaviours(const Entity& entity);
+		bool DenyReparent(const size_t& ancestor, size_t self);
 
 		template<typename T> requires std::derived_from<T, BehaviorBase>
 		void RegisterBehaviourAdder(Adder a)
@@ -37,10 +40,18 @@ namespace Defenestrate
 
 		std::unordered_map<std::type_index, Adder> behaviourAdders;
 		std::unordered_set<std::type_index> stagedAddedBehaviours;
+		std::unordered_set<size_t> drawn;
+		std::unordered_map<size_t, std::vector<Entity>> children;
+		std::unordered_map<size_t, size_t> parentOf;
+
+		struct Reparent { size_t child; size_t newParent; bool toRoot; };;
+		std::optional<Reparent> pendingReparent;
 
 		SceneSerializer* serializer = nullptr;
 
 		std::vector<std::byte> blobBeforePlay;
 		std::shared_ptr<Platform> platform;
+
+		Entity selected = {0};
 	};
 }

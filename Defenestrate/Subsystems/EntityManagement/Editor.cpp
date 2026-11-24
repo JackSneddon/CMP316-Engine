@@ -1,6 +1,7 @@
 ﻿#include "Editor.h"
 #include <Defenestrate/Subsystems/GUI/GUI.h>
 #include <Defenestrate/Core/Core.h>
+#include <Defenestrate/DefenestrateBehaviours.h>
 
 namespace Defenestrate
 {
@@ -34,56 +35,68 @@ namespace Defenestrate
 
 		// display all the behaviours under each entity
 		ImGui::Begin("Entities");
+
+		std::unordered_map<size_t, Entity> byId;
+		for (auto& [entity, behaviours] : inspectorGroups) byId.emplace(entity.id, entity);
+
+		children.clear();
+		parentOf.clear();
+		std::vector<Entity> roots;
 		for (auto& [entity, behaviours] : inspectorGroups)
 		{
+			bool hasParent = false;
+			size_t parentId = 0;
 
-			ImGui::PushID(entity.id);
-
-			if (ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DrawLinesFull | ImGuiTreeNodeFlags_Framed, "Entity: %s", scene->GetName(entity).c_str()))
+			for (auto& [type, b] : behaviours)
 			{
-				// listing and modifying behaviours
-				for (auto& [type, b] : behaviours)
+				if (type == typeid(Transform))
 				{
-					ImGui::PushID(b);
-					if (ImGui::TreeNodeEx(type.name(), ImGuiTreeNodeFlags_DrawLinesFull))
-					{
-						b->OnDrawEditor();
-						ImGui::TreePop();
-					}
-
-					ImGui::PopID();
+					auto parent = static_cast<Transform*>(b)->GetParent();
+					parentId = parent.owner;
+					hasParent = static_cast<bool>(parent);
+					break;
 				}
-
-				// adding behaviours
-				static const char* selectedBehaviour = behaviourAdders.begin()->first.name();
-				ImGui::SeparatorText("Add Behaviour");
-				if (ImGui::BeginCombo("##AddBehaviours", selectedBehaviour))
-				{
-					if (ImSearch::BeginSearch())
-					{
-						ImSearch::SearchBar();
-
-						for (auto& [type, adder] : behaviourAdders)
-						{
-							ImSearch::SearchableItem(type.name(), [adder, entity, scene](const char* name) {
-								if (ImGui::Selectable(name, name == selectedBehaviour))
-								{
-									selectedBehaviour = name;
-									adder(entity, scene);
-								}
-								});
-						}
-
-						ImSearch::EndSearch();
-					}
-
-					ImGui::EndCombo();
-				}
-
-				ImGui::TreePop();
 			}
-			ImGui::PopID();
+
+			if (hasParent) { children[parentId].push_back(entity); parentOf[entity.id] = parentId; }
+			else roots.push_back(entity);
 		}
+
+
+
+		drawn.clear();
+
+		for (const Entity& root : roots) DrawEntity(root);
+
+		// entities left over either don't have parents or don't have transforms
+		for (auto& [entity, behaviours] : inspectorGroups) DrawEntity(entity);
+
+		// listing and modifying behaviours
+		DrawBehaviours(selected);
+
+		// unparent dragged entity
+		ImGui::Selectable("[DROP HERE TO UNPARENT]", false, 0, ImVec2(0.f, 50.f));
+		if (ImGui::BeginDragDropTarget())
+		{
+			if (const ImGuiPayload* p = ImGui::AcceptDragDropPayload("ENTITY_REPARENT")) pendingReparent = Reparent{ *static_cast<const size_t*>(p->Data), 0, true };
+			ImGui::EndDragDropTarget();
+		}
+
+		// consolidate reparent
+		if (pendingReparent)
+		{
+			auto t = scene->GetBehaviour<Transform>({ pendingReparent->child });
+			
+			if (pendingReparent->toRoot)
+			{
+				t().SetParent({});
+			}
+			else
+			{
+				t().SetParent(scene->GetBehaviour<Transform>({ pendingReparent->newParent }));
+			}
+		}
+
 
 		// create new entity
 		if (ImGui::CollapsingHeader("Create new Entity"))
@@ -141,51 +154,172 @@ namespace Defenestrate
 		}
 		ImGui::End();
 
-		ImGui::Begin("Scene save/load");
-		static char name[128] = "";
-		ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
-		if (ImGui::Button("Save scene"))
+		// load save scenes
 		{
-			serializer->SerializeScene(BehaviorBase::scene, name);
-		}
-		if (ImGui::Button("Load scene"))
-		{
-			auto vfs = Core::serviceLocator.Get<ResourceManager>()->GetVFS();
-			std::string path = "Scenes/";
-			path += name;
-			path += ".scene";
-			
-			serializer->DeserializeScene(vfs->ReadFile(path), BehaviorBase::scene);
-		}
-		ImGui::End();
-
-		ImGui::Begin("Play controller");
-
-		ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(clickableButton));
-		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(clickableButton));
-		ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(clickableButton));
-		if (ImGui::Button(live ? "#" : ">", {25,25}))
-		{
-			if (live) // was live, now not
+			ImGui::Begin("Scene save/load");
+			static char name[128] = "";
+			ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
+			if (ImGui::Button("Save scene"))
 			{
-				StopPlay();
+				serializer->SerializeScene(BehaviorBase::scene, name);
 			}
-			else // was not live, now play
+			if (ImGui::Button("Load scene"))
 			{
-				StartPlay();
+				auto vfs = Core::serviceLocator.Get<ResourceManager>()->GetVFS();
+				std::string path = "Scenes/";
+				path += name;
+				path += ".scene";
+
+				serializer->DeserializeScene(vfs->ReadFile(path), BehaviorBase::scene);
+			}
+			ImGui::End();
+		}
+
+		// play controller and FPS
+		{
+			ImGui::Begin("Play controller");
+
+			ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(clickableButton));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(clickableButton));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(clickableButton));
+			if (ImGui::Button(live ? "#" : ">", { 25,25 }))
+			{
+				if (live) // was live, now not
+				{
+					StopPlay();
+				}
+				else // was not live, now play
+				{
+					StartPlay();
+				}
+			}
+			ImGui::SameLine();
+			ImGui::PopStyleColor(3);
+			ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(!paused ? clickableButton : unclickableButton));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(!paused ? clickableButton : unclickableButton));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(!paused ? clickableButton : unclickableButton));
+			if (ImGui::Button("||", { 25,25 }))
+			{
+				paused ^= true;
+			}
+			ImGui::PopStyleColor(3);
+			ImGui::Text("FPS: %f", platform->GetFPS());
+			ImGui::End();
+		}
+	}
+
+	// false if ancestor is above self in heirarchy
+	// true if would cause a cyclical parent
+	bool Editor::DenyReparent(const size_t& ancestor, size_t self)
+	{
+		for (size_t g = 0; g <= parentOf.size(); ++g) // preincr is important do not cahnge Jack!!!!!!!!
+		{
+			if (self == ancestor) return true;
+			auto it = parentOf.find(self);
+			if (it == parentOf.end()) return false;
+			self = it->second;
+		}
+		return true;
+	}
+
+	void Editor::DrawEntity(const Entity& entity)
+	{
+		auto* scene = BehaviorBase::scene;
+
+		if (!drawn.insert(entity.id).second) return;
+
+		ImGui::PushID(entity.id);
+
+		bool open = ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DrawLinesFull, "Entity: %s", scene->GetName(entity).c_str());
+
+		// drag source is this entity
+		if (ImGui::BeginDragDropSource())
+		{
+			ImGui::SetDragDropPayload("ENTITY_REPARENT", &entity.id, sizeof(entity.id));
+			ImGui::Text("Moving: %s", scene->GetName(entity).c_str());
+			ImGui::EndDragDropSource();
+		}
+
+		// drop target is this entity
+		if (ImGui::BeginDragDropTarget())
+		{
+			if (const ImGuiPayload* p = ImGui::AcceptDragDropPayload("ENTITY_REPARENT"))
+			{
+				size_t dragged = *static_cast<const size_t*>(p->Data);
+				if (!DenyReparent(dragged, entity.id)) pendingReparent = Reparent{ dragged, entity.id, false };
+			}
+			ImGui::EndDragDropTarget();
+		}
+
+		if (open)
+		{
+			// select entity for inspection
+			ImGui::SameLine();
+			if (ImGui::Button("Inspect Behaviours")) selected = entity;
+
+			// children
+			if (auto it = children.find(entity.id); it != children.end())
+			{
+				//ImGui::SeparatorText("Children");
+				for (const Entity& child : it->second) DrawEntity(child);
+			}
+
+			ImGui::TreePop();
+		}
+		ImGui::PopID();
+	}
+	
+	void Editor::DrawBehaviours(const Entity& entity)
+	{
+		auto* scene = BehaviorBase::scene;
+
+		// displaying behaviours
+		bool valid = scene->entities.contains(entity);
+		auto name = "Inspecting: " + (valid ? scene->GetName(entity) : "None");
+		ImGui::Begin("Inspector");
+
+		if (valid)
+		{
+			ImGui::Text(name.c_str());
+			auto& behaviours = inspectorGroups.at(entity);
+			for (auto& [type, b] : behaviours)
+			{
+				ImGui::PushID(b);
+				if (ImGui::TreeNodeEx(type.name(), ImGuiTreeNodeFlags_DrawLinesFull))
+				{
+					b->OnDrawEditor();
+					ImGui::TreePop();
+				}
+				ImGui::PopID();
+			}
+
+			// adding behaviours
+			static const char* selectedBehaviour = behaviourAdders.begin()->first.name();
+			ImGui::SeparatorText("Add Behaviour");
+			if (ImGui::BeginCombo("##AddBehaviours", selectedBehaviour))
+			{
+				if (ImSearch::BeginSearch())
+				{
+					ImSearch::SearchBar();
+
+					for (auto& [type, adder] : behaviourAdders)
+					{
+						ImSearch::SearchableItem(type.name(), [adder, entity, scene](const char* name)
+							{
+								if (ImGui::Selectable(name, name == selectedBehaviour))
+								{
+									selectedBehaviour = name;
+									adder(entity, scene);
+								}
+							});
+					}
+
+					ImSearch::EndSearch();
+				}
+				ImGui::EndCombo();
 			}
 		}
-		ImGui::SameLine();
-		ImGui::PopStyleColor(3);
-		ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(!paused ? clickableButton : unclickableButton));
-		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(!paused ? clickableButton : unclickableButton));
-		ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(!paused ? clickableButton : unclickableButton));
-		if (ImGui::Button("||",{ 25,25 }))
-		{
-			paused ^= true;
-		}
-		ImGui::PopStyleColor(3);
-		ImGui::Text("FPS: %f", platform->GetFPS());
+
 		ImGui::End();
 	}
 
