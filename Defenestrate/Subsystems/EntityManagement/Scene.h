@@ -268,6 +268,22 @@ namespace Defenestrate
 		}
 
 		/// <summary>
+		/// Update the name of an entity.
+		/// </summary>
+		/// <param name="e">Entity</param>
+		/// <param name="newName">New string name</param>
+		void ChangeName(const Entity& e, std::string&& newName)
+		{
+			auto it = entities.find(e);
+			if (it == entities.end())
+			{
+				DFS_ERROR("Tried to change the name of an entity that does not exist!");
+				return;
+			}
+			it->second = newName;
+		}
+
+		/// <summary>
 		/// Fills and empty handle, for data retrevial.
 		/// </summary>
 		/// <typeparam name="T">Behaviour</typeparam>

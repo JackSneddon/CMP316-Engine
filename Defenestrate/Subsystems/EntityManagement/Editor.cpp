@@ -66,10 +66,10 @@ namespace Defenestrate
 
 		drawn.clear();
 
+		// entities left over either don't have parents or don't have transforms
 		for (const Entity& root : roots) DrawEntity(root);
 
-		// entities left over either don't have parents or don't have transforms
-		for (auto& [entity, behaviours] : inspectorGroups) DrawEntity(entity);
+		//for (auto& [entity, behaviours] : inspectorGroups) DrawEntity(entity);
 
 		// listing and modifying behaviours
 		DrawBehaviours(selected);
@@ -275,11 +275,21 @@ namespace Defenestrate
 
 		// displaying behaviours
 		bool valid = scene->entities.contains(entity);
-		auto name = "Inspecting: " + (valid ? scene->GetName(entity) : "None");
+		
 		ImGui::Begin("Inspector");
 
 		if (valid)
 		{
+			// allow name change
+			static char changedName[MAX_ENTITY_NAME_LENGTH] = "";
+			static bool submit = false;
+			ImGui::InputTextWithHint("Entity name", scene->GetName(entity).c_str(), changedName, MAX_ENTITY_NAME_LENGTH);
+			if (ImGui::Button("Change Name"))
+			{
+				scene->ChangeName(entity, std::move(std::string(changedName)));
+			}
+
+			auto name = "Inspecting: " + scene->GetName(entity);
 			ImGui::Text(name.c_str());
 			auto& behaviours = inspectorGroups.at(entity);
 			for (auto& [type, b] : behaviours)
