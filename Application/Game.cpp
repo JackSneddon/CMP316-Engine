@@ -22,6 +22,13 @@ void Game::StartApp()
 	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
 	pipelineDesc.SetVertexShader("vs_vert");
 	pipelineDesc.SetPixelShader("ps_pix");
+	pipelineDesc.blendDesc.blendEnabled = true;
+	pipelineDesc.blendDesc.sourceBlend = Defenestrate::Blend::SRC_ALPHA;
+	pipelineDesc.blendDesc.destinationBlend = Defenestrate::Blend::INV_SRC_ALPHA;
+	pipelineDesc.blendDesc.blendOperation = Defenestrate::Operation::ADD;
+	pipelineDesc.blendDesc.sourceBlendAlpha = Defenestrate::Blend::ONE;
+	pipelineDesc.blendDesc.destinationBlendAlpha = Defenestrate::Blend::INV_SRC_ALPHA;
+	pipelineDesc.blendDesc.blendOperationAlpha = Defenestrate::Operation::ADD;
 
 	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
 

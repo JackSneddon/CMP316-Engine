@@ -18,28 +18,33 @@ public:
 
 	void OnStart() override
 	{
-		body = Defenestrate::PhysBody::MakeBody(bodDesc);
-		prevTransform = transform().Matrix();
+		if(!body) body = Defenestrate::PhysBody::MakeBody(bodDesc); 
+
+		auto t = transform().Translation();
+		body->SetSimPosition({ t.x,t.y }, false);
+		body->SetSimRotation(transform().LocalEulerZ(), false);
+
+		//prevTransform = transform().Matrix();
 	}
 
-	void OnPhysicsTick(const float& step)
+	void OnPhysicsTick(const float& step) override
 	{
 		if (prevTransform != transform().Matrix()) // if transform moved, move body to that position
 		{
-			prevTransform = transform().Matrix();
+			body->SetVelocity({});
+			body->SetAngularVelocity(0.f);
 
 			auto t = transform().Translation();
 			body->SetSimPosition({ t.x,t.y }, bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
-			//body->SetSimRotation(transform().LocalEulerZ(), bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
+			body->SetSimRotation(transform().LocalEulerZ(), bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
 		}
 		else if(bodDesc.bodyType != Defenestrate::PhysBody::STATIC)
 		{
-			auto t = transform().LocalTranslation();
 			auto sp = body->GetSimPosition();
-			t.x = sp.x;
-			t.y = sp.y;
+			transform().SetWorldTranslation({sp.x,sp.y,transform().Translation().z});
 			transform().SetEulerZ(body->GetSimRotation());
 		}
+		prevTransform = transform().Matrix();
 	}
 
 	void OnDrawEditor() override
@@ -55,8 +60,8 @@ public:
 			return;
 		}
 
-		float m = GetMass();
-		if (ImGui::InputFloat("Mass", &m)) { SetMass(m); };
+		//float m = GetMass();
+		//if (ImGui::InputFloat("Mass", &m)) { SetMass(m); };
 
 		if (ImGui::Button("Add box"))
 		{
@@ -116,13 +121,33 @@ public:
 	std::vector<std::byte> Serialize() override
 	{
 		std::vector<std::byte> data;
-		
+		Defenestrate::SceneSerializer::Insert(&bodDesc, sizeof(bodDesc), data);
+		auto cols = GetColliders();
+		uint32_t size = cols.size();
+		Defenestrate::SceneSerializer::Insert(&size, sizeof(size), data);
+		Defenestrate::SceneSerializer::Insert(cols.data(), sizeof(cols[0]) * size, data);
+
+
 		return data;
 	}
 
 	void DeSerialize(std::vector<std::byte>&& blob) override
 	{
+		// read body desc
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
-		
+		Defenestrate::SceneSerializer::ReadFrom(&bodDesc, sizeof(bodDesc), data);
+
+		// make body so other data can be read in to it
+		body = Defenestrate::PhysBody::MakeBody(bodDesc);
+
+
+		// retrieve colliders
+		uint32_t size = 0;
+		Defenestrate::SceneSerializer::ReadFrom(&size, sizeof(size), data);
+		std::vector<Defenestrate::PhysCollider> cols; cols.resize(size);
+		Defenestrate::SceneSerializer::ReadFrom(cols.data(), sizeof(cols[0]) * cols.size(), data);
+
+		// add colliders to body
+		for (auto& c : cols) { AddColider(c); };
 	}
 };

@@ -99,6 +99,8 @@ public:
 	float3 Right() const { return Rotation() * float3(1.f, 0.f, 0.f); };
 	float3 Up() const { return Rotation() * float3(0.f, 1.f, 0.f); };
 
+	// world setters
+	void SetWorldTranslation(const float3& t) { dirty = true; auto t4 = parent ? glm::inverse(parent().Matrix()) * float4(t, 1.f) : t; translation = float3(t4.x, t4.y, t4.z); };
 
 	void Translate(const float3& delta) { dirty = true; translation += delta; }
 

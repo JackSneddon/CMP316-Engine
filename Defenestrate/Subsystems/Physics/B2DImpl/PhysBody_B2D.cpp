@@ -112,7 +112,7 @@ namespace Defenestrate
 	void PhysBody_B2D::SetSimRotation(const float& r, const bool& asForce)
 	{
 		auto t = body.GetTransform();
-		t.q = b2Rot(r);
+		t.q = b2MakeRot(r);
 		if (asForce)
 		{
 			body.SetTargetTransform(t, PhysicsSystem::GetTimestep(), true);
