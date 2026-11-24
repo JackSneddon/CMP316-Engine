@@ -189,6 +189,8 @@ namespace Defenestrate
 
 	void RendererBackend_DX12::CopySceneCutout(SwapChainRef swapChain, FrameBufferRef scene)
 	{
+		if (!swapChain || !scene) return;
+
 		auto _context = std::reinterpret_pointer_cast<GraphicsContext_DX12>(context);
 		impl->swapChains.push_back(std::reinterpret_pointer_cast<SwapChain_DX12>(swapChain));
 		auto* dst = impl->swapChains.back()->GetCurrentBackBuffer();

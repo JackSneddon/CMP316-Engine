@@ -62,14 +62,12 @@ public: // scene funcs
 			cam = h;
 			break;
 		}
-	}
-
-	void OnTick(const float& dt) override
-	{
-		if (!moveWindowOrByWindow || !cam) return;
-
-		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
-		platform->MoveWindowTo(window, coords);
+		
+		if (cam)
+		{
+			auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
+			platform->MoveWindowTo(window, coords);
+		}
 	}
 
 	void OnWindowMoved() override
@@ -81,11 +79,20 @@ public: // scene funcs
 		
 	}
 
+	void OnRender() override
+	{
+		if (!moveWindowOrByWindow || !cam) return;
+
+		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
+		platform->MoveWindowTo(window, coords);
+	}
+
 	void OnExit() override
 	{
 		platform->DeleteWindow(window);
 		swap.reset();
 	}
+
 
 	void OnDrawEditor() override
 	{

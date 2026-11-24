@@ -140,7 +140,6 @@ void Game::OnTick(const float& dt)
 
 void Game::OnWindowMoved()
 {
-	if (config.isEditor && editor.DenyUpdates()) return;
 	scene.OnWindowMoved();
 }
 
