@@ -1,4 +1,5 @@
 #include "PhysicsSystem_B2D.h"
+#include <box2d/box2d.h>
 
 namespace Defenestrate
 {
@@ -31,6 +32,15 @@ namespace Defenestrate
 	void PhysicsSystem_B2D::Step(const float& step)
 	{
 		world.Step(step, cfg.physicsSubSteps);
+
+		auto events = world.GetContactEvents();
+		
+		for (int i = 0; i < events.beginCount; i++)
+		{
+			auto a = events.beginEvents[i].shapeIdA;
+			auto b = events.beginEvents[i].shapeIdB;
+
+		}
 	}
 
 	b2::Body PhysicsSystem_B2D::MakeBody(const PhysBodyDescription& desc)

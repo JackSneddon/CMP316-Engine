@@ -80,7 +80,6 @@ public:
 		if (ImGui::InputFloat("Linear Damping", &t)) { SetLinearDamping(t); }
 		t = GetAngularDamping();
 		if (ImGui::InputFloat("Angular Damping", &t)) { SetAngularDamping(t); }
-		if (ImGui::Button(contactsEnabled ? "Disable Contact Events" : "Enable Contact Events")) { contactsEnabled ^= true; }
 
 		ImGui::Text("Body type: ");
 		bool stylepushed = false;
@@ -203,8 +202,6 @@ public:
 	float GetMass() const { return body->GetMass(); };
 	void SetMass(const float& m) { body->SetMass(m); };
 
-	void SetContactEventsEnabled(bool enabled) { body->SetContactEventsEnabled(enabled); contactsEnabled = enabled; };
-
 	Defenestrate::PhysBody::BodyType GetType() const { return body->GetType(); };
 	void SetType(const Defenestrate::PhysBody::BodyType& type) { body->SetType(type); };
 
@@ -214,7 +211,6 @@ public:
 private:
 	Behaviour<Transform> transform;
 	bool transformUpdated = false;
-	bool contactsEnabled = false;
 
 	std::shared_ptr<Defenestrate::PhysicsSystem> phys;
 	std::vector<Defenestrate::PhysCollider> colliders;

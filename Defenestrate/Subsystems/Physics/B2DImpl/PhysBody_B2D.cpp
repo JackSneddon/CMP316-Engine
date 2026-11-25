@@ -150,10 +150,9 @@ namespace Defenestrate
 	{
 		b2::Shape::Params p = {};
 		p.isSensor = col.isTrigger;
-		p.enableContactEvents = !col.isTrigger && eventsEnabled;
-		p.enableHitEvents = !col.isTrigger && eventsEnabled;
-		p.enableSensorEvents = col.isTrigger && eventsEnabled;
-		
+		p.enableContactEvents = true;
+		p.enableHitEvents = true;
+		p.enableSensorEvents = true;
 
 		switch (col.shape)
 		{

@@ -85,6 +85,12 @@ namespace Defenestrate
 		virtual std::vector<PhysCollider> GetColliders() const = 0;
 	public:
 		static OwnedPhysBody MakeBody(const PhysBodyDescription& desc);
+
+	public:
+		Event<PhysBody*> onEnterCollision;
+		Event<PhysBody*> onExitCollision;
+		Event<PhysBody*> onEnterHit;
+		Event<PhysBody*> onExitHit;
 	};
 	using OwnedPhysBody = std::unique_ptr<PhysBody>;
 
