@@ -16,22 +16,17 @@ public:
 		phys = Defenestrate::Core::serviceLocator.Get<Defenestrate::PhysicsSystem>();
 
 		_this = scene->GetBehaviour<PhysicsBody>(entity);
+
+		MakeBody();
+
+		transform().OnDirtied.Subscribe([this]() {this->transformUpdated = true; });
+		auto t = transform().Translation();
+		body->SetSimPosition({ t.x,t.y }, false);
+		body->SetSimRotation(transform().LocalEulerZ(), false);
 	}
 
 	void OnStart() override
 	{
-		if(!body) body = Defenestrate::PhysBody::MakeBody(bodDesc); 
-
-		// link this behaviour to the body for collisions
-		body->SetUserData(&_this);
-
-		// subscribe to the body events to forward them
-		body->onEnterCollision.Subscribe(std::bind(&PhysicsBody::onBodyEnterCollsion, this, std::placeholders::_1));
-		body->onExitCollision.Subscribe(std::bind(&PhysicsBody::onBodyExitCollsion, this, std::placeholders::_1));
-		body->onHit.Subscribe(std::bind(&PhysicsBody::onBodyHit, this, std::placeholders::_1));
-
-		transform().OnDirtied.Subscribe([this]() {this->transformUpdated = true;});
-
 		auto t = transform().Translation();
 		body->SetSimPosition({ t.x,t.y }, false);
 		body->SetSimRotation(transform().LocalEulerZ(), false);
@@ -40,41 +35,41 @@ public:
 	void OnPhysicsTick(const float& step) override
 	{
 		if (!body) return;
+		auto type = GetType();
 		if (transformUpdated) // if transform moved, move body to that position
 		{
 			/*body->SetVelocity({});
 			body->SetAngularVelocity(0.f);*/
 
 			auto t = transform().Translation();
-			body->SetSimPosition({ t.x,t.y }, bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
-			body->SetSimRotation(transform().LocalEulerZ(), bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC);
+			body->SetSimPosition({ t.x,t.y }, type == Defenestrate::PhysBody::DYNAMIC);
+			body->SetSimRotation(transform().LocalEulerZ(), type == Defenestrate::PhysBody::DYNAMIC);
 		}
-		else if(bodDesc.bodyType != Defenestrate::PhysBody::STATIC)
-		{
-			auto sp = body->GetSimPosition();
-			transform().SetWorldTranslation({sp.x,sp.y,transform().Translation().z});
-			transform().SetEulerZ(body->GetSimRotation());
-		}
+
+		auto sp = body->GetSimPosition();
+		transform().SetWorldTranslation({ sp.x,sp.y,transform().Translation().z });
+		transform().SetEulerZ(body->GetSimRotation());
 
 		transformUpdated = false;
 	}
 
 	void OnDrawEditor() override
 	{
-		if (!body)
-		{
-			ImGui::Text("Set body: ");
-			bool stylepushed = false;
-			if (bodDesc.bodyType == Defenestrate::PhysBody::STATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
-			if (ImGui::Button("Static")) { bodDesc.bodyType = Defenestrate::PhysBody::STATIC;} ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
-			if (bodDesc.bodyType == Defenestrate::PhysBody::KINEMATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
-			if (ImGui::Button("Kinematic")) { bodDesc.bodyType = Defenestrate::PhysBody::KINEMATIC; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
-			if (bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
-			if (ImGui::Button("Dynamic")) { bodDesc.bodyType = Defenestrate::PhysBody::DYNAMIC; } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+		//if (!body)
+		//{
+		//	ImGui::Text("Set body: ");
+		//	bool stylepushed = false;
+		//	auto type =
+		//	if (bodDesc.bodyType == Defenestrate::PhysBody::STATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		//	if (ImGui::Button("Static")) { bodDesc.bodyType = Defenestrate::PhysBody::STATIC;} ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+		//	if (bodDesc.bodyType == Defenestrate::PhysBody::KINEMATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		//	if (ImGui::Button("Kinematic")) { bodDesc.bodyType = Defenestrate::PhysBody::KINEMATIC; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
+		//	if (bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		//	if (ImGui::Button("Dynamic")) { bodDesc.bodyType = Defenestrate::PhysBody::DYNAMIC; } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
 
-			if (ImGui::Button("Make body")) { body = Defenestrate::PhysBody::MakeBody(bodDesc); };
-			return;
-		}
+		//	if (ImGui::Button("Make body")) { MakeBody(); };
+		//	return;
+		//}
 
 		ImGui::SeparatorText("Body State");
 		float t = GetMass();
@@ -93,12 +88,13 @@ public:
 
 		ImGui::Text("Body type: ");
 		bool stylepushed = false;
-		if (bodDesc.bodyType == Defenestrate::PhysBody::STATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
-		if (ImGui::Button("Static")) { bodDesc.bodyType = Defenestrate::PhysBody::STATIC; body->SetType(Defenestrate::PhysBody::STATIC); } ImGui::SameLine(); if(stylepushed){ ImGui::PopStyleColor(); stylepushed = false;}
-		if (bodDesc.bodyType == Defenestrate::PhysBody::KINEMATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
-		if (ImGui::Button("Kinematic")) { bodDesc.bodyType = Defenestrate::PhysBody::KINEMATIC; body->SetType(Defenestrate::PhysBody::KINEMATIC);} ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
-		if (bodDesc.bodyType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
-		if (ImGui::Button("Dynamic")) { bodDesc.bodyType = Defenestrate::PhysBody::DYNAMIC; body->SetType(Defenestrate::PhysBody::DYNAMIC); } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
+		auto bType = GetType();
+		if (bType == Defenestrate::PhysBody::STATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Static")) { body->SetType(Defenestrate::PhysBody::STATIC); } ImGui::SameLine(); if(stylepushed){ ImGui::PopStyleColor(); stylepushed = false;}
+		if (bType == Defenestrate::PhysBody::KINEMATIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Kinematic")) { body->SetType(Defenestrate::PhysBody::KINEMATIC);} ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
+		if (bType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
+		if (ImGui::Button("Dynamic")) {  body->SetType(Defenestrate::PhysBody::DYNAMIC); } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
 		
 
 		ImGui::CollapsingHeader("Add collider");
@@ -223,6 +219,22 @@ private:
 	void onBodyExitCollsion(Defenestrate::PhysBody* other) { onExitCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
 	void onBodyHit(Defenestrate::PhysBody* other) { onHit(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
 
+	void MakeBody()
+	{
+		body = Defenestrate::PhysBody::MakeBody(bodDesc);
+
+		// link this behaviour to the body for collisions
+		body->SetUserData(&_this);
+
+		// add any ready colliders
+		for (auto& c : colliders) { AddColider(c); };
+		colliders = GetColliders();
+
+		// subscribe to the body events to forward them
+		body->onEnterCollision.Subscribe(std::bind(&PhysicsBody::onBodyEnterCollsion, this, std::placeholders::_1));
+		body->onExitCollision.Subscribe(std::bind(&PhysicsBody::onBodyExitCollsion, this, std::placeholders::_1));
+		body->onHit.Subscribe(std::bind(&PhysicsBody::onBodyHit, this, std::placeholders::_1));
+	}
 private:
 	Behaviour<Transform> transform;
 	Behaviour<PhysicsBody> _this;
@@ -233,9 +245,8 @@ private:
 	Defenestrate::OwnedPhysBody body;
 
 	Defenestrate::PhysBodyDescription bodDesc = {
-		.bodyType = Defenestrate::PhysBody::STATIC
+			.bodyType = Defenestrate::PhysBody::STATIC
 	};
-
 public:
 	Defenestrate::Event<Behaviour<PhysicsBody>> onEnterCollision;
 	Defenestrate::Event<Behaviour<PhysicsBody>> onExitCollision;
@@ -267,21 +278,13 @@ public:
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
 		Defenestrate::SceneSerializer::ReadFrom(&bodDesc, sizeof(bodDesc), data);
 
-		// make body so other data can be read in to it
-		body = Defenestrate::PhysBody::MakeBody(bodDesc);
-
-
 		// retrieve colliders
 		uint32_t size = 0;
 		Defenestrate::SceneSerializer::ReadFrom(&size, sizeof(size), data);
 		if (size > 0)
 		{
-			std::vector<Defenestrate::PhysCollider> cols; cols.resize(size);
-			Defenestrate::SceneSerializer::ReadFrom(cols.data(), sizeof(cols[0]) * cols.size(), data);
-
-			// add colliders to body
-			for (auto& c : cols) { AddColider(c); };
-			colliders = GetColliders();
+			colliders.resize(size);
+			Defenestrate::SceneSerializer::ReadFrom(colliders.data(), sizeof(colliders[0]) * colliders.size(), data);
 		}
 	}
 };
