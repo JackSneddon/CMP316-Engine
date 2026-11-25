@@ -54,5 +54,6 @@ namespace Defenestrate
 		std::shared_ptr<Platform> platform;
 
 		Entity selected = {0};
+		bool inspectorLocked = false;
 	};
 }

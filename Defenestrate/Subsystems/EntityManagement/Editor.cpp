@@ -231,6 +231,9 @@ namespace Defenestrate
 
 		bool open = ImGui::TreeNodeEx("Entity", ImGuiTreeNodeFlags_DrawLinesFull, "Entity: %s", scene->GetName(entity).c_str());
 
+		// select entity for inspection
+		if (ImGui::IsItemToggledOpen() && open && !inspectorLocked) selected = entity;
+
 		// drag source is this entity
 		if (ImGui::BeginDragDropSource())
 		{
@@ -252,10 +255,6 @@ namespace Defenestrate
 
 		if (open)
 		{
-			// select entity for inspection
-			ImGui::SameLine();
-			if (ImGui::Button("Inspect Behaviours")) selected = entity;
-
 			// children
 			if (auto it = children.find(entity.id); it != children.end())
 			{
@@ -290,6 +289,8 @@ namespace Defenestrate
 
 			auto name = "Inspecting: " + scene->GetName(entity);
 			ImGui::Text(name.c_str());
+			ImGui::SameLine();
+			ImGui::Checkbox("Lock", &inspectorLocked);
 			auto& behaviours = inspectorGroups.at(entity);
 			for (auto& [type, b] : behaviours)
 			{
