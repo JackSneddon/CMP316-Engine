@@ -34,7 +34,6 @@ public:
 
 	void OnPhysicsTick(const float& step) override
 	{
-		if (!body) return;
 		auto type = GetType();
 		if (transformUpdated) // if transform moved, move body to that position
 		{
@@ -98,7 +97,8 @@ public:
 		
 
 		ImGui::CollapsingHeader("Add collider");
-		static Defenestrate::PhysCollider stagedDesc = { .dimensions = {.widthHeight = {transform().LocalScale().x, transform().LocalScale().y}} };
+		const auto& ls = transform().LocalScaleConst();
+		static Defenestrate::PhysCollider stagedDesc = { .dimensions = {.widthHeight = {ls.x, ls.y}} };
 		if (stagedDesc.shape == Defenestrate::PhysCollider::RECT) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
 		if (ImGui::Button("Rect")) { stagedDesc.shape = Defenestrate::PhysCollider::RECT; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
 		if (stagedDesc.shape == Defenestrate::PhysCollider::CIRCLE) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
@@ -126,7 +126,7 @@ public:
 		{
 			AddColider(stagedDesc);
 			stagedDesc = {};
-			auto s= transform().LocalScale();
+			const auto& s= transform().LocalScaleConst();
 			stagedDesc.dimensions.widthHeight = { s.x,s.y };
 			colliders = body->GetColliders();
 		}
@@ -169,7 +169,7 @@ public:
 			}
 		}
 		// draw object rect
-		auto s = transform().LocalScale();
+		const auto& s = transform().LocalScaleConst();
 		float2 offset = float2(start.x, start.y);
 		auto half = float2(s.x, s.y) * 0.5f * size;
 		drawList->AddRect(
@@ -227,8 +227,11 @@ private:
 		body->SetUserData(&_this);
 
 		// add any ready colliders
-		for (auto& c : colliders) { AddColider(c); };
-		colliders = GetColliders();
+		if (!colliders.empty())
+		{
+			for (auto& c : colliders) { AddColider(c); };
+			colliders = GetColliders();
+		}
 
 		// subscribe to the body events to forward them
 		body->onEnterCollision.Subscribe(std::bind(&PhysicsBody::onBodyEnterCollsion, this, std::placeholders::_1));
@@ -255,6 +258,7 @@ public:
 	std::vector<std::byte> Serialize() override
 	{
 		std::vector<std::byte> data;
+		bodDesc.bodyType = GetType();
 		Defenestrate::SceneSerializer::Insert(&bodDesc, sizeof(bodDesc), data);
 		if (body)
 		{

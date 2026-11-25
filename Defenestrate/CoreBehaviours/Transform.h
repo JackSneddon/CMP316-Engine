@@ -88,9 +88,9 @@ public:
 	}
 
 	// local getters and setters
-	const float3& LocalTranslation() const { return translation; }
-	const float3& LocalScale() const { return scale; }
-	const glm::quat& LocalRotation() const { return rotation; }
+	const float3& LocalTranslationConst() const { return translation; }
+	const float3& LocalScaleConst() const { return scale; }
+	const glm::quat& LocalRotationConst() const { return rotation; }
 	float3& LocalTranslation() { SetDirty(); return translation; }
 	float3& LocalScale() { SetDirty(); return scale; }
 	glm::quat& LocalRotation() { SetDirty(); return rotation; }
