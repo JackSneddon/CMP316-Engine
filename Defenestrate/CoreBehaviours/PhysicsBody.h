@@ -15,11 +15,21 @@ public:
 		transform = scene->GetBehaviour<Transform>(entity);
 		phys = Defenestrate::Core::serviceLocator.Get<Defenestrate::PhysicsSystem>();
 
+		_this = scene->GetBehaviour<PhysicsBody>(entity);
 	}
 
 	void OnStart() override
 	{
 		if(!body) body = Defenestrate::PhysBody::MakeBody(bodDesc); 
+
+		// link this behaviour to the body for collisions
+		body->SetUserData(&_this);
+
+		// subscribe to the body events to forward them
+		body->onEnterCollision.Subscribe(std::bind(&PhysicsBody::onBodyEnterCollsion, this, std::placeholders::_1));
+		body->onExitCollision.Subscribe(std::bind(&PhysicsBody::onBodyExitCollsion, this, std::placeholders::_1));
+		body->onHit.Subscribe(std::bind(&PhysicsBody::onBodyHit, this, std::placeholders::_1));
+
 		transform().OnDirtied.Subscribe([this]() {this->transformUpdated = true;});
 
 		auto t = transform().Translation();
@@ -209,7 +219,13 @@ public:
 	std::vector<Defenestrate::PhysCollider> GetColliders() const { return colliders; };
 
 private:
+	void onBodyEnterCollsion(Defenestrate::PhysBody* other){onEnterCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData()));}
+	void onBodyExitCollsion(Defenestrate::PhysBody* other) { onExitCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
+	void onBodyHit(Defenestrate::PhysBody* other) { onHit(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
+
+private:
 	Behaviour<Transform> transform;
+	Behaviour<PhysicsBody> _this;
 	bool transformUpdated = false;
 
 	std::shared_ptr<Defenestrate::PhysicsSystem> phys;
@@ -219,6 +235,11 @@ private:
 	Defenestrate::PhysBodyDescription bodDesc = {
 		.bodyType = Defenestrate::PhysBody::STATIC
 	};
+
+public:
+	Defenestrate::Event<Behaviour<PhysicsBody>> onEnterCollision;
+	Defenestrate::Event<Behaviour<PhysicsBody>> onExitCollision;
+	Defenestrate::Event<Behaviour<PhysicsBody>> onHit;
 public:
 	std::vector<std::byte> Serialize() override
 	{

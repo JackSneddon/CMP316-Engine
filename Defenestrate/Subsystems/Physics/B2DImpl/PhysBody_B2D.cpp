@@ -8,6 +8,7 @@ namespace Defenestrate
 		phys = std::reinterpret_pointer_cast<PhysicsSystem_B2D>(Core::serviceLocator.Get<PhysicsSystem>());
 
 		body = phys->MakeBody(desc);
+		body.SetUserData(this);
 		switch (desc.bodyType)
 		{
 		case PhysBody::STATIC:

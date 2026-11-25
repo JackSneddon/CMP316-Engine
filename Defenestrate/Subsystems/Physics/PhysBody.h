@@ -1,6 +1,7 @@
 #pragma once
 #include <Defenestrate/common.h>
 #include <Defenestrate/types.h>
+#include <Defenestrate/Core/Event.h>
 #include <unordered_map>
 
 namespace Defenestrate
@@ -83,14 +84,20 @@ namespace Defenestrate
 
 		virtual void AddColider(const PhysCollider& col) = 0;
 		virtual std::vector<PhysCollider> GetColliders() const = 0;
+
+		void SetUserData(void* d) { userData = d; };
+		void* GetUserData() const { return userData; };
+
 	public:
 		static OwnedPhysBody MakeBody(const PhysBodyDescription& desc);
 
 	public:
 		Event<PhysBody*> onEnterCollision;
 		Event<PhysBody*> onExitCollision;
-		Event<PhysBody*> onEnterHit;
-		Event<PhysBody*> onExitHit;
+		Event<PhysBody*> onHit;
+
+	protected:
+		void* userData = nullptr;
 	};
 	using OwnedPhysBody = std::unique_ptr<PhysBody>;
 

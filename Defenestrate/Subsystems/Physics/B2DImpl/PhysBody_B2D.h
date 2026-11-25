@@ -7,6 +7,7 @@ namespace Defenestrate
 {
 	class PhysBody_B2D : public PhysBody
 	{
+		friend class PhysicsSystem_B2D;
 	public:
 		PhysBody_B2D(const PhysBodyDescription& desc);
 		virtual ~PhysBody_B2D() = default;

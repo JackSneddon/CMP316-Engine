@@ -1,5 +1,5 @@
 #include "PhysicsSystem_B2D.h"
-#include <box2d/box2d.h>
+#include "PhysBody_B2D.h"
 
 namespace Defenestrate
 {
@@ -35,11 +35,40 @@ namespace Defenestrate
 
 		auto events = world.GetContactEvents();
 		
+		// contact begin
 		for (int i = 0; i < events.beginCount; i++)
 		{
 			auto a = events.beginEvents[i].shapeIdA;
 			auto b = events.beginEvents[i].shapeIdB;
+			PhysBody* bodyA = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(a)));
+			PhysBody* bodyB = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(b)));
 
+			bodyA->onEnterCollision(bodyB);
+			bodyB->onEnterCollision(bodyA);
+		}
+
+		// contact end
+		for (int i = 0; i < events.endCount; i++)
+		{
+			auto a = events.endEvents[i].shapeIdA;
+			auto b = events.endEvents[i].shapeIdB;
+			PhysBody* bodyA = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(a)));
+			PhysBody* bodyB = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(b)));
+
+			bodyA->onExitCollision(bodyB);
+			bodyB->onExitCollision(bodyA);
+		}
+
+		// hit
+		for (int i = 0; i < events.hitCount; i++)
+		{
+			auto a = events.hitEvents[i].shapeIdA;
+			auto b = events.hitEvents[i].shapeIdB;
+			PhysBody* bodyA = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(a)));
+			PhysBody* bodyB = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(b)));
+
+			bodyA->onHit(bodyB);
+			bodyB->onHit(bodyA);
 		}
 	}
 

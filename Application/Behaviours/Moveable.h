@@ -48,7 +48,7 @@ public:
 	void MoveTo(float2 mousePos, float2 mousDelta)
 	{
 		if (!followMouse || !(input->RightClick())) return;
-		mousDelta.y *= 1.f;
+		mousDelta.y *= -1.f;
 		body().AddForce(mousDelta*speed* 0.2f);
 	}
 
