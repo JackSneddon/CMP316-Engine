@@ -8,9 +8,7 @@ namespace Defenestrate
 	{
 		cfg = conf;
 
-		b2::World::Params wp = {};
-		world = { wp };
-		world.SetGravity({ 0.f, -9.8f });
+		Reset();
 
 		dynamicDefaults.type = b2_dynamicBody;
 		dynamicDefaults.enableContactRecycling = false;
@@ -27,6 +25,18 @@ namespace Defenestrate
 	void PhysicsSystem_B2D::ShutDown()
 	{
 		world.Destroy();
+	}
+
+	void PhysicsSystem_B2D::Reset()
+	{
+		if (world.IsValid())
+		{
+			world.Destroy();
+		}
+
+		b2::World::Params wp = {};
+		wp.gravity = { 0.f, -9.8f };
+		world = { wp };
 	}
 
 	void PhysicsSystem_B2D::Step(const float& step)

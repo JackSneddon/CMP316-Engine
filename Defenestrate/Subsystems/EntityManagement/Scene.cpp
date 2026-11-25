@@ -1,5 +1,6 @@
 #include "Scene.h"
 #include <algorithm>
+#include <Defenestrate/Core/Core.h>
 
 
 namespace Defenestrate
@@ -11,6 +12,8 @@ namespace Defenestrate
 	void Scene::OnLoad()
 	{
 		BehaviorBase::scene = this;
+		Core::serviceLocator.Get<PhysicsSystem>()->Reset();
+
 		static std::function<void(BehaviorBase*)> OnLoadBehaviours = [](BehaviorBase* b) {b->OnLoad(); };
 		for (auto& [typeindex, bucket] : tub)
 		{

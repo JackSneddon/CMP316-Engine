@@ -17,6 +17,7 @@ namespace Defenestrate
 		virtual void Init(const EngineConfig& conf) final override;
 		virtual void ShutDown() final override;
 
+		virtual void Reset() final override;
 		virtual void Step(const float& step) final override;
 
 		b2::Body MakeBody(const PhysBodyDescription& desc);

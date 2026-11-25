@@ -20,6 +20,7 @@ namespace Defenestrate
 		virtual void Init(const EngineConfig& conf) = 0;
 		virtual void ShutDown() = 0;
 
+		virtual void Reset() = 0;
 		virtual void Step(const float& step) = 0;
 
 	public:
