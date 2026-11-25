@@ -75,10 +75,10 @@ namespace Defenestrate
 		/// Causes the application run loop to exit.
 		/// Stops the game.
 		/// </summary>
-		virtual void StopApp() final { isRunning = false; };
+		static void StopApp(){ isRunning = false; };
 
 	protected:
-		bool isRunning = false;
+		inline static bool isRunning = false;
 		EngineConfig config;
 	};
 

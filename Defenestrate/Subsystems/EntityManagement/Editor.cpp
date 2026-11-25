@@ -2,6 +2,7 @@
 #include <Defenestrate/Subsystems/GUI/GUI.h>
 #include <Defenestrate/Core/Core.h>
 #include <Defenestrate/DefenestrateBehaviours.h>
+#include <Defenestrate/Application/App.h>
 
 namespace Defenestrate
 {
@@ -203,6 +204,12 @@ namespace Defenestrate
 			}
 			ImGui::PopStyleColor(3);
 			ImGui::Text("FPS: %f", platform->GetFPS());
+
+			if (ImGui::Button("Close App"))
+			{
+				App::StopApp();
+			}
+
 			ImGui::End();
 		}
 	}
