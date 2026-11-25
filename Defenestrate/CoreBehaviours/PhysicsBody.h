@@ -25,8 +25,6 @@ public:
 		auto t = transform().Translation();
 		body->SetSimPosition({ t.x,t.y }, false);
 		body->SetSimRotation(transform().LocalEulerZ(), false);
-
-		//prevTransform = transform().Matrix();
 	}
 
 	void OnPhysicsTick(const float& step) override
@@ -95,8 +93,7 @@ public:
 		
 
 		ImGui::CollapsingHeader("Add collider");
-		static Defenestrate::PhysCollider stagedDesc = {};
-		static float2 offset = {};
+		static Defenestrate::PhysCollider stagedDesc = { .dimensions = {.widthHeight = {transform().LocalScale().x, transform().LocalScale().y}} };
 		if (stagedDesc.shape == Defenestrate::PhysCollider::RECT) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
 		if (ImGui::Button("Rect")) { stagedDesc.shape = Defenestrate::PhysCollider::RECT; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
 		if (stagedDesc.shape == Defenestrate::PhysCollider::CIRCLE) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
@@ -118,14 +115,67 @@ public:
 			ImGui::InputFloat2("Centre B", (float*)&stagedDesc.dimensions.centre2);
 			break;
 		}
-		ImGui::InputFloat2("Offset/Centre", (float*)&offset);
+		ImGui::InputFloat2("Offset/Centre", (float*)&stagedDesc.offset);
 
 		if (ImGui::Button("Make Collider"))
 		{
-			AddColider(stagedDesc, offset);
+			AddColider(stagedDesc);
 			stagedDesc = {};
-			offset = {};
+			auto s= transform().LocalScale();
+			stagedDesc.dimensions.widthHeight = { s.x,s.y };
+			colliders = body->GetColliders();
 		}
+
+		ImGui::SeparatorText("Colliders");
+		auto* drawList = ImGui::GetWindowDrawList();
+		const static float size = 10.f;
+		ImVec2 start = ImGui::GetCursorScreenPos();
+		start.x += size * 2.5f;
+		start.y += size * 2.5f;
+		// draw colliders
+		for (const auto& c : colliders)
+		{
+			float2 offset = (c.offset * size) + float2(start.x, start.y);
+			switch (c.shape)
+			{
+			case Defenestrate::PhysCollider::RECT:
+				auto half = c.dimensions.widthHeight * 0.5f * size;
+				drawList->AddRect(
+					{-half.x + offset.x, -half.y + offset.y},
+					{ half.x + offset.x, half.y + offset.y },
+					ImColor(ImVec4(0.98f, 0.74f, 0.18f, 1.00f)),
+					false,
+					0,
+					2.f
+				);
+				break;
+			case Defenestrate::PhysCollider::CIRCLE:
+				drawList->AddCircle(
+					{ offset.x, offset.y },
+					c.dimensions.radius * size,
+					ImColor(ImVec4(0.98f, 0.74f, 0.18f, 1.00f)),
+					8,
+					2.f,
+					0
+				);
+				break;
+			case Defenestrate::PhysCollider::CAPSULSE:
+				break;
+			}
+		}
+		// draw object rect
+		auto s = transform().LocalScale();
+		float2 offset = float2(start.x, start.y);
+		auto half = float2(s.x, s.y) * 0.5f * size;
+		drawList->AddRect(
+			{ -half.x + offset.x, -half.y + offset.y },
+			{ half.x + offset.x, half.y + offset.y },
+			ImColor(ImVec4(0.51f, 0.65f, 0.60f, 1.00f)),
+			false,
+			0,
+			3.f
+		);
+		ImGui::Dummy({ size * 5.f, size * 5.f });
 	}
 public:
 	
@@ -158,8 +208,8 @@ public:
 	Defenestrate::PhysBody::BodyType GetType() const { return body->GetType(); };
 	void SetType(const Defenestrate::PhysBody::BodyType& type) { body->SetType(type); };
 
-	void AddColider(const Defenestrate::PhysCollider& col, const float2& relPos = float2(0.f,0.f)) { body->AddColider(col, relPos); };
-	std::vector<Defenestrate::PhysCollider> GetColliders() const { return body->GetColliders(); };
+	void AddColider(const Defenestrate::PhysCollider& col) { body->AddColider(col); };
+	std::vector<Defenestrate::PhysCollider> GetColliders() const { return colliders; };
 
 private:
 	Behaviour<Transform> transform;
@@ -167,6 +217,7 @@ private:
 	bool contactsEnabled = false;
 
 	std::shared_ptr<Defenestrate::PhysicsSystem> phys;
+	std::vector<Defenestrate::PhysCollider> colliders;
 	Defenestrate::OwnedPhysBody body;
 
 	Defenestrate::PhysBodyDescription bodDesc = {
@@ -213,6 +264,7 @@ public:
 
 			// add colliders to body
 			for (auto& c : cols) { AddColider(c); };
+			colliders = GetColliders();
 		}
 	}
 };

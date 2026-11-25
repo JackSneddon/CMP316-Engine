@@ -29,6 +29,7 @@ namespace Defenestrate
 
 			float _RESERVE_[5];
 		} dimensions;
+		float2 offset;
 		bool isTrigger;
 	};
 
@@ -80,7 +81,7 @@ namespace Defenestrate
 		virtual BodyType GetType() const = 0;
 		virtual void SetType(const BodyType& type) = 0;
 
-		virtual void AddColider(const PhysCollider& col, const float2& relPos) = 0;
+		virtual void AddColider(const PhysCollider& col) = 0;
 		virtual std::vector<PhysCollider> GetColliders() const = 0;
 	public:
 		static OwnedPhysBody MakeBody(const PhysBodyDescription& desc);
