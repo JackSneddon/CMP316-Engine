@@ -48,7 +48,7 @@ public:
 	void MoveTo(float2 mousePos, float2 mousDelta)
 	{
 		if (!followMouse || !(input->RightClick())) return;
-		auto dir = glm::normalize(float3(platform->DesktopToWorldCoords(mousePos, cam().frameData.view, cam().frameData.projection), 0.f) - transform().Translation());
+		mousDelta.y *= 1.f;
 		body().AddForce(mousDelta*speed* 0.2f);
 	}
 
