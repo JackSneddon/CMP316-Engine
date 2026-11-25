@@ -49,7 +49,7 @@ public:
 	{
 		if (!followMouse || !(input->RightClick())) return;
 		auto dir = glm::normalize(float3(platform->DesktopToWorldCoords(mousePos, cam().frameData.view, cam().frameData.projection), 0.f) - transform().Translation());
-		body().AddForce(dir *speed* 0.2f);
+		body().AddForce(mousDelta*speed* 0.2f);
 	}
 
 private:
