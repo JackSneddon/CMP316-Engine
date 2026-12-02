@@ -119,7 +119,31 @@ public:
 	void SetEulerAngles(float x, float y, float z) { SetDirty(); rotation = glm::quat(float3(x, y, z)); }
 	void SetEulerAngles(float3 angles) { SetEulerAngles(angles.x, angles.y, angles.z); }
 
-	void SetParent(Behaviour<Transform> p) { SetDirty(); parent = p.owner == entity.id ? parent : p; }
+	void SetParentKeep(Behaviour<Transform> p) 
+	{
+		// consolidate previous transform
+		if (parent)
+		{
+			float3 skew; float4 persp;
+			glm::decompose(Matrix(), scale, rotation, translation, skew, persp);
+		}
+
+		parent = p.owner == entity.id ? parent : p; 
+
+		// maintain previous transform
+		if (parent)
+		{
+			float3 skew; float4 persp;
+			glm::decompose(glm::inverse(parent().Matrix()) * LocalMatrix(), scale, rotation, translation, skew, persp);
+		}
+
+		SetDirty(); 
+	}
+	void SetParent(Behaviour<Transform> p)
+	{
+		parent = p.owner == entity.id ? parent : p;
+		SetDirty();
+	}
 	Behaviour<Transform> GetParent() { return parent; }
 private:
 	void MakeMatrix() const

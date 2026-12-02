@@ -19,10 +19,10 @@ public:
 
 		MakeBody();
 
-		transform().OnDirtied.Subscribe([this]() {this->transformUpdated = true; });
 		auto t = transform().Translation();
 		body->SetSimPosition({ t.x,t.y }, false);
 		body->SetSimRotation(transform().LocalEulerZ(), false);
+		lastTransform = transform().Matrix();
 	}
 
 	void OnStart() override
@@ -35,21 +35,27 @@ public:
 	void OnPhysicsTick(const float& step) override
 	{
 		auto type = GetType();
-		if (transformUpdated) // if transform moved, move body to that position
+		if (lastTransform != transform().Matrix()) // if transform moved, move body to that position
 		{
-			/*body->SetVelocity({});
-			body->SetAngularVelocity(0.f);*/
-
-			auto t = transform().Translation();
-			body->SetSimPosition({ t.x,t.y }, type == Defenestrate::PhysBody::DYNAMIC);
-			body->SetSimRotation(transform().LocalEulerZ(), type == Defenestrate::PhysBody::DYNAMIC);
+			const auto t = transform().Translation();
+			body->SetSimPosition({ t.x,t.y }, type == Defenestrate::PhysBody::DYNAMIC || true);
+			//body->SetSimRotation(transform().LocalEulerZ(), type == Defenestrate::PhysBody::DYNAMIC || true);
+			movedLast = true;
 		}
+		else if (movedLast)
+		{
+			body->SetVelocity({});
+			body->SetAngularVelocity(0.f);
+		}
+		else
+		{
+			auto sp = body->GetSimPosition();
+			transform().SetWorldTranslation({ sp.x,sp.y,transform().Translation().z });
+			transform().SetEulerZ(body->GetSimRotation());
+		}
+		
 
-		auto sp = body->GetSimPosition();
-		transform().SetWorldTranslation({ sp.x,sp.y,transform().Translation().z });
-		transform().SetEulerZ(body->GetSimRotation());
-
-		transformUpdated = false;
+		lastTransform = transform().Matrix();
 	}
 
 	void OnDrawEditor() override
@@ -241,7 +247,6 @@ private:
 private:
 	Behaviour<Transform> transform;
 	Behaviour<PhysicsBody> _this;
-	bool transformUpdated = false;
 
 	std::shared_ptr<Defenestrate::PhysicsSystem> phys;
 	std::vector<Defenestrate::PhysCollider> colliders;
@@ -250,6 +255,9 @@ private:
 	Defenestrate::PhysBodyDescription bodDesc = {
 			.bodyType = Defenestrate::PhysBody::STATIC
 	};
+
+	bool movedLast = false;
+	matrix lastTransform;
 public:
 	Defenestrate::Event<Behaviour<PhysicsBody>> onEnterCollision;
 	Defenestrate::Event<Behaviour<PhysicsBody>> onExitCollision;

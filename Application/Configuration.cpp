@@ -10,6 +10,7 @@ Defenestrate::App* Defenestrate::MakeApp(int argc, char** argv, bool isEditor)
 
 	conf.physicsTimestep = 1.0 / 50.0;
 	conf.physicsSubSteps = 4;
+	conf.physicsGravityDir = { 0.f, -9.8f };
 
 	conf.showGUIWindow = false;
 	conf.guiDesktopCoverPercent = 0.22f;

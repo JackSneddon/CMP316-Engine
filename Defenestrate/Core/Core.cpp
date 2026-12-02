@@ -80,7 +80,18 @@ namespace Defenestrate
 		platform->Update();
 
 		app->OnWindowMoved();
-		app->OnRender();
+		
+		auto dt = platform->GetDeltaTime();
+		while (platform->ShouldDoFixedStep() && running) // tick the whole game at physics rate, to try help performance
+		{
+			app->OnTick(dt);
+			app->OnPhysicsTick(platform->GetFixedTimestep());
+			app->OnRender();
+
+			//gui->BeginUI();
+			//app->OnDrawUI();
+			//gui->EndUI();
+		}
 
 		running = app->isRunning;
 	}

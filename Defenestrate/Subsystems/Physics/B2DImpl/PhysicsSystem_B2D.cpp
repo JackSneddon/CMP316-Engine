@@ -35,7 +35,8 @@ namespace Defenestrate
 		}
 
 		b2::World::Params wp = {};
-		wp.gravity = { 0.f, -9.8f };
+		wp.enableContinuous = true;
+		wp.gravity = { cfg.physicsGravityDir.x, cfg.physicsGravityDir.y };
 		world = { wp };
 	}
 

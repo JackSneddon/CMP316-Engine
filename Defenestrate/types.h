@@ -40,6 +40,11 @@ namespace Defenestrate
 		uint physicsSubSteps;
 
 		/// <summary>
+		/// Direction gravity should act in
+		/// </summary>
+		float2 physicsGravityDir;
+
+		/// <summary>
 		/// Whether or not to display the window that GUI is tied to. 
 		/// Does not hide GUI.
 		/// </summary>

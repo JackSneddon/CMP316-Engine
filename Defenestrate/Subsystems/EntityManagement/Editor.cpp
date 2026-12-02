@@ -86,11 +86,11 @@ namespace Defenestrate
 			
 			if (pendingReparent->toRoot)
 			{
-				t().SetParent({});
+				t().SetParentKeep({});
 			}
 			else
 			{
-				t().SetParent(scene->GetBehaviour<Transform>({ pendingReparent->newParent }));
+				t().SetParentKeep(scene->GetBehaviour<Transform>({ pendingReparent->newParent }));
 			}
 		}
 		pendingReparent = {};

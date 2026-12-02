@@ -98,13 +98,19 @@ namespace Defenestrate
 	{
 		auto t = body.GetTransform();
 		t.p = { p.x,p.y };
+
+		body.SetAwake(true);
+
 		if (asForce)
 		{
 			body.SetTargetTransform(t, PhysicsSystem::GetTimestep(), true);
-			return;
 		}
-
-		body.SetTransform(t.p, t.q);
+		else
+		{
+			body.SetTransform(t.p, t.q);
+		}
+		
+		body.SetAwake(true);
 	}
 	float PhysBody_B2D::GetSimRotation() const
 	{
@@ -114,13 +120,18 @@ namespace Defenestrate
 	{
 		auto t = body.GetTransform();
 		t.q = b2MakeRot(r);
+		body.SetAwake(true);
+
 		if (asForce)
 		{
 			body.SetTargetTransform(t, PhysicsSystem::GetTimestep(), true);
-			return;
+		}
+		else
+		{
+			body.SetTransform(t.p, t.q);
 		}
 
-		body.SetTransform(t.p, t.q);
+		body.SetAwake(true);
 	}
 	void PhysBody_B2D::SetContactEventsEnabled(bool enabled)
 	{
