@@ -27,7 +27,7 @@ public: // scene functions
 		ImGui::PopItemWidth();
 		int t = instance.textureID;
 		ImGui::InputInt("Texture ID", &t); instance.textureID = t;
-
+		ImGui::Checkbox("Transparent", &useTransparency);
 	}
 
 public:
@@ -41,7 +41,11 @@ public:
 	void SetData(const InstanceData& data) { instance = data; }
 
 	void SetTransform(Behaviour<Transform> t) { transform = t; }
+
+	void SetTransparent(const bool& set) { useTransparency = set; };
+	bool UsesTransparency(){ return useTransparency; };
 private:
+	bool useTransparency = false;
 	InstanceData instance;
 	Behaviour<Transform> transform;
 public: // serialiation

@@ -38,7 +38,7 @@ public:
 		if (lastTransform != transform().Matrix()) // if transform moved, move body to that position
 		{
 			const auto t = transform().Translation();
-			body->SetSimPosition({ t.x,t.y }, type == Defenestrate::PhysBody::DYNAMIC || true);
+			body->SetSimPosition({ t.x,t.y }, true);
 			//body->SetSimRotation(transform().LocalEulerZ(), type == Defenestrate::PhysBody::DYNAMIC || true);
 			movedLast = true;
 		}

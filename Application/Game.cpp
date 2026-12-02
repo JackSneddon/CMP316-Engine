@@ -177,6 +177,7 @@ void Game::OnRender()
 		for (auto& [handle, behaviour] : scene.GetBucket<Rendered>())
 		{
 			if (instanceCount >= maxInstances) return;
+			if (behaviour->UsesTransparency()) continue; // render transparent objects seperately later
 
 			const InstanceData& inst = behaviour->GetData();
 			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
@@ -192,7 +193,26 @@ void Game::OnRender()
 		break;
 	}
 
+	// draw opaque
 	Defenestrate::RenderCommand::DrawInstanced(6,instanceCount,0,0); 
+
+	// draw transparent
+	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
+		for (auto& [handle, behaviour] : scene.GetBucket<Rendered>())
+		{
+			if (instanceCount >= maxInstances) return;
+			if (!behaviour->UsesTransparency()) continue; // only draw transparent
+
+			const InstanceData& inst = behaviour->GetData();
+			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
+			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
+			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
+
+			Defenestrate::RenderCommand::DrawInstanced(6, 1, 0, instanceCount);
+
+			instanceCount++;
+		}
+		});
 
 	for (auto& [handle, behaviour] : scene.GetBucket<WindowRep>())
 	{
