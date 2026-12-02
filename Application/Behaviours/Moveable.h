@@ -29,7 +29,7 @@ public:
 
 	void OnPhysicsTick(const float& step) override
 	{
-		if (followMouse) return;
+		if (followMouse || !body) return;
 		float2 d;
 		d.x = input->IsDown(Defenestrate::Key::A) ? -1.f : input->IsDown(Defenestrate::Key::D) ? 1.f : 0.f;
 		d.y = input->IsDown(Defenestrate::Key::S) ? -1.f : input->IsDown(Defenestrate::Key::W) ? 1.f : 0.f;
@@ -47,7 +47,7 @@ public:
 public:
 	void MoveTo(float2 mousePos, float2 mousDelta)
 	{
-		if (!followMouse || !(input->RightClick())) return;
+		if (!followMouse || !(input->RightClick()) || !body) return;
 		mousDelta.y *= -1.f;
 		body().AddForce(mousDelta*speed* 0.2f);
 	}

@@ -115,21 +115,19 @@ namespace Defenestrate
 	/// <returns>old ptr for the entry that filled the gap.</returns>
 	T* erase(T* t)
 	{
-		T* dest = t;
-		T* source = free - 1;
+		void* dest = t;
+		void* source = free - 1;
 
 		(*t).~T();
 		if (dest != source)
 		{
-			T* src = reinterpret_cast<T*>(source);
-			new(dest) T(std::move(*src));
-			(*src).~T();
+			memmove(dest, source, sizeof(T));
 		}
 
-		free = source;
+		free = reinterpret_cast<T*>(source);
 		_size--;
 
-		return source;
+		return free;
 	}
 
 	/// <summary>

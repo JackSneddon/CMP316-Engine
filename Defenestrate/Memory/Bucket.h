@@ -37,7 +37,7 @@ namespace Defenestrate
 		};
 		inline void Destroy() { if (bucket) bucket->Remove(*this); }
 		
-		explicit operator bool() const { return bucket; };
+		explicit operator bool() const { return bucket ? bucket->Has(*this) : false; };
 	};
 
 	/// <summary>
@@ -129,7 +129,9 @@ namespace Defenestrate
 		/// <returns>true if the bucket contains it.</returns>
 		bool Has(Handle h)
 		{
-			return sparse.contains(h) && sparse[h]!=nullptr;
+			auto it = sparse.find(h);
+			return it != sparse.end() && it->second != nullptr;
+			//return sparse.contains(h) && sparse[h]!=nullptr;
 		}
 
 		/// <summary>
@@ -176,7 +178,6 @@ namespace Defenestrate
 			}
 			previous.n++;
 
-
 			T* t = dense.emplace(std::forward<Args>(args)...);
 			sparse[previous] = t;
 
@@ -195,8 +196,14 @@ namespace Defenestrate
 			// before removal, find the handle of the item that will replace the removed item
 			Handle oldTop;
 			T* pOldTop = &(*(dense.end()--));
-			for (auto& pair : sparse) { if (pair.second == pOldTop) oldTop = pair.first; };
-
+			for (auto& [h, ptr] : sparse)
+			{ 
+				if (ptr == pOldTop)
+				{
+					oldTop = h;
+					break;
+				}
+			};
 
 			// removing from the pool moves the top of the pool into the hole
 			// this gets the item to remove, removes it, and gets given the ptr that filled that hole.
@@ -204,7 +211,8 @@ namespace Defenestrate
 			T* oldTopNewPtr = dense.erase(removing);
 
 			// update the ptr for the top handle
-			sparse[oldTop] = oldTopNewPtr;
+			// if the dense was of size 1, nothing was swapped. so double check handle is valid
+			if(oldTop) sparse[oldTop] = oldTopNewPtr;
 
 			// unset the old handle
 			sparse.erase(handle);
@@ -219,6 +227,7 @@ namespace Defenestrate
 		void Remove(const size_t& owner) override
 		{
 			Handle handle = MakeHandle(owner);
+			
 			return Remove(handle);
 		}
 
