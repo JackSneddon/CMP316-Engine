@@ -15,6 +15,72 @@ public: // scene funcs
 	void OnLoad() override
 	{
 		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
+		
+
+		if(!transform) transform = scene->GetBehaviour<Transform>(entity);
+
+		for (auto& [h, b] : scene->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
+		}
+		
+		// also moves the window
+		MakeWindow();
+	}
+
+	void OnWindowMoved() override
+	{
+		if (moveWindowOrByWindow || !cam) return;
+
+		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().frameData.view, cam().frameData.projection);
+		transform().LocalTranslation() = float3(coords.x, coords.y, 1.f);
+		
+	}
+
+	void OnRender() override
+	{
+		if (!moveWindowOrByWindow || !cam) return;
+
+		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
+		platform->MoveWindowTo(window, coords);
+	}
+
+	void OnExit() override
+	{
+		platform->DeleteWindow(window);
+		swap.reset();
+	}
+
+
+	void OnDrawEditor() override
+	{
+		ImGui::Checkbox("Move window or by window", &moveWindowOrByWindow);
+
+		int2 ws = windowSize;
+		if (ImGui::InputInt2("Window Size", (int*)&ws)) { windowSize = ws; }
+
+		if (ImGui::Button("Remake window"))
+		{
+			MakeWindow();
+		}
+	}
+
+public:
+	void SetWindowSize(const uint2& winSize) 
+	{ 
+		windowSize = winSize; 
+		if (swap) MakeWindow();
+	}
+
+	void MakeWindow()
+	{
+		if (swap) // remaking window
+		{
+			platform->DeleteWindow(window);
+			swap.reset();
+		}
+
 		uint2 monitorDim = platform->GetDesktopSize();
 
 		static const char* windowNames[] = {
@@ -55,14 +121,6 @@ public: // scene funcs
 		fb->CreateRenderTargets(swap.get());
 		swap->SetFrameBuffer(fb);
 
-		if(!transform) transform = scene->GetBehaviour<Transform>(entity);
-
-		for (auto& [h, b] : scene->GetBucket<Camera>())
-		{
-			cam = h;
-			break;
-		}
-		
 		if (cam)
 		{
 			auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
@@ -70,37 +128,6 @@ public: // scene funcs
 		}
 	}
 
-	void OnWindowMoved() override
-	{
-		if (moveWindowOrByWindow || !cam) return;
-
-		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().frameData.view, cam().frameData.projection);
-		transform().LocalTranslation() = float3(coords.x, coords.y, 1.f);
-		
-	}
-
-	void OnRender() override
-	{
-		if (!moveWindowOrByWindow || !cam) return;
-
-		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
-		platform->MoveWindowTo(window, coords);
-	}
-
-	void OnExit() override
-	{
-		platform->DeleteWindow(window);
-		swap.reset();
-	}
-
-
-	void OnDrawEditor() override
-	{
-		ImGui::Checkbox("Move window or by window", &moveWindowOrByWindow);
-	}
-
-public:
-	void SetWindowSize(const uint2& winSize) { windowSize = winSize; }
 	void SetTransform(Behaviour<Transform> t) { transform = t; }
 	Behaviour<Transform> GetTransform() { return transform; }
 	Defenestrate::SwapChainRef GetSwap() { return swap; }
