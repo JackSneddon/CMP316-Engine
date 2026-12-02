@@ -101,6 +101,8 @@ public:
 		if (bType == Defenestrate::PhysBody::DYNAMIC) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
 		if (ImGui::Button("Dynamic")) {  body->SetType(Defenestrate::PhysBody::DYNAMIC); } if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false;}
 		
+		bool useGravity = EffectedByGravity();
+		if (ImGui::Checkbox("Gravity", &useGravity)) { SetGravity(useGravity); }
 
 		ImGui::CollapsingHeader("Add collider");
 		const auto& ls = transform().LocalScaleConst();
@@ -213,6 +215,9 @@ public:
 
 	float GetMass() const { return body->GetMass(); };
 	void SetMass(const float& m) { body->SetMass(m); };
+
+	void SetGravity(const bool& set) { body->SetGravity(set); };
+	bool EffectedByGravity() { return body->EffectedByGravity(); };
 
 	Defenestrate::PhysBody::BodyType GetType() const { return body->GetType(); };
 	void SetType(const Defenestrate::PhysBody::BodyType& type) { body->SetType(type); };

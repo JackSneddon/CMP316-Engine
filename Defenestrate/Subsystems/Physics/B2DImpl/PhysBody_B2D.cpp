@@ -139,6 +139,14 @@ namespace Defenestrate
 		body.EnableHitEvents(enabled);
 		eventsEnabled = enabled;
 	}
+	void PhysBody_B2D::SetGravity(const bool& set)
+	{
+		body.SetGravityScale(set ? 1.f : 0.f);
+	}
+	bool PhysBody_B2D::EffectedByGravity()
+	{
+		return body.GetGravityScale() > 0.f;
+	}
 	PhysBody::BodyType PhysBody_B2D::GetType() const
 	{
 		switch (body.GetType())

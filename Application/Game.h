@@ -3,6 +3,7 @@
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Behaviours/Rendered.h"
 #include "Behaviours/Moveable.h"
+#include "Behaviours/Elevator.h"
 
 class Game : public Defenestrate::App
 {

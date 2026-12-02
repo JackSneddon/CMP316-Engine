@@ -46,6 +46,9 @@ namespace Defenestrate
 
 		virtual void SetContactEventsEnabled(bool enabled) final override;
 
+		virtual void SetGravity(const bool& set) final override;
+		virtual bool EffectedByGravity() final override;
+
 		virtual BodyType GetType() const final override;
 		virtual void SetType(const BodyType& type) final override;
 
