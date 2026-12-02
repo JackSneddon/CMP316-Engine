@@ -305,6 +305,14 @@ namespace Defenestrate
 				if (ImGui::TreeNodeEx(type.name(), ImGuiTreeNodeFlags_DrawLinesFull))
 				{
 					b->OnDrawEditor();
+
+					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.98f, 0.29f, 0.20f, 1.00f));
+					if (ImGui::SmallButton("Delete Behaviour"))
+					{
+						scene->RemoveBehaviour(entity, type);
+					}
+					ImGui::PopStyleColor();
+
 					ImGui::TreePop();
 				}
 				ImGui::PopID();

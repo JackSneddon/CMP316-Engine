@@ -302,6 +302,39 @@ namespace Defenestrate
 		/// <param name="toDestroy">Entity to destroy.</param>
 		void Destroy(const Entity& toDestroy);
 
+		/// <summary>
+		/// Removes a behaviour from an entity using the behaviours typeid
+		/// </summary>
+		/// <param name="e">Entity to remove from</param>
+		/// <param name="bType">Behaviour to remove</param>
+		void RemoveBehaviour(const Entity& e, const std::type_index& bType)
+		{
+			for (auto& [type, bucket] : tub)
+			{
+				if (type == bType)
+				{
+					bucket->Remove(e.id);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Removes a behaviour from an entity
+		/// </summary>
+		/// <typeparam name="T">Behaviour to remove</typeparam>
+		/// <param name="e">Entity to remove from</param>
+		template <class T>
+		void RemoveBehaviour(const Entity& e)
+		{
+			for (auto& [type, bucket] : tub)
+			{
+				if (type == typeid(T))
+				{
+					bucket->Remove(e.id);
+				}
+			}
+		}
+
 	public:
 		/// <summary>
 		/// resets the scene.
