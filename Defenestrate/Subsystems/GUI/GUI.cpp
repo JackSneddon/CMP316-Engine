@@ -247,4 +247,34 @@ namespace Defenestrate
 		colors[ImGuiCol_DockingEmptyBg] = ImVec4(0.11f, 0.13f, 0.13f, 1.00f);
 #endif
 	}
+
+
+	bool GUI::TextSearch(const char* label, std::string& selectedText, std::string* entries, const size_t numEntries)
+	{
+		bool selected = false;
+
+		// label
+		ImGui::Text(label); ImGui::SameLine();
+
+		// begin search
+		if (ImGui::BeginCombo((std::string("##textSearch") + label).c_str(), selectedText.c_str()) && ImSearch::BeginSearch())
+		{
+			ImSearch::SearchBar();
+
+			for (size_t i = 0; i < numEntries; i++)
+			{
+				ImSearch::SearchableItem(entries[i].c_str(), [&](const char* n) {
+					if (ImGui::Selectable(n, n == selectedText))
+					{
+						selectedText = n;
+						selected = true;
+					}
+					});
+			}
+			ImSearch::EndSearch();
+			ImGui::EndCombo();
+		}
+
+		return selected;
+	}
 }
