@@ -28,7 +28,7 @@ public: // scene functions
 		
 		// search through all textures
 		std::vector<std::string> names = RESOURCE_MAN->GetNamesString<Defenestrate::Texture>();
-		auto name = std::string(RESOURCE_MAN->NameOf<Defenestrate::Texture>(texture));
+		auto name = texture ? std::string(RESOURCE_MAN->NameOf<Defenestrate::Texture>(texture)) : "NO TEXTURE SELECTED";
 		Defenestrate::GUI::TextSearch("Texture: ", name, names.data(), names.size(), [&](const char* n) {
 			texture = RESOURCE_MAN->HandleOf<Defenestrate::Texture>(n);
 			instance.textureID = RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex;
@@ -54,7 +54,7 @@ public:
 	bool UsesTransparency(){ return useTransparency; };
 private:
 	bool useTransparency = false;
-	Defenestrate::ResourceHandle texture;
+	Defenestrate::ResourceHandle texture = 0;
 	InstanceData instance;
 	Behaviour<Transform> transform;
 public: // serialiation

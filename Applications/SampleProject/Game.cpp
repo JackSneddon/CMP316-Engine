@@ -129,7 +129,7 @@ void Game::StartApp()
 	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Elevator>();
 	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Elevator>();
 
-	//sceneMan->LoadSceneImmediate("Scenes/SampleScene.scene");
+	sceneMan->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
 }

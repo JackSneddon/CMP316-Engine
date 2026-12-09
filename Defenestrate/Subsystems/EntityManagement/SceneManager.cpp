@@ -33,7 +33,7 @@ namespace Defenestrate
 
 			curentScenePath = sceneToLoad;
 			sceneToLoad = "";
-
+			scene.OnLoad();
 		}
 	}
 
