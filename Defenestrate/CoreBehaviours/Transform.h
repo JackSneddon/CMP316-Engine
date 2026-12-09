@@ -49,7 +49,7 @@ public:
 		if (rotated) SetEulerAngles(eulers);
 
 		Behaviour<Transform> newParent;
-		std::string selected = parent ? scene->GetName(parent().entity) : "None";
+		std::string selected = parent ? DFS_SCENE->GetName(parent().entity) : "None";
 		if (Defenestrate::GUI::BehaviourSource("Parent: ", selected, newParent)) { SetParentKeep(newParent); };
 
 		changed |= rotated;
@@ -200,7 +200,7 @@ public: // serialiation
 			parent = {};
 			Defenestrate::SceneSerializer::ReadFrom(&parent.owner, sizeof(parent.owner), data);
 			Defenestrate::SceneSerializer::ReadFrom(&parent.n, sizeof(parent.n), data);
-			scene->FillHandle(parent);
+			DFS_SCENE->FillHandle(parent);
 		}
 		else {
 			parent.bucket = nullptr;

@@ -12,7 +12,7 @@ public:
 public:
 	void OnLoad() override
 	{
-		transform = scene->GetBehaviour<Transform>(entity);
+		transform = DFS_SCENE->GetBehaviour<Transform>(entity);
 		auto platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
 
 		float viewWidth = 50.f * platform->GetDesktopAspectRatio();

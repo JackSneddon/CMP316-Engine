@@ -341,8 +341,6 @@ namespace Defenestrate
 		/// </summary>
 		void clear()
 		{
-			OnExit();
-
 			entities.clear();
 			entitiesToDestroy.clear();
 			tub.EmptyBuckets();

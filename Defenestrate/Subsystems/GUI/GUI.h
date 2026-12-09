@@ -2,10 +2,9 @@
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
 #include "Defenestrate/Platform/Platform.h"
-#include <Defenestrate/Subsystems/EntityManagement/BehaviourBase.h>
-#include <Defenestrate/Subsystems/EntityManagement/Scene.h>
 #include "imgui.h"
 #include <Defenestrate/Subsystems/GUI/ImGui_Extensions/imsearch.h>
+#include <Defenestrate/Subsystems/EntityManagement/SceneManager.h>
 
 namespace Defenestrate
 {
@@ -29,7 +28,7 @@ namespace Defenestrate
 		template<class T>
 		static bool BehaviourSource(const char* label, std::string& selectedName, Behaviour<T>& fill)
 		{
-			auto* scene = BehaviorBase::scene;
+			auto* scene = DFS_SCENE;
 			bool selected = false;
 
 			Bucket<T>& bucket = scene->GetBucket<T>();

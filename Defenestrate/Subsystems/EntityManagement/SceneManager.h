@@ -6,7 +6,7 @@
 #include "SceneSerializer.h"
 
 #define SCENE_MAN Defenestrate::Core::serviceLocator.Get<Defenestrate::SceneManager>()
-#define SCENE Defenestrate::SceneManager::GetScene()
+#define DFS_SCENE Defenestrate::SceneManager::GetScene()
 
 namespace Defenestrate
 {
@@ -50,13 +50,19 @@ namespace Defenestrate
 		/// <returns>Vector of scene paths.</returns>
 		const std::vector<std::string>& GetAllScenePaths();
 
-		static Scene* GetScene()
+		/// <summary>
+		/// Gets the current open scene
+		/// </summary>
+		/// <returns>Non owning scene ptr.</returns>
+		inline static Scene* GetScene()
 		{
 			return &scene;
 		}
 
+		std::shared_ptr<SceneSerializer> GetSerializer() { return serializer; }
+
 	private:
-		static Scene scene;
+		inline static Scene scene;
 
 		std::string curentScenePath = "";
 		std::string sceneToLoad = "";

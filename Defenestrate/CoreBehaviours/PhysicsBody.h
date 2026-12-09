@@ -12,10 +12,10 @@ public:
 public:
 	void OnLoad() override
 	{
-		transform = scene->GetBehaviour<Transform>(entity);
+		transform = DFS_SCENE->GetBehaviour<Transform>(entity);
 		phys = Defenestrate::Core::serviceLocator.Get<Defenestrate::PhysicsSystem>();
 
-		_this = scene->GetBehaviour<PhysicsBody>(entity);
+		_this = DFS_SCENE->GetBehaviour<PhysicsBody>(entity);
 
 		MakeBody();
 

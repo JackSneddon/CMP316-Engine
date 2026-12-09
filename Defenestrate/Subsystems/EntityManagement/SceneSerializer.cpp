@@ -194,8 +194,5 @@ namespace Defenestrate
 				it->second(entity, std::move(data), scene);
 			}
 		}
-
-		BehaviorBase::scene = scene;
-		scene->OnLoad();
 	}
 }

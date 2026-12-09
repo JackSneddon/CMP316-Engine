@@ -11,7 +11,7 @@ namespace Defenestrate
 	void Editor::OnBegin()
 	{
 		serializer = SCENE_MAN->serializer;
-		blobBeforePlay = std::move(serializer->SerializeScene(BehaviorBase::scene, "TEMP_DO_NOT_TOUCH"));
+		blobBeforePlay = std::move(serializer->SerializeScene(DFS_SCENE, "TEMP_DO_NOT_TOUCH"));
 		platform = Core::serviceLocator.Get<Platform>();
 	}
 
@@ -23,7 +23,7 @@ namespace Defenestrate
 
 
 		inspectorGroups.clear();
-		auto* scene = BehaviorBase::scene;
+		auto* scene = DFS_SCENE;
 
 		// collect and group behaviours to entities
 		for (auto& [typeindex, bucket] : scene->tub)
@@ -163,7 +163,7 @@ namespace Defenestrate
 			ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
 			if (ImGui::Button("Save scene"))
 			{
-				serializer->SerializeScene(BehaviorBase::scene, name);
+				serializer->SerializeScene(DFS_SCENE, name);
 			}
 			if (ImGui::Button("Load scene"))
 			{
@@ -172,7 +172,7 @@ namespace Defenestrate
 				path += name;
 				path += ".scene";
 
-				serializer->DeserializeScene(vfs->ReadFile(path), BehaviorBase::scene);
+				serializer->DeserializeScene(vfs->ReadFile(path), DFS_SCENE);
 			}
 			ImGui::End();
 		}
@@ -232,7 +232,7 @@ namespace Defenestrate
 
 	void Editor::DrawEntity(const Entity& entity)
 	{
-		auto* scene = BehaviorBase::scene;
+		auto* scene = DFS_SCENE;
 
 		if (!drawn.insert(entity.id).second) return;
 
@@ -278,7 +278,7 @@ namespace Defenestrate
 	
 	void Editor::DrawInspector(const Entity& entity)
 	{
-		auto* scene = BehaviorBase::scene;
+		auto* scene = DFS_SCENE;
 
 		// displaying behaviours
 		bool valid = scene->entities.contains(entity);
@@ -371,16 +371,16 @@ namespace Defenestrate
 	{
 		paused = false;
 		live = true;
-		blobBeforePlay = std::move(serializer->SerializeScene(BehaviorBase::scene, "TEMP_DO_NOT_TOUCH"));
-		BehaviorBase::scene->OnStart();
+		blobBeforePlay = std::move(serializer->SerializeScene(DFS_SCENE, "TEMP_DO_NOT_TOUCH"));
+		DFS_SCENE->OnStart();
 	}
 
 	void Editor::StopPlay()
 	{
 		paused = true;
 		live = false;
-		BehaviorBase::scene->OnExit(); 
-		serializer->DeserializeScene(std::move(blobBeforePlay), BehaviorBase::scene);
-		BehaviorBase::scene->OnTick(0.f); // give the scene ooooneeee tick, as a treat
+		DFS_SCENE->OnExit(); 
+		serializer->DeserializeScene(std::move(blobBeforePlay), DFS_SCENE);
+		DFS_SCENE->OnTick(0.f); // give the scene ooooneeee tick, as a treat
 	}
 }

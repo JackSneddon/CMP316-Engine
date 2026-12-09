@@ -66,14 +66,14 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Textures/slaterIcon.png"));
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
 
-	scene.SetEntityCap(maxInstances);
-	scene.MakeBucket<Rendered>();
-	scene.MakeBucket<Transform>();
-	scene.MakeBucket<WindowRep>();
-	scene.MakeBucket<Moveable>();
-	scene.MakeBucket<Camera>();
-	scene.MakeBucket<PhysicsBody>();
-	scene.MakeBucket<Elevator>();
+	DFS_SCENE->SetEntityCap(maxInstances);
+	DFS_SCENE->MakeBucket<Rendered>();
+	DFS_SCENE->MakeBucket<Transform>();
+	DFS_SCENE->MakeBucket<WindowRep>();
+	DFS_SCENE->MakeBucket<Moveable>();
+	DFS_SCENE->MakeBucket<Camera>();
+	DFS_SCENE->MakeBucket<PhysicsBody>();
+	DFS_SCENE->MakeBucket<Elevator>();
 
 	// reigster editor adders
 	if (config.isEditor)
@@ -111,56 +111,58 @@ void Game::StartApp()
 			});
 	}
 
-	// regiseter (de)serializers
-	serializer.RegisterBehaviourSerializer<Moveable>();
-	serializer.RegisterBehaviourDeSerializer<Moveable>();
-	serializer.RegisterBehaviourSerializer<Transform>();
-	serializer.RegisterBehaviourDeSerializer<Transform>();
-	serializer.RegisterBehaviourSerializer<Rendered>();
-	serializer.RegisterBehaviourDeSerializer<Rendered>();
-	serializer.RegisterBehaviourSerializer<WindowRep>();
-	serializer.RegisterBehaviourDeSerializer<WindowRep>();
-	serializer.RegisterBehaviourSerializer<Camera>();
-	serializer.RegisterBehaviourDeSerializer<Camera>();
-	serializer.RegisterBehaviourSerializer<PhysicsBody>();
-	serializer.RegisterBehaviourDeSerializer<PhysicsBody>();
-	serializer.RegisterBehaviourSerializer<Elevator>();
-	serializer.RegisterBehaviourDeSerializer<Elevator>();
+	auto sceneMan = SCENE_MAN;
 
-	SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
+	// regiseter (de)serializers
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Moveable>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Moveable>();
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Transform>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Transform>();
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Rendered>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Rendered>();
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<WindowRep>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<WindowRep>();
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Camera>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Camera>();
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<PhysicsBody>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<PhysicsBody>();
+	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Elevator>();
+	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Elevator>();
+
+	//sceneMan->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
 }
 
 void Game::CloseApp()
 {
-	scene.OnExit();
+	DFS_SCENE->OnExit();
 }
 
 void Game::OnTick(const float& dt)
 {
-	scene.RunScheduledLists();
+	DFS_SCENE->RunScheduledLists();
 
 	if (config.isEditor && editor.DenyUpdates()) return;
-	scene.OnTick(dt);
+	DFS_SCENE->OnTick(dt);
 }
 
 void Game::OnWindowMoved()
 {
-	scene.OnWindowMoved();
+	DFS_SCENE->OnWindowMoved();
 }
 
 void Game::OnPhysicsTick(const float& ft)
 {
 	if (config.isEditor && editor.DenyUpdates()) return;
 	physics->Step(platform->GetFixedTimestep());
-	scene.OnPhysicsTick(ft);
+	DFS_SCENE->OnPhysicsTick(ft);
 }
 
 void Game::OnRender()
 {
 	// first call behaviours
-	scene.OnRender();
+	DFS_SCENE->OnRender();
 
 	// now draw everything
 	Defenestrate::RenderCommand::BeginFrame();
@@ -174,7 +176,7 @@ void Game::OnRender()
 
 	instanceCount = 0;
 	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
-		for (auto& [handle, behaviour] : scene.GetBucket<Rendered>())
+		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Rendered>())
 		{
 			if (instanceCount >= maxInstances) return;
 			if (behaviour->UsesTransparency()) continue; // render transparent objects seperately later
@@ -187,7 +189,7 @@ void Game::OnRender()
 			instanceCount++;
 		}
 		});
-	for (auto& [h, b] : scene.GetBucket<Camera>())
+	for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
 	{
 		frameDataBuffer->SetData(&b->frameData, frameDataBufferSize, 0);
 		break;
@@ -198,7 +200,7 @@ void Game::OnRender()
 
 	// draw transparent
 	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
-		for (auto& [handle, behaviour] : scene.GetBucket<Rendered>())
+		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Rendered>())
 		{
 			if (instanceCount >= maxInstances) return;
 			if (!behaviour->UsesTransparency()) continue; // only draw transparent
@@ -214,7 +216,7 @@ void Game::OnRender()
 		}
 		});
 
-	for (auto& [handle, behaviour] : scene.GetBucket<WindowRep>())
+	for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<WindowRep>())
 	{
 		Defenestrate::RenderCommand::CopySceneCutout(behaviour->GetSwap(), sceneTarget);
 	}
@@ -223,7 +225,7 @@ void Game::OnRender()
 
 void Game::OnDrawUI()
 {
-	scene.OnDrawUI();
+	DFS_SCENE->OnDrawUI();
 
 	if (config.isEditor) editor.DrawEditorUI();
 }

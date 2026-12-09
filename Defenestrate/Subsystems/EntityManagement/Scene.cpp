@@ -11,7 +11,6 @@ namespace Defenestrate
 
 	void Scene::OnLoad()
 	{
-		BehaviorBase::scene = this;
 		Core::serviceLocator.Get<PhysicsSystem>()->Reset();
 
 		static std::function<void(BehaviorBase*)> OnLoadBehaviours = [](BehaviorBase* b) {b->OnLoad(); };

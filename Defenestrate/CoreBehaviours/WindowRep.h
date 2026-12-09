@@ -17,9 +17,9 @@ public: // scene funcs
 		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
 		
 
-		if(!transform) transform = scene->GetBehaviour<Transform>(entity);
+		if(!transform) transform = DFS_SCENE->GetBehaviour<Transform>(entity);
 
-		for (auto& [h, b] : scene->GetBucket<Camera>())
+		for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
 		{
 			cam = h;
 			break;

@@ -17,10 +17,10 @@ public:
 
 		input->onMouseMoved.Subscribe([&](float2 mp, float2 md) {this->MoveTo(mp, md); });
 
-		transform = scene->GetBehaviour<Transform>(entity);
-		body = scene->GetBehaviour<PhysicsBody>(entity);
+		transform = DFS_SCENE->GetBehaviour<Transform>(entity);
+		body = DFS_SCENE->GetBehaviour<PhysicsBody>(entity);
 
-		for (auto& [h, b] : scene->GetBucket<Camera>())
+		for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
 		{
 			cam = h;
 			break;

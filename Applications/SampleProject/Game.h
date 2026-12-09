@@ -21,7 +21,6 @@ protected:
 	virtual void OnDrawUI() override;
 
 private:
-	Defenestrate::Scene scene;
 
 	Defenestrate::UniformBufferRef instanceDataBuffer;
 	uint32_t instanceBufferSize = 1024 *8;
@@ -39,7 +38,6 @@ private:
 	std::vector<Defenestrate::ResourceHandle> textureHandles;
 
 	Defenestrate::Editor editor;
-	Defenestrate::SceneSerializer serializer;
 
 	std::shared_ptr<Defenestrate::Platform> platform;
 	std::shared_ptr<Defenestrate::PhysicsSystem> physics;

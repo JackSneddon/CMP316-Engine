@@ -12,7 +12,7 @@ public:
 public: // scene functions
 	virtual void OnLoad() override
 	{
-		transform = scene->GetBehaviour<Transform>(entity);
+		transform = DFS_SCENE->GetBehaviour<Transform>(entity);
 	}
 
 	virtual void OnRender() override

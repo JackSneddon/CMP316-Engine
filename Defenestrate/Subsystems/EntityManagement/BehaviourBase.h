@@ -82,7 +82,6 @@ namespace Defenestrate
 		virtual void DeSerialize(std::vector<std::byte>&& blob) {};
 
 	protected:
-		inline static Scene* scene = nullptr;
 		Entity entity;
 	};
 }

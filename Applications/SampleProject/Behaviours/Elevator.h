@@ -12,8 +12,8 @@ public:
 public:
 	void OnLoad() override
 	{
-		transform = scene->GetBehaviour<Transform>(entity);
-		body = scene->GetBehaviour<PhysicsBody>(entity);
+		transform = DFS_SCENE->GetBehaviour<Transform>(entity);
+		body = DFS_SCENE->GetBehaviour<PhysicsBody>(entity);
 	}
 
 	void OnPhysicsTick(const float& step) override
