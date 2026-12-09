@@ -6,6 +6,12 @@
 #include "VFS.h"
 #include <concepts>
 #include <typeindex>
+#include <algorithm>
+
+#ifndef RESOURCE_MAN
+#define RESOURCE_MAN Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>()
+#endif // !RESOURCE_MAN
+
 
 namespace Defenestrate
 {
@@ -110,6 +116,39 @@ namespace Defenestrate
 			return it->second->NameOf(handle);
 		}
 
+		/// <summary>
+		/// Gets the handle for a given name.
+		/// </summary>
+		/// <typeparam name="T">Resource the handle relates to.</typeparam>
+		/// <param name="name">Name of resource.</param>
+		/// <returns>Handle to resource.</returns>
+		template<typename T>
+		ResourceHandle HandleOf(const char* name)
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Handle fetch failed. No resource manager found for resource: %s", typeid(T).name());
+				return {};
+			}
+
+			ResourceHandle handle = ResourceModule::MakeHandle(name);
+
+			if (!it->second->handleNames.contains(handle))
+			{
+				DFS_ERROR("Tried to fetch a handle by name, but not handle under than name exists! Resource manager %s.", typeid(T).name());
+				return{};
+			}
+
+			return handle;
+		}
+
+		/// <summary>
+		/// Gets a vector of pairs from handle to names.
+		/// </summary>
+		/// <typeparam name="T">Resource handles relate to</typeparam>
+		/// <returns>Vector of pairs</returns>
 		template<typename T>
 		std::vector<std::pair<ResourceHandle, const char*>> GetAllHandlesWithNames()
 		{
@@ -122,6 +161,88 @@ namespace Defenestrate
 			}
 			
 			return std::vector<std::pair<ResourceHandle, const char*>>(it->second->handleNames.begin(), it->second->handleNames.end());
+		}
+
+		/// <summary>
+		/// Gets the handle - name map from a resource sub manager.
+		/// </summary>
+		/// <typeparam name="T">Resource handles relate to.</typeparam>
+		/// <returns>Map.</returns>
+		template<typename T>
+		std::map<ResourceHandle, const char*> GetHandleNameMap()
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Failed to fetch handle name map. No resource manager found for resource: %s", typeid(T).name());
+				return {};
+			}
+
+			return it->second->handleNames;
+		}
+
+		/// <summary>
+		/// Gets all the handles from a sub manager as a vector.
+		/// </summary>
+		/// <typeparam name="T">Resource handles relate to.</typeparam>
+		/// <returns>Vector of resource handles.</returns>
+		template<typename T>
+		std::vector<ResourceHandle> GetHandles()
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Failed to fetch handle name map. No resource manager found for resource: %s", typeid(T).name());
+				return {};
+			}
+
+			std::vector<ResourceHandle> handles;
+			std::transform(it->second->handleNames.begin().it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, const char*>& pair) {return pair.first; });
+			return handles;
+		}
+
+		/// <summary>
+		/// Gets the names of all the resources in a sub manager.
+		/// </summary>
+		/// <typeparam name="T">Resource the names relate to.</typeparam>
+		/// <returns>Vector of cstrings.</returns>
+		template<typename T>
+		std::vector<const char*> GetNames()
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Failed to fetch handle name map. No resource manager found for resource: %s", typeid(T).name());
+				return {};
+			}
+
+			std::vector<const char*> handles;
+			std::transform(it->second->handleNames.begin().it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, const char*>& pair) {return pair.second; });
+			return handles;
+		}
+
+		/// <summary>
+		/// Gets the names of all the resources in a sub manager as strings.
+		/// </summary>
+		/// <typeparam name="T">Resource the names relate to.</typeparam>
+		/// <returns>Vector of strings.</returns>
+		template<typename T>
+		std::vector<std::string> GetNamesString()
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Failed to fetch handle name map. No resource manager found for resource: %s", typeid(T).name());
+				return {};
+			}
+
+			std::vector<std::string> handles;
+			std::transform(it->second->handleNames.begin(), it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, const char*>& pair) {return std::string(pair.second); });
+			return handles;
 		}
 
 		/// <summary>

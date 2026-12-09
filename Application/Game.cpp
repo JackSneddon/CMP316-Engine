@@ -269,7 +269,6 @@ void Game::CreateInstances()
 		}
 
 		InstanceData data = {};
-		data.textureID = resourceManager->Get<Defenestrate::Texture>(textureHandles[i % textureHandles.size()])->heapIndex;
 
 		data.colour = float4((rand() % 255), (rand() % 255), (rand() % 255), 1.f);
 		data.colour.r /= 255.f;
@@ -279,6 +278,7 @@ void Game::CreateInstances()
 		data.transform = transform().Matrix();
 
 		rendered().SetData(data);
+		rendered().SetTexture(textureHandles[i % textureHandles.size()]);
 		rendered().SetTransform(transform);
 
 		if (i == 2)

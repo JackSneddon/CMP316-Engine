@@ -49,7 +49,7 @@ public:
 		if (rotated) SetEulerAngles(eulers);
 
 		Behaviour<Transform> newParent;
-		static std::string selected = parent ? scene->GetName(parent().entity) : "None";
+		std::string selected = parent ? scene->GetName(parent().entity) : "None";
 		if (Defenestrate::GUI::BehaviourSource("Parent: ", selected, newParent)) { SetParentKeep(newParent); };
 
 		changed |= rotated;

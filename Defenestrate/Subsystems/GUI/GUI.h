@@ -74,7 +74,7 @@ namespace Defenestrate
 
 			return false;
 		}
-		static bool TextSearch(const char* label, std::string& selectedText, std::string* entries, const size_t numEntries);
+		static bool TextSearch(const char* label, std::string& defaultText, std::string* entries, const size_t numEntries, std::function<void(const char*)> searchFoundCallback);
 	private:
 		struct Impl;
 		std::unique_ptr<Impl> impl;

@@ -25,8 +25,15 @@ public: // scene functions
 		ImGui::PushItemWidth(150.f);
 		ImGui::ColorPicker4("Colour", (float*)&instance.colour);
 		ImGui::PopItemWidth();
-		int t = instance.textureID;
-		ImGui::InputInt("Texture ID", &t); instance.textureID = t;
+		
+		// search through all textures
+		std::vector<std::string> names = RESOURCE_MAN->GetNamesString<Defenestrate::Texture>();
+		auto name = std::string(RESOURCE_MAN->NameOf<Defenestrate::Texture>(texture));
+		Defenestrate::GUI::TextSearch("Texture: ", name, names.data(), names.size(), [&](const char* n) {
+			texture = RESOURCE_MAN->HandleOf<Defenestrate::Texture>(n);
+			instance.textureID = RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex;
+			});
+
 		ImGui::Checkbox("Transparent", &useTransparency);
 	}
 
@@ -34,7 +41,8 @@ public:
 	void SetColour(const float4& c) { instance.colour = c; }
 	float4 GetColour() const { return instance.colour; }
 
-	void SetTexture(const uint& i) { instance.textureID = i; }
+	void SetTexture(const Defenestrate::ResourceHandle& handle) { texture = handle; instance.textureID = RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex; }
+	Defenestrate::ResourceHandle GetTexture(const Defenestrate::ResourceHandle& handle) { return texture; }
 	uint GetTextureID() const { return instance.textureID; }
 
 	const InstanceData& GetData() const { return instance; }
@@ -46,6 +54,7 @@ public:
 	bool UsesTransparency(){ return useTransparency; };
 private:
 	bool useTransparency = false;
+	Defenestrate::ResourceHandle texture;
 	InstanceData instance;
 	Behaviour<Transform> transform;
 public: // serialiation

@@ -249,9 +249,10 @@ namespace Defenestrate
 	}
 
 
-	bool GUI::TextSearch(const char* label, std::string& selectedText, std::string* entries, const size_t numEntries)
+	bool GUI::TextSearch(const char* label, std::string& defaultText, std::string* entries, const size_t numEntries, std::function<void(const char*)> searchFoundCallback)
 	{
 		bool selected = false;
+		static std::string selectedText = defaultText;
 
 		// label
 		ImGui::Text(label); ImGui::SameLine();
@@ -268,11 +269,16 @@ namespace Defenestrate
 					{
 						selectedText = n;
 						selected = true;
+						searchFoundCallback(n);
 					}
 					});
 			}
 			ImSearch::EndSearch();
 			ImGui::EndCombo();
+		}
+		else
+		{
+			selectedText = defaultText;
 		}
 
 		return selected;
