@@ -252,6 +252,15 @@ namespace Defenestrate
 			}
 		}
 
+		/// <summary>
+		/// How many elements are in the bucket.
+		/// </summary>
+		/// <returns>Number of elements.</returns>
+		size_t size()
+		{
+			return dense.size();
+		}
+
 
 		/*iterator begin() { return iterator(reinterpret_cast<T*>(&(*dense.begin()))); };
 		iterator end() { return iterator(reinterpret_cast<T*>(&(*dense.end()))); };*/

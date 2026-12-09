@@ -48,8 +48,9 @@ public:
 
 		if (rotated) SetEulerAngles(eulers);
 
-		int o = parent ? parent.owner : -1;
-		if (ImGui::InputInt("Parent: ", &o)) parent.owner = o;
+		Behaviour<Transform> newParent;
+		static std::string selected = parent ? scene->GetName(parent().entity) : "None";
+		if (Defenestrate::GUI::BehaviourSource("Parent: ", selected, newParent)) { SetParentKeep(newParent); };
 
 		changed |= rotated;
 		if (changed) SetDirty();
