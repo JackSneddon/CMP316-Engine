@@ -4,6 +4,8 @@
 #include "Defenestrate/common.h"
 #include <chrono>
 
+#define DFS_PLATFORM Defenestrate::Core::serviceLocator.Get<Platform>()
+
 namespace Defenestrate
 {
 	using WindowHandle = uint32_t;

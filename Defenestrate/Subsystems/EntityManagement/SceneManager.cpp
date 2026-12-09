@@ -34,6 +34,9 @@ namespace Defenestrate
 			curentScenePath = sceneToLoad;
 			sceneToLoad = "";
 			scene.OnLoad();
+
+			// discard the time accumulated by loading.
+			DFS_PLATFORM->GetDeltaTime();
 		}
 	}
 
