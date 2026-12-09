@@ -22,6 +22,16 @@ namespace Defenestrate
 		return fs->ReadFile(path);
 	}
 
+	std::vector<std::string> VirtualFileSystem::GetItemsInSubdir(const std::string& subDir) const
+	{
+		return fs->GetItemsInSubdir(subDir);
+	}
+
+	std::vector<std::string> VirtualFileSystem::GetItemsOfTypeInSubdir(const std::string& subDir, const std::string& extension) const
+	{
+		return std::vector<std::string>();
+	}
+
 
 
 
@@ -114,4 +124,20 @@ namespace Defenestrate
 
 		return data;
 	}
+	std::vector<std::string> SHARDFileSystem::GetItemsInSubdir(const std::string& subDir) const
+	{
+		std::vector<std::string> entries;
+
+		for (auto& entry : entries)
+		{
+			if (entry.starts_with(subDir))
+			{
+				entries.push_back(entry);
+			}
+		}
+
+		return entries;
+	}
+
+	virtual std::vector<std::string> GetItemsOfTypeInSubdir(const std::string& subDir, const std::string& extension) const final;
 }
