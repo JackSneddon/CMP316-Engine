@@ -110,6 +110,20 @@ namespace Defenestrate
 			return it->second->NameOf(handle);
 		}
 
+		template<typename T>
+		std::vector<std::pair<ResourceHandle, const char*>> GetAllHandlesWithNames()
+		{
+			auto it = subManagers.find(std::type_index(typeid(T)));
+
+			if (it == subManagers.end())
+			{
+				DFS_ERROR("Failed to fetch all handles with names. No resource manager found for resource: %s", typeid(T).name());
+				return {};
+			}
+			
+			return std::vector<std::pair<ResourceHandle, const char*>>(it->second->handleNames.begin(), it->second->handleNames.end());
+		}
+
 		/// <summary>
 		/// Gets the virtual file system the resource manager uses.
 		/// </summary>
