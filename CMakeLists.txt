@@ -162,10 +162,8 @@ if(WIN32)
 endif()
 
 
-# -=-=-=-=-=-=-=-=-=-=-=- APPLICATION -=-=-=-=-=-=-=-=-=-=-=-
-add_subdirectory(Application)
-target_link_libraries(Application PRIVATE Engine)
-#target_link_libraries(Application PRIVATE glm::glm)
+# -=-=-=-=-=-=-=-=-=-=-=- APPLICATIONS -=-=-=-=-=-=-=-=-=-=-=-
+add_subdirectory(Applications)
 
 # -=-=-=-=-=-=-=-=-=-=-=- DEBUG / RELEASE MACROS -=-=-=-=-=-=-=-=-=-=-=-
 target_compile_definitions(Engine PRIVATE $<$<CONFIG:Debug>:DEBUG>)
@@ -173,13 +171,11 @@ target_compile_definitions(Engine PRIVATE $<$<CONFIG:Release>:RELEASE>)
 
 # -=-=-=-=-=-=-=-=-=-=-=- C++ STANDARD -=-=-=-=-=-=-=-=-=-=-=-
 set_property(TARGET Engine PROPERTY CXX_STANDARD 23)
-set_property(TARGET Application PROPERTY CXX_STANDARD 23)
 set_property(TARGET Preprocessor PROPERTY CXX_STANDARD 23)
 
 # -=-=-=-=-=-=-=-=-=-=-=- POST-BUILD COMMANDS -=-=-=-=-=-=-=-=-=-=-=-
 
 if ((MSVC) AND (MSVC_VERSION GREATER_EQUAL 1914))
     target_compile_options(Engine INTERFACE "/Zc:__cplusplus")
-    target_compile_options(Application INTERFACE "/Zc:__cplusplus")
     target_compile_options(Preprocessor INTERFACE "/Zc:__cplusplus")
 endif()

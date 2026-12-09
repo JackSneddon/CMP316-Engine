@@ -27,7 +27,6 @@ namespace Defenestrate
 			behaviourAdders[typeid(T)] = a;
 		}
 
-		void SetSerializer(SceneSerializer* s) { serializer = s; }
 		void StartPlay();
 		void StopPlay();
 
@@ -39,6 +38,8 @@ namespace Defenestrate
 		struct EntityComparator { bool operator()(const Entity& a, const Entity& b) const { return a.id < b.id; } };
 		std::map<Entity, std::vector<std::pair<std::type_index, BehaviorBase*>>, EntityComparator> inspectorGroups;
 
+		std::shared_ptr<SceneSerializer> serializer = nullptr;
+
 		std::unordered_map<std::type_index, Adder> behaviourAdders;
 		std::unordered_set<std::type_index> stagedAddedBehaviours;
 		std::unordered_set<size_t> drawn;
@@ -47,8 +48,6 @@ namespace Defenestrate
 
 		struct Reparent { size_t child; size_t newParent; bool toRoot; };;
 		std::optional<Reparent> pendingReparent;
-
-		SceneSerializer* serializer = nullptr;
 
 		std::vector<std::byte> blobBeforePlay;
 		std::shared_ptr<Platform> platform;

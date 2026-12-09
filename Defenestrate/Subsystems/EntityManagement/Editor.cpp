@@ -3,12 +3,14 @@
 #include <Defenestrate/Core/Core.h>
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include <Defenestrate/Application/App.h>
+#include <Defenestrate/Subsystems/EntityManagement/SceneManager.h>
 
 namespace Defenestrate
 {
 
 	void Editor::OnBegin()
 	{
+		serializer = SCENE_MAN->serializer;
 		blobBeforePlay = std::move(serializer->SerializeScene(BehaviorBase::scene, "TEMP_DO_NOT_TOUCH"));
 		platform = Core::serviceLocator.Get<Platform>();
 	}

@@ -42,6 +42,7 @@ namespace Defenestrate
 
 		friend class Core;
 		friend class Editor;
+		friend class SceneManager;
 	public:
 		using BehaviourSerializer = std::function<std::vector<std::byte>(BehaviorBase* b)>;
 		using BehaviourDeSerializer = std::function<void(const Entity& e, std::vector<std::byte>&& blob, Scene* scene)>;

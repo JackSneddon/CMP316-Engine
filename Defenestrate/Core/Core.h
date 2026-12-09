@@ -6,6 +6,7 @@
 #include "Defenestrate/Subsystems/ResourceManager/ResourceManager.h"
 #include "Defenestrate/Subsystems/Input/Input.h"
 #include "Defenestrate/Subsystems/Physics/PhysicsSystem.h"
+#include "Defenestrate/Subsystems/EntityManagement/SceneManager.h"
 
 #include <memory>
 
@@ -37,6 +38,7 @@ namespace Defenestrate
 		std::shared_ptr<ResourceManager> resourceManager;
 		std::shared_ptr<Input> input;
 		std::shared_ptr<PhysicsSystem> physics;
+		std::shared_ptr<SceneManager> sceneManager;
 
 		std::unique_ptr<App> app;
 

@@ -1,4 +1,4 @@
-#include "Application/Game.h"
+#include "Game.h"
 #include "Defenestrate/main.h"
 
 // -=-=-=-=-=-=-=- ENGINE/APP CONFIGURATION -=-=-=-=-=-=-=-

@@ -60,6 +60,7 @@ namespace Defenestrate
 	{
 		platform->PollEvents();
 		platform->Update();
+		sceneManager->RunScheduledLists();
 
 		app->OnTick(platform->GetDeltaTime());
 		while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
@@ -78,6 +79,7 @@ namespace Defenestrate
 	void Core::MinimalFrame()
 	{
 		platform->Update();
+		sceneManager->RunScheduledLists();
 
 		app->OnWindowMoved();
 		
@@ -123,6 +125,7 @@ namespace Defenestrate
 		resourceManager = std::make_shared<ResourceManager>();
 		gui = std::make_shared<GUI>();
 		physics = PhysicsSystem::Create();
+		sceneManager = std::make_shared<SceneManager>();
 
 		// INIT ALL SYSTEMS HERE
 		//platform
@@ -146,10 +149,13 @@ namespace Defenestrate
 		renderBackend->Init(platform);
 		RenderCommand::Init(renderBackend);
 
-
 		// physics system
 		physics->Init(app->GetConfig());
 		serviceLocator.Register<PhysicsSystem>(physics);
+
+		// scene manager
+		sceneManager->Init();
+		serviceLocator.Register<SceneManager>(sceneManager);
 
 		// CREATE ALL SUB-MANAGERS FOR RESOURCE MANAGER HERE
 		resourceManager->RegisterSubManager<TextureSubManager, Texture>(TextureSubManager::CreateManager());
@@ -164,12 +170,14 @@ namespace Defenestrate
 		DFS_INFO("Core shutting down...");
 
 		// shut down systems in reverse order of init
+		sceneManager->Shutdown();
 		physics->ShutDown();
 		RenderCommand::ShutDown();
 		gui->Shutdown();
 		resourceManager->ShutDown();
 		input->Shutdown();
 		platform->Shutdown();
+
 
 		DFS_INFO("Core shut down succesfully.");
 		DFS_INFO("Defenestrate shut down. Good bye.");
