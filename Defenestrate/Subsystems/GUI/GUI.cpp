@@ -3,6 +3,9 @@
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlgpu3.h"
 #include <SDL3/SDL.h>
+#include <filesystem>
+#include <fstream>
+#include <Defenestrate/Core/Core.h>
 
 namespace Defenestrate
 {
@@ -23,6 +26,20 @@ namespace Defenestrate
 	{
 		DFS_INFO("Initialising GUI...");
 		impl = std::make_unique<Impl>();
+
+		// create default editor layout if it doesn't already exist
+		if (!std::filesystem::exists("EditorLayout.ini"))
+		{
+			auto contents = Core::serviceLocator.Get<ResourceManager>()->GetVFS()->ReadFile("EditorLayout.ini");
+			std::ofstream ini("EditorLayout.ini", std::ios::binary);
+			if (!ini.is_open())
+			{
+				DFS_ERROR("Failed to create the default editor layout file.");
+			}
+
+			ini.write(reinterpret_cast<const char*>(contents.data()), contents.size());
+			ini.close();
+		}
 
 		// create GUI window
 		float height = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())->h * conf.guiDesktopCoverPercent;
@@ -54,6 +71,7 @@ namespace Defenestrate
 		io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 		io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 		io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+		io.IniFilename = "EditorLayout.ini";
 
 		ImGui_ImplSDL3_InitForSDLGPU(impl->window);
 		ImGui_ImplSDLGPU3_InitInfo init_info = {};

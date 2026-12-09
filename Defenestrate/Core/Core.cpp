@@ -118,10 +118,10 @@ namespace Defenestrate
 		PhysicsSystem::SetAPI(PhysicsSystem::API::Box2D);
 
 		platform = Platform::CreatePlatform();
-		gui = std::make_shared<GUI>();
 		input = std::make_shared<Input>();
 		auto renderBackend = RendererBackend::Create();
 		resourceManager = std::make_shared<ResourceManager>();
+		gui = std::make_shared<GUI>();
 		physics = PhysicsSystem::Create();
 
 		// INIT ALL SYSTEMS HERE
@@ -129,23 +129,25 @@ namespace Defenestrate
 		DFS_ASSERT(platform->Init(app->GetConfig())); platform->SetOnWindowMoveCallback([&]() {MinimalFrame(); });
 		serviceLocator.Register<Platform>(platform);
 
-		//gui
-		gui->Init(app->GetConfig());
-		gui->SubscribeToEvents(platform);
-		serviceLocator.Register<GUI>(gui);
-
 		// input
 		input->Init();
 		serviceLocator.Register<Input>(input);
-
-		// rendering backend
-		renderBackend->Init(platform);
-		RenderCommand::Init(renderBackend);
 
 		// resource manager
 		resourceManager->Init(); resourceManager->MountSHARD(app->GetConfig().SHARDFile);
 		serviceLocator.Register<ResourceManager>(resourceManager);
 
+		//gui
+		gui->Init(app->GetConfig());
+		gui->SubscribeToEvents(platform);
+		serviceLocator.Register<GUI>(gui);
+
+		// rendering backend
+		renderBackend->Init(platform);
+		RenderCommand::Init(renderBackend);
+
+
+		// physics system
 		physics->Init(app->GetConfig());
 		serviceLocator.Register<PhysicsSystem>(physics);
 
@@ -163,10 +165,10 @@ namespace Defenestrate
 
 		// shut down systems in reverse order of init
 		physics->ShutDown();
-		resourceManager->ShutDown();
 		RenderCommand::ShutDown();
-		input->Shutdown();
 		gui->Shutdown();
+		resourceManager->ShutDown();
+		input->Shutdown();
 		platform->Shutdown();
 
 		DFS_INFO("Core shut down succesfully.");
