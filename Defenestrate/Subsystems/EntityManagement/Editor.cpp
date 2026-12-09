@@ -381,6 +381,7 @@ namespace Defenestrate
 		live = false;
 		DFS_SCENE->OnExit(); 
 		serializer->DeserializeScene(std::move(blobBeforePlay), DFS_SCENE);
+		DFS_SCENE->OnLoad();
 		DFS_SCENE->OnTick(0.f); // give the scene ooooneeee tick, as a treat
 	}
 }

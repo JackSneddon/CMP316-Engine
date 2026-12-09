@@ -122,7 +122,7 @@ namespace Defenestrate
 				if (handle.owner == e.id) return handle;
 			}
 
-			DFS_ERROR("Could not find behaviour: %s for entity: %i", typeid(T).name(), e.id);
+			DFS_ERROR("Could not find behaviour: %s for entity: %s", typeid(T).name(), GetName(e).c_str());
 			return Behaviour<T>();
 		}
 

@@ -25,9 +25,25 @@
     },
     {
       "type": "native",
-      "name": "Application - Editor",
+      "name": "SampleProject - Editor",
       "project": "CMakeLists.txt",
-      "projectTarget": "",
+      "projectTarget": "SampleProject.exe (Applications\\SampleProject\\SampleProject.exe)",
+      "args": [
+        "-SHARD",
+        "-c",
+        ".\\Resources\\",
+        "-COMPILE_SHADERS",
+        ".\\Resources\\Shaders\\",
+        "main",
+        "_6_6",
+        "-EDITOR"
+      ]
+    },
+    {
+      "type": "native",
+      "name": "Dev Testing - Editor",
+      "project": "CMakeLists.txt",
+      "projectTarget": "DevelopmentTesting.exe (Applications\\DevelopmentTesting\\DevelopmentTesting.exe)",
       "args": [
         "-SHARD",
         "-c",
