@@ -183,28 +183,3 @@ if ((MSVC) AND (MSVC_VERSION GREATER_EQUAL 1914))
     target_compile_options(Application INTERFACE "/Zc:__cplusplus")
     target_compile_options(Preprocessor INTERFACE "/Zc:__cplusplus")
 endif()
-if(WIN32)
-	add_custom_target(StageRuntime
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:SDL3::SDL3>
-            "${DXC_COMPILER_DLL}"
-            "${DXC_DXIL_DLL}"
-            $<TARGET_FILE:imgui>
-            $<TARGET_FILE:Preprocessor>
-            $<TARGET_FILE_DIR:Application>
-        VERBATIM)
-    add_dependencies(Application StageRuntime)
-
-    add_custom_target(StageAgility
-    COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:Application>/D3D12
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${AGILITY_CORE}" $<TARGET_FILE_DIR:Application>/D3D12
-    VERBATIM)
-    if(AGILITY_LAYERS)
-        add_custom_command(TARGET StageAgility POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${AGILITY_LAYERS}" $<TARGET_FILE_DIR:Application>/D3D12
-            VERBATIM)
-    endif()
-    add_dependencies(Application StageAgility)
-endif()

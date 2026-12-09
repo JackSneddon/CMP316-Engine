@@ -42,7 +42,10 @@ namespace Defenestrate
 		}
 
 		// create GUI window
-		float height = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())->h * conf.guiDesktopCoverPercent;
+		auto* displayMode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+		DFS_ASSERT_MSG(displayMode, SDL_GetError());
+
+		float height = displayMode->h * conf.guiDesktopCoverPercent;
 		if (conf.showGUIWindow)
 		{
 			uint2 desktopSize = { height / conf.guiWindowAspect, height * conf.guiWindowAspect };

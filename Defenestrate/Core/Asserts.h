@@ -22,8 +22,8 @@ namespace Defenestrate {void ReportAssertionFailure(const char* expression, cons
 
 #else
 
-#define DFS_ASSERT(expr)
-#define DFS_ASSERT_MSG(expr, msg)
+#define DFS_ASSERT(expr) expr;
+#define DFS_ASSERT_MSG(expr, msg) if(expr){}else{DFS_FATAL(msg);};
 #define DFS_DEBUG_BREAK()
 
 #endif // DFS_ASSERTIONS_ENABLED

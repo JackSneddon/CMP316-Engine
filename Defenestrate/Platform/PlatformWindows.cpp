@@ -7,7 +7,6 @@ namespace Defenestrate
 	struct PlatformWindows::Impl
 	{
 		std::map<WindowHandle, SDL_Window*> windowRegistry;
-		std::vector <std::function<void(void*)>> systemEventCallbacks;
 	};
 
 	PlatformWindows::PlatformWindows() = default;
@@ -28,7 +27,7 @@ namespace Defenestrate
 		if (init) return false; //only init once ever
 		init = true;
 
-		if(!SDL_Init(SDL_INIT_VIDEO))
+		if(SDL_Init(SDL_INIT_VIDEO)<0)
 		{
 			DFS_ERROR("SDL_Init: %s", SDL_GetError())
 			return false;
@@ -53,7 +52,7 @@ namespace Defenestrate
 		}
 		SDL_Quit();
 
-		impl->systemEventCallbacks.clear();
+		systemEventCallbacks.clear();
 		DFS_INFO("Success!");
 	}
 
@@ -67,7 +66,7 @@ namespace Defenestrate
 		while (SDL_PollEvent(&event))
 		{
 			// do stuff
-			for (auto& callback : impl->systemEventCallbacks) callback(&event);
+			for (auto& callback : systemEventCallbacks) callback(&event);
 		}
 	}
 
@@ -226,6 +225,6 @@ namespace Defenestrate
 
 	void PlatformWindows::SubscribeToSytemEvents(std::function<void(void*)> func)
 	{
-		impl->systemEventCallbacks.emplace_back(func);
+		systemEventCallbacks.emplace_back(func);
 	}
 }

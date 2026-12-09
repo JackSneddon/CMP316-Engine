@@ -39,7 +39,9 @@ void Defenestrate::LogOutput(LogLevel level, const char* message, ...)
 
 }
 
+#ifdef DFS_ASSERTIONS_ENABLED
 void Defenestrate::ReportAssertionFailure(const char* expression, const char* message, const char* file, int line)
 {
 	LogOutput(LogLevelFatal, "Assertion Failure: %s | message: '%s' | file: %s | line: %d\n", expression, message, file, line);
 }
+#endif

@@ -36,6 +36,7 @@ namespace Defenestrate
 		double deltaTime = 0.f;
 
 		std::function<void()> windowMoveCallback;
+		std::vector<std::function<void(void*)>> systemEventCallbacks;
 	public: // Window management
 		virtual WindowHandle MakeWindow(const WindowDesc& desc) final;
 		virtual void DeleteWindow(const WindowHandle& handle) final;
