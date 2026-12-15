@@ -150,7 +150,7 @@ namespace Defenestrate
 		}
 
 		// if there was no collision, don't bother with numbers
-		if (!col) return e;
+		if (col==0) return e;
 
 		std::string ext = "(" + std::to_string(col) + ")";
 
@@ -160,6 +160,10 @@ namespace Defenestrate
 			auto old = name + ext;
 			name = old.substr(0, MAX_ENTITY_NAME_LENGTH-ext.length()) + ext;
 			DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old.c_str(), name.c_str());
+		}
+		else
+		{
+			name = name + ext;
 		}
 
 		return e;
