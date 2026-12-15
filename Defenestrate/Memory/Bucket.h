@@ -32,8 +32,8 @@ namespace Defenestrate
 		{
 			if (bucket) return *(bucket->Get(*this));
 			DFS_ERROR("Tried to dereference a handle that hasn't been filled yet: %s | %i:%i", typeid(T).name(), owner, n);
-			T t;
-			return t; 
+			T* t = new T();
+			return *t; 
 		};
 		inline void Destroy() { if (bucket) bucket->Remove(*this); }
 		
