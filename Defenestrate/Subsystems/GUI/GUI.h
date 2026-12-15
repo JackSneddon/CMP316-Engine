@@ -5,7 +5,7 @@
 #include "imgui.h"
 #include <Defenestrate/Subsystems/GUI/ImGui_Extensions/imsearch.h>
 #include <Defenestrate/Subsystems/EntityManagement/SceneManager.h>
-
+#define DFS_UI Defenestrate::Core::serviceLocator.Get<Defenestrate::GUI>()
 namespace Defenestrate
 {
 	class GUI

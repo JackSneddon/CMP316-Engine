@@ -68,7 +68,7 @@ void Game::StartApp()
 
 	DFS_SCENE->SetEntityCap(maxInstances);
 	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody>();
-	SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
+	DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
 }
@@ -81,7 +81,7 @@ void Game::RegisterBehaviours()
 	{
 		editor.RegisterDefaultAdders<T...>();
 	}
-	SCENE_MAN->GetSerializer()->RegisterBehaviours<T...>();
+	DFS_SCENE_MAN->GetSerializer()->RegisterBehaviours<T...>();
 }
 
 void Game::CloseApp()

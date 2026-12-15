@@ -189,14 +189,14 @@ namespace Defenestrate
 		template<typename... T>
 		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntity(std::string name)
 		{
-			Entity e = {};
 			if (name.length() > MAX_ENTITY_NAME_LENGTH)
 			{
 				auto old = name;
 				name = old.substr(0, MAX_ENTITY_NAME_LENGTH);
-				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old, name);
+				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old.c_str(), name.c_str());
 			}
-			e.id = hasher(name);
+			Entity e = AddEntityAvoidCollisions(name);
+
 			entities[e] = name;
 
 			return std::make_pair(e, AddBehaviours<T...>(e));
@@ -217,7 +217,7 @@ namespace Defenestrate
 			{
 				auto old = name;
 				name = old.substr(0, MAX_ENTITY_NAME_LENGTH);
-				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old, name);
+				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old.c_str(), name.c_str());
 			}
 			e.id = forceID;
 			entities[e] = name;
@@ -356,6 +356,10 @@ namespace Defenestrate
 			entitiesToDestroy.clear();
 			tub.EmptyBuckets();
 		}
+		
+	private:
+		Entity AddEntityAvoidCollisions(std::string& name);
+
 	private:
 		Tub tub;
 		struct EntityComparator { bool operator()(const Entity& a, const Entity& b) const { return a.id < b.id; } };

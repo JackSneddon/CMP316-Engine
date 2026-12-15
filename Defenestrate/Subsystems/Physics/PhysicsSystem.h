@@ -2,7 +2,7 @@
 #include "Defenestrate/macros.h"
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
-
+#define DFS_PHYSICS Defenestrate::Core::serviceLocator.Get<Defenestrate::PhysicsSystem>()
 namespace Defenestrate
 {
 	class PhysicsSystem

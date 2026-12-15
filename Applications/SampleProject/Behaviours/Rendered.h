@@ -27,11 +27,11 @@ public: // scene functions
 		ImGui::PopItemWidth();
 		
 		// search through all textures
-		std::vector<std::string> names = RESOURCE_MAN->GetNamesString<Defenestrate::Texture>();
-		auto name = texture ? std::string(RESOURCE_MAN->NameOf<Defenestrate::Texture>(texture)) : "NO TEXTURE SELECTED";
+		std::vector<std::string> names = DFS_RESOURCE_MAN->GetNamesString<Defenestrate::Texture>();
+		auto name = texture ? std::string(DFS_RESOURCE_MAN->NameOf<Defenestrate::Texture>(texture)) : "NO TEXTURE SELECTED";
 		Defenestrate::GUI::TextSearch("Texture: ", name, names.data(), names.size(), [&](const char* n) {
-			texture = RESOURCE_MAN->HandleOf<Defenestrate::Texture>(n);
-			instance.textureID = RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex;
+			texture = DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>(n);
+			instance.textureID = DFS_RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex;
 			});
 
 		ImGui::Checkbox("Transparent", &useTransparency);
@@ -41,7 +41,7 @@ public:
 	void SetColour(const float4& c) { instance.colour = c; }
 	float4 GetColour() const { return instance.colour; }
 
-	void SetTexture(const Defenestrate::ResourceHandle& handle) { texture = handle; instance.textureID = RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex; }
+	void SetTexture(const Defenestrate::ResourceHandle& handle) { texture = handle; instance.textureID = DFS_RESOURCE_MAN->Get<Defenestrate::Texture>(texture)->heapIndex; }
 	Defenestrate::ResourceHandle GetTexture(const Defenestrate::ResourceHandle& handle) { return texture; }
 	uint GetTextureID() const { return instance.textureID; }
 

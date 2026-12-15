@@ -4,7 +4,7 @@
 #include <Defenestrate/macros.h>
 #include <Defenestrate/Core/Event.h>
 #include <bitset>
-
+#define DFS_INPUT Defenestrate::Core::serviceLocator.Get<Input>()
 namespace Defenestrate
 {
 	enum class Key : uint8_t

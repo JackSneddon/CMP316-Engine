@@ -136,4 +136,32 @@ namespace Defenestrate
 	{
 		entitiesToDestroy.push_back(toDestroy);
 	}
+
+	Entity Scene::AddEntityAvoidCollisions(std::string& name)
+	{
+		int col = 0;
+		Entity e = {};
+		e.id = hasher(name);
+
+		// ensure no hash collision
+		while (entities.contains(e))
+		{
+			e.id = hasher(name + "(" + std::to_string(++col) + ")");
+		}
+
+		// if there was no collision, don't bother with numbers
+		if (!col) return e;
+
+		std::string ext = "(" + std::to_string(col) + ")";
+
+		// make sure new name isn't too long
+		if (name.length()+ext.length() > MAX_ENTITY_NAME_LENGTH)
+		{
+			auto old = name + ext;
+			name = old.substr(0, MAX_ENTITY_NAME_LENGTH-ext.length()) + ext;
+			DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old.c_str(), name.c_str());
+		}
+
+		return e;
+	}
 }

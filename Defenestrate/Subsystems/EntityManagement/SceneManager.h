@@ -5,7 +5,7 @@
 #include "Scene.h"
 #include "SceneSerializer.h"
 
-#define SCENE_MAN Defenestrate::Core::serviceLocator.Get<Defenestrate::SceneManager>()
+#define DFS_SCENE_MAN Defenestrate::Core::serviceLocator.Get<Defenestrate::SceneManager>()
 #define DFS_SCENE Defenestrate::SceneManager::GetScene()
 
 namespace Defenestrate

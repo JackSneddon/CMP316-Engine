@@ -9,7 +9,7 @@ namespace Defenestrate
 	{
 		DFS_INFO("Initialising Scene Manager...");
 
-		allPaths = std::vector<std::string>(std::move(RESOURCE_MAN->GetVFS()->GetItemsOfTypeInSubdir("Scenes/", ".scene")));
+		allPaths = std::vector<std::string>(std::move(DFS_RESOURCE_MAN->GetVFS()->GetItemsOfTypeInSubdir("Scenes/", ".scene")));
 		serializer = std::make_unique<SceneSerializer>();
 
 		DFS_INFO("Scene Manager Initialised succesfully!");
@@ -29,7 +29,7 @@ namespace Defenestrate
 		if (sceneToLoad != "")
 		{
 			scene.OnExit();
-			serializer->DeserializeScene(RESOURCE_MAN->GetVFS()->ReadFile(sceneToLoad), &scene);
+			serializer->DeserializeScene(DFS_RESOURCE_MAN->GetVFS()->ReadFile(sceneToLoad), &scene);
 
 			curentScenePath = sceneToLoad;
 			sceneToLoad = "";

@@ -8,8 +8,8 @@
 #include <typeindex>
 #include <algorithm>
 
-#ifndef RESOURCE_MAN
-#define RESOURCE_MAN Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>()
+#ifndef DFS_RESOURCE_MAN
+#define DFS_RESOURCE_MAN Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>()
 #endif // !RESOURCE_MAN
 
 
