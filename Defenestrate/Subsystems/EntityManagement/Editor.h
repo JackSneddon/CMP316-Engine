@@ -31,6 +31,13 @@ namespace Defenestrate
 		void StopPlay();
 
 		bool DenyUpdates() const { return paused || !live; };
+
+	private:
+		void CollectAndDrawEntities();
+		void NewEntity();
+		void SceneSaveLoad();
+		void PlayController();
+
 	public:
 		bool paused = false;
 		bool live = false;

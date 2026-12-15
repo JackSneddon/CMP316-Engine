@@ -126,31 +126,33 @@ namespace Defenestrate
 	}
 	std::vector<std::string> SHARDFileSystem::GetItemsInSubdir(const std::string& subDir) const
 	{
-		std::vector<std::string> entries;
+		std::vector<std::string> entriesStr;
 
 		for (auto& entry : entries)
 		{
-			if (entry.starts_with(subDir))
+			std::string e = entry.path;
+			if (e.starts_with(subDir))
 			{
-				entries.push_back(entry);
+				entriesStr.push_back(e);
 			}
 		}
 
-		return entries;
+		return entriesStr;
 	}
 
 	std::vector<std::string> SHARDFileSystem::GetItemsOfTypeInSubdir(const std::string& subDir, const std::string& extension) const
 	{
-		std::vector<std::string> entries;
+		std::vector<std::string> entriesStr;
 
 		for (auto& entry : entries)
 		{
-			if (entry.starts_with(subDir) && entry.ends_with(extension))
+			std::string e = entry.path;
+			if (e.starts_with(subDir) && e.ends_with(extension))
 			{
-				entries.push_back(entry);
+				entriesStr.push_back(e);
 			}
 		}
 
-		return entries;
+		return entriesStr;
 	}
 }

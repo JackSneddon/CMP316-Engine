@@ -252,7 +252,7 @@ namespace Defenestrate
 	}
 
 
-	bool GUI::TextSearch(const char* label, std::string& defaultText, std::string* entries, const size_t numEntries, std::function<void(const char*)> searchFoundCallback)
+	bool GUI::TextSearch(const char* label, const std::string& defaultText, std::string* entries, const size_t numEntries, std::function<void(const char*)> searchFoundCallback)
 	{
 		bool selected = false;
 		static std::string selectedText = defaultText;

@@ -17,10 +17,154 @@ namespace Defenestrate
 
 	void Editor::DrawEditorUI()
 	{
+
+		CollectAndDrawEntities();
+		NewEntity();
+		SceneSaveLoad();
+		PlayController();
+
+	}
+
+	void Editor::NewEntity()
+	{
 		// colours
 		ImColor clickableButton = ImGui::GetStyle().Colors[ImGuiCol_CheckMark];
 		ImColor unclickableButton = ImGui::GetStyle().Colors[ImGuiCol_ButtonHovered];
+		if (ImGui::CollapsingHeader("Create new Entity"))
+		{
+			// stage new behaviours to add
+			static const char* selectedBehaviour = behaviourAdders.begin()->first.name();
+			ImGui::SeparatorText("Stage Behaviours"); ImGui::SameLine();
+			if (ImGui::BeginCombo("##AddBehaviours", selectedBehaviour))
+			{
+				if (ImSearch::BeginSearch())
+				{
+					ImSearch::SearchBar();
 
+					for (auto& [type, adder] : behaviourAdders)
+					{
+						if (stagedAddedBehaviours.contains(type)) continue; // don't display already staged behaviours
+
+						ImSearch::SearchableItem(type.name(), [&](const char* name) {
+							if (ImGui::Selectable(name, name == selectedBehaviour))
+							{
+								selectedBehaviour = name;
+								stagedAddedBehaviours.insert(type);
+							}
+							});
+					}
+
+					ImSearch::EndSearch();
+				}
+
+				ImGui::EndCombo();
+			}
+
+			if (!stagedAddedBehaviours.empty())
+			{
+				ImGui::BeginListBox("Currently Staged: ");
+				for (auto& t : stagedAddedBehaviours)
+				{
+					ImGui::Selectable(t.name(), false);
+				}
+				ImGui::EndListBox();
+
+				static char name[MAX_ENTITY_NAME_LENGTH] = "";
+				ImGui::InputTextWithHint("Entity name", "Orc? Maybe a Tauren? Certainly not a human.", name, MAX_ENTITY_NAME_LENGTH);
+				if (ImGui::Button("Spawn Entity!"))
+				{
+					auto [entity, empty] = DFS_SCENE->SpawnEntity(name);
+					for (auto& t : stagedAddedBehaviours)
+					{
+						behaviourAdders[t](entity, DFS_SCENE);
+					}
+
+					stagedAddedBehaviours.clear();
+				}
+			}
+		}
+		ImGui::End();
+
+	}
+
+	void Editor::SceneSaveLoad()
+	{
+		ImGui::Begin("Scene save/load");
+		
+		if (ImGui::CollapsingHeader("Load"))
+		{
+			auto vfs = Core::serviceLocator.Get<ResourceManager>()->GetVFS();
+			std::vector<std::string> scenes = vfs->GetItemsOfTypeInSubdir("Scenes", "scene");
+			Defenestrate::GUI::TextSearch("Texture: ", "Select a scene to load", scenes.data(), scenes.size(), [&](const char* n) {
+				auto d = vfs->ReadFile(n);
+				if (d.empty()) return;
+
+				serializer->DeserializeScene(std::move(d), DFS_SCENE);
+				});
+		}
+
+		if (ImGui::CollapsingHeader("Save"))
+		{
+			static char name[128] = "";
+			ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
+
+			if (ImGui::Button("Save scene"))
+			{
+				serializer->SerializeScene(DFS_SCENE, name);
+			}
+		}
+
+
+		
+		ImGui::End();
+	}
+
+	void Editor::PlayController()
+	{
+		// colours
+		ImColor clickableButton = ImGui::GetStyle().Colors[ImGuiCol_CheckMark];
+		ImColor unclickableButton = ImGui::GetStyle().Colors[ImGuiCol_ButtonHovered];
+		ImGui::Begin("Play controller");
+
+		ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(clickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(clickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(clickableButton));
+		if (ImGui::Button(live ? "#" : ">", { 25,25 }))
+		{
+			if (live) // was live, now not
+			{
+				StopPlay();
+			}
+			else // was not live, now play
+			{
+				StartPlay();
+			}
+		}
+		ImGui::SameLine();
+		ImGui::PopStyleColor(3);
+		ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(!paused ? clickableButton : unclickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(!paused ? clickableButton : unclickableButton));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(!paused ? clickableButton : unclickableButton));
+		if (ImGui::Button("||", { 25,25 }))
+		{
+			paused ^= true;
+		}
+		ImGui::PopStyleColor(3);
+		ImGui::Text("FPS: %f", platform->GetFPS());
+
+		if (ImGui::Button("Close App"))
+		{
+			App::StopApp();
+		}
+
+		ImGui::End();
+	}
+
+	void Editor::CollectAndDrawEntities()
+	{
+		// colours
+		ImColor clickableButton = ImGui::GetStyle().Colors[ImGuiCol_CheckMark];
+		ImColor unclickableButton = ImGui::GetStyle().Colors[ImGuiCol_ButtonHovered];
 
 		inspectorGroups.clear();
 		auto* scene = DFS_SCENE;
@@ -85,7 +229,7 @@ namespace Defenestrate
 		if (pendingReparent)
 		{
 			auto t = scene->GetBehaviour<Transform>({ pendingReparent->child });
-			
+
 			if (pendingReparent->toRoot)
 			{
 				t().SetParentKeep({});
@@ -99,121 +243,6 @@ namespace Defenestrate
 
 		// listing and modifying behaviours
 		DrawInspector(selected);
-
-		// create new entity
-		if (ImGui::CollapsingHeader("Create new Entity"))
-		{
-			// stage new behaviours to add
-			static const char* selectedBehaviour = behaviourAdders.begin()->first.name();
-			ImGui::SeparatorText("Stage Behaviours"); ImGui::SameLine();
-			if (ImGui::BeginCombo("##AddBehaviours", selectedBehaviour))
-			{
-				if (ImSearch::BeginSearch())
-				{
-					ImSearch::SearchBar();
-
-					for (auto& [type, adder] : behaviourAdders)
-					{
-						if (stagedAddedBehaviours.contains(type)) continue; // don't display already staged behaviours
-
-						ImSearch::SearchableItem(type.name(), [&](const char* name) {
-							if (ImGui::Selectable(name, name == selectedBehaviour))
-							{
-								selectedBehaviour = name;
-								stagedAddedBehaviours.insert(type);
-							}
-							});
-					}
-
-					ImSearch::EndSearch();
-				}
-
-				ImGui::EndCombo();
-			}
-
-			if (!stagedAddedBehaviours.empty())
-			{
-				ImGui::BeginListBox("Currently Staged: ");
-				for (auto& t : stagedAddedBehaviours)
-				{
-					ImGui::Selectable(t.name(), false);
-				}
-				ImGui::EndListBox();
-
-				static char name[MAX_ENTITY_NAME_LENGTH] = "";
-				ImGui::InputTextWithHint("Entity name", "Orc? Maybe a Tauren? Certainly not a human.", name, MAX_ENTITY_NAME_LENGTH);
-				if (ImGui::Button("Spawn Entity!"))
-				{
-					auto [entity, empty] = scene->SpawnEntity(name);
-					for (auto& t : stagedAddedBehaviours)
-					{
-						behaviourAdders[t](entity, scene);
-					}
-
-					stagedAddedBehaviours.clear();
-				}
-			}
-		}
-		ImGui::End();
-
-		// load save scenes
-		{
-			ImGui::Begin("Scene save/load");
-			static char name[128] = "";
-			ImGui::InputTextWithHint("Scene name", "type a scene name before saving!", name, IM_COUNTOF(name));
-			if (ImGui::Button("Save scene"))
-			{
-				serializer->SerializeScene(DFS_SCENE, name);
-			}
-			if (ImGui::Button("Load scene"))
-			{
-				auto vfs = Core::serviceLocator.Get<ResourceManager>()->GetVFS();
-				std::string path = "Scenes/";
-				path += name;
-				path += ".scene";
-
-				serializer->DeserializeScene(vfs->ReadFile(path), DFS_SCENE);
-			}
-			ImGui::End();
-		}
-
-		// play controller and FPS
-		{
-			ImGui::Begin("Play controller");
-
-			ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(clickableButton));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(clickableButton));
-			ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(clickableButton));
-			if (ImGui::Button(live ? "#" : ">", { 25,25 }))
-			{
-				if (live) // was live, now not
-				{
-					StopPlay();
-				}
-				else // was not live, now play
-				{
-					StartPlay();
-				}
-			}
-			ImGui::SameLine();
-			ImGui::PopStyleColor(3);
-			ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)(!paused ? clickableButton : unclickableButton));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4)(!paused ? clickableButton : unclickableButton));
-			ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4)(!paused ? clickableButton : unclickableButton));
-			if (ImGui::Button("||", { 25,25 }))
-			{
-				paused ^= true;
-			}
-			ImGui::PopStyleColor(3);
-			ImGui::Text("FPS: %f", platform->GetFPS());
-
-			if (ImGui::Button("Close App"))
-			{
-				App::StopApp();
-			}
-
-			ImGui::End();
-		}
 	}
 
 	// false if ancestor is above self in heirarchy
