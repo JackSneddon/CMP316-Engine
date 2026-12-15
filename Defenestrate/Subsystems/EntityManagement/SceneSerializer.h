@@ -51,12 +51,20 @@ namespace Defenestrate
 		~SceneSerializer() = default;
 
 	public:
+		/// <summary>
+		/// Registers the serializer function for a behaviour.
+		/// </summary>
+		/// <typeparam name="T">Behaviour to register.</typeparam>
 		template<class T> requires std::derived_from<T, BehaviorBase>
 		void RegisterBehaviourSerializer()
 		{
 			bSers[typeid(T)] = [](BehaviorBase* b) ->std::vector<std::byte> {return reinterpret_cast<T*>(b)->Serialize(); };
 		}
 
+		/// <summary>
+		/// Registers the de serializer function for a behaviour.
+		/// </summary>
+		/// <typeparam name="T">Behaviour to register.</typeparam>
 		template<class T> requires std::derived_from<T, BehaviorBase>
 		void RegisterBehaviourDeSerializer()
 		{
@@ -66,6 +74,23 @@ namespace Defenestrate
 				};
 		}
 
+		/// <summary>
+		/// Registers the (de)Serializer functions for all provided behaviours.
+		/// </summary>
+		/// <typeparam name="...T">Behaviours to register.</typeparam>
+		template<class... T>
+		void RegisterBehaviours()
+		{
+			(RegisterBehaviourSerializer<T>(),...);
+			(RegisterBehaviourDeSerializer<T>(),...);
+		}
+
+		/// <summary>
+		/// Inserts data into a scene file.
+		/// </summary>
+		/// <param name="entry">Ptr to the data to insert.</param>
+		/// <param name="size">Size of the data to insert.</param>
+		/// <param name="data">Data container to save to.</param>
 		inline static void Insert(const void* entry, const size_t& size, std::vector<std::byte>& data)
 		{
 			const char* e = static_cast<const char*>(entry);
@@ -75,6 +100,13 @@ namespace Defenestrate
 			}
 		}
 
+		/// <summary>
+		/// Reads data from a scene file.
+		/// Automatically moves the read head.
+		/// </summary>
+		/// <param name="dst">Destination ptr to read data to.</param>
+		/// <param name="size">Size of the data to read.</param>
+		/// <param name="stream">Stream data is read from.</param>
 		inline static void ReadFrom(void* dst, const size_t size, std::istream& stream)
 		{
 			stream.read(reinterpret_cast<char*>(dst), size);

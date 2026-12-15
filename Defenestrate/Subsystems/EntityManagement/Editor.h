@@ -21,10 +21,28 @@ namespace Defenestrate
 		bool DenyReparent(const size_t& ancestor, size_t self);
 
 
+		/// <summary>
+		/// Register the function that adds a behaviour to an entity from the inspector.
+		/// </summary>
+		/// <typeparam name="T">Behaviour type.</typeparam>
+		/// <param name="a">Adder lambda.</param>
 		template<typename T> requires std::derived_from<T, BehaviorBase>
 		void RegisterBehaviourAdder(Adder a)
 		{
 			behaviourAdders[typeid(T)] = a;
+		}
+
+		/// <summary>
+		/// Register default adders for many behaviours.
+		/// </summary>
+		/// <typeparam name="...T">Behaviours to register</typeparam>
+		template<typename... T>
+		void RegisterDefaultAdders()
+		{
+			(RegisterBehaviourAdder<T>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
+				auto b = scene->AddBehaviour<T>(e);
+				b().OnLoad();
+				}), ...);
 		}
 
 		void StartPlay();

@@ -62,6 +62,7 @@ public: // serialiation
 	{
 		std::vector<std::byte> data;
 		Defenestrate::SceneSerializer::Insert(&instance, sizeof(instance), data);
+		Defenestrate::SceneSerializer::Insert(&useTransparency, sizeof(useTransparency), data);
 		return data;
 	}
 
@@ -69,6 +70,8 @@ public: // serialiation
 	{
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
 		Defenestrate::SceneSerializer::ReadFrom(&instance, sizeof(instance), data);
+		Defenestrate::SceneSerializer::ReadFrom(&useTransparency, sizeof(useTransparency), data);
+		transform = {};
 	}
 
 };

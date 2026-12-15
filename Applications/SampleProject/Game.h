@@ -2,8 +2,6 @@
 #include <Defenestrate/Defenestrate.h>
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Behaviours/Rendered.h"
-#include "Behaviours/Moveable.h"
-#include "Behaviours/Elevator.h"
 
 class Game : public Defenestrate::App
 {
@@ -19,6 +17,9 @@ protected:
 	virtual void OnPhysicsTick(const float& ft) override;
 	virtual void OnRender() override;
 	virtual void OnDrawUI() override;
+
+	template<class... T>
+	void RegisterBehaviours();
 
 private:
 

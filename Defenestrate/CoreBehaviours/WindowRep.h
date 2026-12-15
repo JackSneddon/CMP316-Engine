@@ -8,7 +8,10 @@ class WindowRep : public Defenestrate::BehaviorBase
 public:
 	WindowRep() = default;
 	WindowRep(const uint2 winSize) : windowSize(winSize) {};
-	~WindowRep() = default;
+	~WindowRep()
+	{
+		OnExit();
+	}
 	DEFAULT_COPY_MOVE(WindowRep)
 
 public: // scene funcs
@@ -48,6 +51,7 @@ public: // scene funcs
 
 	void OnExit() override
 	{
+		if (!swap) return;
 		platform->DeleteWindow(window);
 		swap.reset();
 	}

@@ -197,10 +197,11 @@ public: // serialiation
 		Defenestrate::SceneSerializer::ReadFrom(&hasParent, sizeof(hasParent), data);
 		if (hasParent)
 		{
-			parent = {};
-			Defenestrate::SceneSerializer::ReadFrom(&parent.owner, sizeof(parent.owner), data);
-			Defenestrate::SceneSerializer::ReadFrom(&parent.n, sizeof(parent.n), data);
-			DFS_SCENE->FillHandle(parent);
+			Behaviour<Transform> _parent = {};
+			Defenestrate::SceneSerializer::ReadFrom(&_parent.owner, sizeof(_parent.owner), data);
+			Defenestrate::SceneSerializer::ReadFrom(&_parent.n, sizeof(_parent.n), data);
+			DFS_SCENE->FillHandle(_parent);
+			SetParent(_parent);
 		}
 		else {
 			parent.bucket = nullptr;

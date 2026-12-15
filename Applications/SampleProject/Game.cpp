@@ -67,71 +67,21 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
 
 	DFS_SCENE->SetEntityCap(maxInstances);
-	DFS_SCENE->MakeBucket<Rendered>();
-	DFS_SCENE->MakeBucket<Transform>();
-	DFS_SCENE->MakeBucket<WindowRep>();
-	DFS_SCENE->MakeBucket<Moveable>();
-	DFS_SCENE->MakeBucket<Camera>();
-	DFS_SCENE->MakeBucket<PhysicsBody>();
-	DFS_SCENE->MakeBucket<Elevator>();
-
-	// reigster editor adders
-	if (config.isEditor)
-	{
-		editor = {};
-
-		editor.RegisterBehaviourAdder<Transform>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
-			auto t = scene->AddBehaviour<Transform>(e);
-			});
-		editor.RegisterBehaviourAdder<Rendered>([](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void{
-			auto r = scene->AddBehaviour<Rendered>(e);
-			r().SetColour(float4(1.f, 1.f, 1.f, 1.f));
-			r().OnLoad();
-			});
-		editor.RegisterBehaviourAdder<Moveable>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
-			auto m = scene->AddBehaviour<Moveable>(e);
-			m().OnLoad();
-			});
-		editor.RegisterBehaviourAdder<WindowRep>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
-			auto w = scene->AddBehaviour<WindowRep>(e);
-			w().SetWindowSize(uint2(200 + rand() % 500, 200 + rand() % 500));
-			w().OnLoad();
-			});
-		editor.RegisterBehaviourAdder<Camera>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
-			auto w = scene->AddBehaviour<Camera>(e);
-			w().OnLoad();
-			});
-		editor.RegisterBehaviourAdder<PhysicsBody>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
-			auto b = scene->AddBehaviour<PhysicsBody>(e);
-			b().OnLoad();
-			});
-		editor.RegisterBehaviourAdder<Elevator>([&](const Defenestrate::Entity& e, Defenestrate::Scene* scene) -> void {
-			auto b = scene->AddBehaviour<Elevator>(e);
-			b().OnLoad();
-			});
-	}
-
-	auto sceneMan = SCENE_MAN;
-
-	// regiseter (de)serializers
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Moveable>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Moveable>();
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Transform>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Transform>();
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Rendered>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Rendered>();
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<WindowRep>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<WindowRep>();
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Camera>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Camera>();
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<PhysicsBody>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<PhysicsBody>();
-	sceneMan->GetSerializer()->RegisterBehaviourSerializer<Elevator>();
-	sceneMan->GetSerializer()->RegisterBehaviourDeSerializer<Elevator>();
-
-	sceneMan->LoadSceneImmediate("Scenes/SampleScene.scene");
+	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody>();
+	SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
+}
+
+template<class... T>
+void Game::RegisterBehaviours()
+{
+	DFS_SCENE->MakeBuckets<T...>();
+	if (config.isEditor)
+	{
+		editor.RegisterDefaultAdders<T...>();
+	}
+	SCENE_MAN->GetSerializer()->RegisterBehaviours<T...>();
 }
 
 void Game::CloseApp()
