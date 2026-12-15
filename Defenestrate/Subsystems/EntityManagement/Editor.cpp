@@ -99,7 +99,10 @@ namespace Defenestrate
 				auto d = vfs->ReadFile(n);
 				if (d.empty()) return;
 
+				DFS_SCENE->OnExit();
 				serializer->DeserializeScene(std::move(d), DFS_SCENE);
+				DFS_SCENE->OnLoad();
+
 				});
 		}
 
