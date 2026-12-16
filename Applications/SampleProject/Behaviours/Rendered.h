@@ -15,6 +15,7 @@ public: // scene functions
 	{
 		auto [t] = DFS_SCENE->Require<Transform>(entity);
 		transform = t;
+		instance.colour.a = 1.f;
 	}
 
 	virtual void OnRender() override
