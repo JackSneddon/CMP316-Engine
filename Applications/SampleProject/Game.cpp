@@ -42,7 +42,7 @@ void Game::StartApp()
 	// set the max number of entities a scene can hold, for memory allocation
 	DFS_SCENE->SetEntityCap(maxInstances);
 	// register your behaviours
-	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour>();
+	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, ClickMover>();
 	// load the sample scene
 	DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
 

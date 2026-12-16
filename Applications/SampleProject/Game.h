@@ -3,6 +3,7 @@
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Behaviours/Rendered.h"
 #include "Behaviours/DummyBehaviour.h"
+#include "Behaviours/ClickMover.h"
 
 class Game : public Defenestrate::App
 {
