@@ -27,6 +27,8 @@ namespace Defenestrate
 
 	void Input::CheckEvent(void* event)
 	{
+		if (blockInput) return;
+
 		SDL_Event e = *reinterpret_cast<SDL_Event*>(event);
 
 		// KEYBOARD EVENT

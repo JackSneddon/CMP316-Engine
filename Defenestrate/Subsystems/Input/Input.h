@@ -118,6 +118,7 @@ namespace Defenestrate
 	{
 		friend class Core;
 		friend class Platform;
+		friend class Editor;
 	public:
 		Input() = default;
 		~Input() = default;
@@ -129,6 +130,7 @@ namespace Defenestrate
 
 		Key SDLtoKey(uint32_t sdl)const;
 
+		void SetBlockInput(bool flag) { blockInput = flag; }
 	public:
 		
 // -=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=- FIRST LAYER INPUTS -=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=-
@@ -218,5 +220,6 @@ namespace Defenestrate
 		std::map<Key, Event<>> keydownEvents;
 		std::map<Key, Event<>> keyupEvents;
 		
+		bool blockInput = false;
 	};
 }

@@ -19,13 +19,20 @@ public:
 		body = pb;
 		sprite = r;
 
+		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Camera>())
+		{
+			cam = handle;
+			break;
+		}
+
 		DFS_INPUT->onLeftClick.Subscribe(std::bind(&ClickMover::ApplyForce, this));
 	}
 
 	void ApplyForce()
 	{
-		float2 direction = glm::normalize(DFS_INPUT->MousePos() - float2(transform().Translation()));
-		body().AddForce(direction * 15.f);
+		float2 mousePos = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
+		float2 direction = glm::normalize(mousePos - float2(transform().Translation()));
+		body().AddForce(direction * 500.f);
 	}
 
 	// This function is called when play starts
@@ -82,6 +89,7 @@ private:
 	Behaviour<Transform> transform;
 	Behaviour<PhysicsBody> body;
 	Behaviour<Rendered> sprite;
+	Behaviour<Camera> cam;
 
 public: // serialiation
 

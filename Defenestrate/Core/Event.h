@@ -44,7 +44,7 @@ namespace Defenestrate
 				if (FnAreEqual(*it, c)) break;
 			}
 
-			//if (it == callbacks.back()) DFS_ERROR("Attempted to remove a callback from an event that doesn't contain it!"); return;
+			if (it == callbacks.end()) return;
 
 			callbacks.erase(it);
 		}
@@ -55,7 +55,7 @@ namespace Defenestrate
 			typedef void(fnType)(Args...);
 			fnType** fnPtrA = a.template target<fnType*>();
 			fnType** fnPtrB = b.template target<fnType*>();
-
+			if (!fnPtrA || !fnPtrB) return false;
 			return (size_t)*fnPtrA == (size_t)*fnPtrB;
 		}
 	private:
