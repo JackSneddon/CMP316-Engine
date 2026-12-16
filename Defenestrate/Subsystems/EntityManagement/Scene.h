@@ -201,6 +201,28 @@ namespace Defenestrate
 		}
 
 		/// <summary>
+		/// Put in on load to require an entity to have a certain behaviour.
+		/// Will add a requrired behaviour if the entity doesn't have them.
+		/// Useful if your behaviour depends on one other behaviour.
+		/// </summary>
+		/// <typeparam name="T">Behaviour required/</typeparam>
+		/// <param name="e">Entity behaviour is on</param>
+		/// <returns>Behaviour required</returns>
+		template<typename T>
+		Behaviour<T> RequireJust(const Entity& e)
+		{
+			Behaviour<T> b;
+			if (this->TryGetBehaviour<T>(e, b))
+			{
+				return b;
+			}
+			else
+			{
+				return this->AddBehaviour<T>(e);
+			}
+		}
+
+		/// <summary>
 		/// Put in on load to require an entity to have certain behaviours.
 		/// Will add requrired behaviours if the entity doesn't have them.
 		/// Useful if your behaviour depends on other behaviours.
@@ -211,21 +233,7 @@ namespace Defenestrate
 		template<typename... T>
 		std::tuple<Behaviour<T>...> Require(const Entity& e)
 		{
-			std::tuple<Behaviour<T>...> behaviours = {};
-			size_t i = 0;
-			([behaviours, &i, e, this] <typename B>() {
-				Behaviour<B> b;
-				if (this->TryGetBehaviour<B>(e, b))
-				{
-					std::get<i++>(behaviours) = b;
-				}
-				else
-				{
-					std::get<i++>(behaviours) = this->AddBehaviour<B>(e);
-				}
-			}.template operator() < T > (), ...);
-
-			return behaviours;
+			return std::tuple<Behaviour<T>...>{ RequireJust<T>(e)... };
 		}
 
 		/// <summary>
