@@ -106,7 +106,7 @@ public:
 
 		ImGui::CollapsingHeader("Add collider");
 		const auto& ls = transform().LocalScaleConst();
-		static Defenestrate::PhysCollider stagedDesc = { .dimensions = {.widthHeight = {ls.x, ls.y}} };
+		static Defenestrate::PhysCollider stagedDesc = { .dimensions = {.radius = ls.x * 0.5f, .widthHeight = {ls.x, ls.y}} };
 		if (stagedDesc.shape == Defenestrate::PhysCollider::RECT) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }
 		if (ImGui::Button("Rect")) { stagedDesc.shape = Defenestrate::PhysCollider::RECT; } ImGui::SameLine(); if (stylepushed) { ImGui::PopStyleColor(); stylepushed = false; }
 		if (stagedDesc.shape == Defenestrate::PhysCollider::CIRCLE) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.73f, 0.15f, 1.00f)); stylepushed = true; }

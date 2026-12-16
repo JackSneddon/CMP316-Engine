@@ -21,12 +21,6 @@ public: // scene funcs
 		
 
 		if(!transform) transform = DFS_SCENE->RequireJust<Transform>(entity);
-
-		for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
-		{
-			cam = h;
-			break;
-		}
 		
 		// also moves the window
 		MakeWindow();
@@ -83,6 +77,12 @@ public:
 		{
 			platform->DeleteWindow(window);
 			swap.reset();
+		}
+
+		for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
 		}
 
 		uint2 monitorDim = platform->GetDesktopSize();
