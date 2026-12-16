@@ -204,6 +204,7 @@ namespace Defenestrate
 		/// Put in on load to require an entity to have a certain behaviour.
 		/// Will add a requrired behaviour if the entity doesn't have them.
 		/// Useful if your behaviour depends on one other behaviour.
+		/// Will call OnLoad on added behaviour.
 		/// </summary>
 		/// <typeparam name="T">Behaviour required/</typeparam>
 		/// <param name="e">Entity behaviour is on</param>
@@ -218,7 +219,9 @@ namespace Defenestrate
 			}
 			else
 			{
-				return this->AddBehaviour<T>(e);
+				b = this->AddBehaviour<T>(e);
+				b().OnLoad();
+				return b;
 			}
 		}
 
@@ -226,6 +229,7 @@ namespace Defenestrate
 		/// Put in on load to require an entity to have certain behaviours.
 		/// Will add requrired behaviours if the entity doesn't have them.
 		/// Useful if your behaviour depends on other behaviours.
+		/// Will call OnLoad on added behaviours.
 		/// </summary>
 		/// <typeparam name="...T">Behaviours to requrire.</typeparam>
 		/// <param name="e">Entity to check.</param>

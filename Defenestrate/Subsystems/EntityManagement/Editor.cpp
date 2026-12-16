@@ -13,6 +13,8 @@ namespace Defenestrate
 		serializer = DFS_SCENE_MAN->serializer;
 		blobBeforePlay = std::move(serializer->SerializeScene(DFS_SCENE, "TEMP_DO_NOT_TOUCH"));
 		platform = Core::serviceLocator.Get<Platform>();
+
+		DFS_INPUT->SetBlockInput(true);
 	}
 
 	void Editor::DrawEditorUI()
