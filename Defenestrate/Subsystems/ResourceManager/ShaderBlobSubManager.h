@@ -13,7 +13,7 @@ namespace Defenestrate
 		virtual ~ShaderBlobSubManager() = default;
 
 	public:
-		virtual ResourceHandle Load(const char* name, const char* filepath) final;
+		virtual ResourceHandle Load(const std::string& name, const std::string& filepath) final;
 		virtual void* Get(ResourceHandle handle) final;
 	protected:
 

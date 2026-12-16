@@ -22,26 +22,32 @@ protected:
 	template<class... T>
 	void RegisterBehaviours();
 
-private:
+	void CreateRenderer();
 
+private:
+	// Renderer Instance Data Buffer
 	Defenestrate::UniformBufferRef instanceDataBuffer;
 	uint32_t instanceBufferSize = 1024 *8;
 	uint32_t maxInstances = instanceBufferSize / sizeof(InstanceData);
 	uint32_t instanceCount = 0;
 
-	Defenestrate::PipelineStateRef pipelineState;
+	// Renderer Frame Data Buffer
 	Defenestrate::UniformBufferRef frameDataBuffer;
 	FrameData frameData;
-
 	uint32_t frameDataBufferSize = 0;
-	
-	std::vector<std::shared_ptr<Defenestrate::SwapChain>> swapChains;
-	std::shared_ptr<Defenestrate::FrameBuffer> sceneTarget;
 
+	// Renderer Pipeline State
+	Defenestrate::PipelineStateRef pipelineState;
+	
+	// Frame buffer the scene is rendered to
+	Defenestrate::FrameBufferRef sceneTarget;
+
+	// Keep hold of all the textures we load
 	std::vector<Defenestrate::ResourceHandle> textureHandles;
 
-	Defenestrate::Editor editor;
-
+	// Engine subsystems
 	std::shared_ptr<Defenestrate::Platform> platform;
 	std::shared_ptr<Defenestrate::PhysicsSystem> physics;
+
+	Defenestrate::Editor editor;
 };

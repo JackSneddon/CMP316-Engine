@@ -10,64 +10,40 @@ void Game::StartApp()
 	App::StartApp();
 	srand(time(0));
 
-	physics = Defenestrate::Core::serviceLocator.Get< Defenestrate::PhysicsSystem>();
+	// fetch engine subsystems
+	physics = DFS_PHYSICS;
+	platform = DFS_PLATFORM;
 
+	// create all the rendering resources
+	CreateRenderer();
 
-	Defenestrate::InputLayoutDescription shaderLayout = {};
-	shaderLayout.AddRootConstant(1, 0);
-	shaderLayout.AddSRV(0);
-	shaderLayout.AddCBV(1);
-	shaderLayout.AddStaticSampler(0, false, Defenestrate::TextureAddressMode::WRAP);
-	
-	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
-	pipelineDesc.SetVertexShader("vs_vert");
-	pipelineDesc.SetPixelShader("ps_pix");
-	pipelineDesc.blendDesc.blendEnabled = true;
-	pipelineDesc.blendDesc.sourceBlend = Defenestrate::Blend::SRC_ALPHA;
-	pipelineDesc.blendDesc.destinationBlend = Defenestrate::Blend::INV_SRC_ALPHA;
-	pipelineDesc.blendDesc.blendOperation = Defenestrate::Operation::ADD;
-	pipelineDesc.blendDesc.sourceBlendAlpha = Defenestrate::Blend::ONE;
-	pipelineDesc.blendDesc.destinationBlendAlpha = Defenestrate::Blend::INV_SRC_ALPHA;
-	pipelineDesc.blendDesc.blendOperationAlpha = Defenestrate::Operation::ADD;
+	// load texures manually...
+	{
+		auto resourceManager = DFS_RESOURCE_MAN;
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("frog", "Textures/default.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("ant", "Textures/antIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("caterpillar", "Textures/caterpillarIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("cicada", "Textures/cicadaIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("earwig", "Textures/earwigIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("jewelWaps", "Textures/jewelWaspIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mantis", "Textures/mantisIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Textures/mudDauberIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Textures/slaterIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
+	}
+	// or load textures programatically!
+	{
+		for (auto& file : DFS_RESOURCE_MAN->GetVFS()->GetItemsOfTypeInSubdir("Textures/jpegs", "jpeg"))
+		{
+			textureHandles.push_back(DFS_RESOURCE_MAN->Load<Defenestrate::Texture>(file,file));
+		}
+	}
 
-	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
-
-
-
-	// create a swap chain for each window
-	platform = Defenestrate::Core::serviceLocator.Get< Defenestrate::Platform>();
-	uint2 monitorDim = platform->GetDesktopSize();
-
-	// create offscreen buffer
-	Defenestrate::FrameBufferSpec fbSpec = {};
-	fbSpec.swapchainTarget = true;
-	fbSpec.dimensions = monitorDim;
-	fbSpec.sampleCount = 3;
-	fbSpec.hasDSV = true;
-	sceneTarget = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
-	sceneTarget->CreateOffscreenRenderTargets(monitorDim);
-
-	instanceBufferSize = ROUNDUP(instanceBufferSize, 65536);
-	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 1, Defenestrate::UniformBuffer::BufferType::ShaderResource);
-
-	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
-	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
-
-	// create default texture
-	auto resourceManager = Defenestrate::Core::serviceLocator.Get<Defenestrate::ResourceManager>();
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("frog", "Textures/default.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("ant", "Textures/antIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("caterpillar", "Textures/caterpillarIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("cicada", "Textures/cicadaIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("earwig", "Textures/earwigIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("jewelWaps", "Textures/jewelWaspIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mantis", "Textures/mantisIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Textures/mudDauberIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Textures/slaterIcon.png"));
-	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
-
+	// set the max number of entities a scene can hold, for memory allocation
 	DFS_SCENE->SetEntityCap(maxInstances);
+	// register your behaviours
 	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour>();
+	// load the sample scene
 	DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
@@ -180,4 +156,48 @@ void Game::OnDrawUI()
 	DFS_SCENE->OnDrawUI();
 
 	if (config.isEditor) editor.DrawEditorUI();
+}
+
+void Game::CreateRenderer()
+{
+	// what kind of buffers/samplers will this pipeline state have access to?
+	Defenestrate::InputLayoutDescription shaderLayout = {};
+	shaderLayout.AddRootConstant(1, 0);
+	shaderLayout.AddSRV(0);
+	shaderLayout.AddCBV(1);
+	shaderLayout.AddStaticSampler(0, false, Defenestrate::TextureAddressMode::WRAP);
+
+	// describe a new rendering pipeline, shaders, blending, rasterizer, etc
+	Defenestrate::PipelineDescription pipelineDesc = {}; // use default values
+	pipelineDesc.SetVertexShader("vs_vert");
+	pipelineDesc.SetPixelShader("ps_pix");
+	pipelineDesc.blendDesc.blendEnabled = true;
+	pipelineDesc.blendDesc.sourceBlend = Defenestrate::Blend::SRC_ALPHA;
+	pipelineDesc.blendDesc.destinationBlend = Defenestrate::Blend::INV_SRC_ALPHA;
+	pipelineDesc.blendDesc.blendOperation = Defenestrate::Operation::ADD;
+	pipelineDesc.blendDesc.sourceBlendAlpha = Defenestrate::Blend::ONE;
+	pipelineDesc.blendDesc.destinationBlendAlpha = Defenestrate::Blend::INV_SRC_ALPHA;
+	pipelineDesc.blendDesc.blendOperationAlpha = Defenestrate::Operation::ADD;
+
+	// create pipeline state
+	pipelineState = Defenestrate::PipelineState::MakePipeline(pipelineDesc, Defenestrate::ShaderInputLayout::MakeInputLayout(shaderLayout));
+
+	uint2 monitorDim = platform->GetDesktopSize();
+
+	// create offscreen buffer that the scene gets rendered to
+	Defenestrate::FrameBufferSpec fbSpec = {};
+	fbSpec.swapchainTarget = true;
+	fbSpec.dimensions = monitorDim;
+	fbSpec.sampleCount = 3;
+	fbSpec.hasDSV = true;
+	sceneTarget = Defenestrate::FrameBuffer::CreateBuffer(fbSpec);
+	sceneTarget->CreateOffscreenRenderTargets(monitorDim);
+
+	// create the structured buffer for instance data
+	instanceBufferSize = ROUNDUP(instanceBufferSize, 65536);
+	instanceDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(instanceBufferSize, 1, Defenestrate::UniformBuffer::BufferType::ShaderResource);
+
+	// create the constant buffer for frame data
+	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
+	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
 }

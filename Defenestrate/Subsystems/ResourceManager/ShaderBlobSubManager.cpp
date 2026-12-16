@@ -2,7 +2,7 @@
 
 namespace Defenestrate
 {
-	ResourceHandle ShaderBlobSubManager::Load(const char* name, const char* filepath)
+	ResourceHandle ShaderBlobSubManager::Load(const std::string& name, const std::string& filepath)
 	{
 		ResourceHandle handle = MakeHandle(name);
 		if (registry.contains(handle)) return handle;

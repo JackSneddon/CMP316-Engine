@@ -11,7 +11,7 @@ namespace Defenestrate
 	public:
 		virtual ~TextureSubManager() = default;
 
-		virtual ResourceHandle Load(const char* name, const char* filepath) override = 0;
+		virtual ResourceHandle Load(const std::string& name, const std::string& filepath) override = 0;
 		virtual void* Get(ResourceHandle handle) override = 0;
 
 		static std::shared_ptr<TextureSubManager> CreateManager();

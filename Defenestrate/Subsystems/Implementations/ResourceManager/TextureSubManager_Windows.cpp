@@ -6,7 +6,7 @@ namespace Defenestrate
 	TextureSubManager_Windows::TextureSubManager_Windows()
 	{
 	}
-	ResourceHandle TextureSubManager_Windows::Load(const char* name, const char* filepath)
+	ResourceHandle TextureSubManager_Windows::Load(const std::string& name, const std::string& filepath)
 	{
 		ResourceHandle handle = MakeHandle(name);
 		if (registry.contains(handle)) return handle;

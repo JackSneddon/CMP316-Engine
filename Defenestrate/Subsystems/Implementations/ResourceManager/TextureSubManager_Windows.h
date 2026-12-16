@@ -9,7 +9,7 @@ namespace Defenestrate
 	public:
 		TextureSubManager_Windows();
 
-		virtual ResourceHandle Load(const char* name, const char* filepath) override final;
+		virtual ResourceHandle Load(const std::string& name, const std::string& filepath) override final;
 		virtual void* Get(ResourceHandle handle) override final;
 
 	private:

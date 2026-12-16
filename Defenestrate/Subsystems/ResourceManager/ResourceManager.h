@@ -52,7 +52,7 @@ namespace Defenestrate
 		/// <param name="filepath">Path from working directory to file.</param>
 		/// <returns>A handle to request the resource with.</returns>
 		template <typename T>
-		ResourceHandle Load(const char* name, const char* filepath)
+		ResourceHandle Load(const std::string& name, const std::string& filepath)
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 			if (it == subManagers.end())
@@ -91,7 +91,7 @@ namespace Defenestrate
 		/// <param name="name">The name of this resource.</param>
 		/// <returns>Ptr to a resource.</returns>
 		template<typename T>
-		T* Get(const char* name)
+		T* Get(const std::string& name)
 		{
 			return Get<T>(ResourceModule::MakeHandle(name));
 		}
@@ -103,7 +103,7 @@ namespace Defenestrate
 		/// <param name="handle">Handle.</param>
 		/// <returns>String name of handle.</returns>
 		template<typename T>
-		const char* NameOf(ResourceHandle handle)
+		std::string NameOf(ResourceHandle handle)
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 
@@ -123,7 +123,7 @@ namespace Defenestrate
 		/// <param name="name">Name of resource.</param>
 		/// <returns>Handle to resource.</returns>
 		template<typename T>
-		ResourceHandle HandleOf(const char* name)
+		ResourceHandle HandleOf(const std::string& name)
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 
@@ -150,7 +150,7 @@ namespace Defenestrate
 		/// <typeparam name="T">Resource handles relate to</typeparam>
 		/// <returns>Vector of pairs</returns>
 		template<typename T>
-		std::vector<std::pair<ResourceHandle, const char*>> GetAllHandlesWithNames()
+		std::vector<std::pair<ResourceHandle, std::string>> GetAllHandlesWithNames()
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 
@@ -160,7 +160,7 @@ namespace Defenestrate
 				return {};
 			}
 			
-			return std::vector<std::pair<ResourceHandle, const char*>>(it->second->handleNames.begin(), it->second->handleNames.end());
+			return std::vector<std::pair<ResourceHandle, std::string>>(it->second->handleNames.begin(), it->second->handleNames.end());
 		}
 
 		/// <summary>
@@ -169,7 +169,7 @@ namespace Defenestrate
 		/// <typeparam name="T">Resource handles relate to.</typeparam>
 		/// <returns>Map.</returns>
 		template<typename T>
-		std::map<ResourceHandle, const char*> GetHandleNameMap()
+		std::map<ResourceHandle, std::string> GetHandleNameMap()
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 
@@ -199,7 +199,7 @@ namespace Defenestrate
 			}
 
 			std::vector<ResourceHandle> handles;
-			std::transform(it->second->handleNames.begin().it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, const char*>& pair) {return pair.first; });
+			std::transform(it->second->handleNames.begin().it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, std::string>& pair) {return pair.first; });
 			return handles;
 		}
 
@@ -209,7 +209,7 @@ namespace Defenestrate
 		/// <typeparam name="T">Resource the names relate to.</typeparam>
 		/// <returns>Vector of cstrings.</returns>
 		template<typename T>
-		std::vector<const char*> GetNames()
+		std::vector<std::string> GetNames()
 		{
 			auto it = subManagers.find(std::type_index(typeid(T)));
 
@@ -219,8 +219,8 @@ namespace Defenestrate
 				return {};
 			}
 
-			std::vector<const char*> handles;
-			std::transform(it->second->handleNames.begin().it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, const char*>& pair) {return pair.second; });
+			std::vector<std::string> handles;
+			std::transform(it->second->handleNames.begin().it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, std::string>& pair) {return pair.second; });
 			return handles;
 		}
 
@@ -241,7 +241,7 @@ namespace Defenestrate
 			}
 
 			std::vector<std::string> handles;
-			std::transform(it->second->handleNames.begin(), it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, const char*>& pair) {return std::string(pair.second); });
+			std::transform(it->second->handleNames.begin(), it->second->handleNames.end(), std::back_inserter(handles), [](const std::pair<ResourceHandle, std::string>& pair) {return std::string(pair.second); });
 			return handles;
 		}
 

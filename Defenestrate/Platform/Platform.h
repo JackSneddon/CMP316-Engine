@@ -4,7 +4,7 @@
 #include "Defenestrate/common.h"
 #include <chrono>
 
-#define DFS_PLATFORM Defenestrate::Core::serviceLocator.Get<Platform>()
+#define DFS_PLATFORM Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>()
 
 namespace Defenestrate
 {
