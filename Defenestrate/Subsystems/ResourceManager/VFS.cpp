@@ -86,7 +86,7 @@ namespace Defenestrate
 		}
 		if (it == entries.end())
 		{
-			DFS_ERROR("File not found. Requested: %s from SHARD: %s", path, header.folderPath);
+			DFS_ERROR("File not found. Requested: %s from SHARD: %s", path.c_str(), header.folderPath);
 			return {};
 		}
 		const SHARD::SHARDEntry& entry = *it;
