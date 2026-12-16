@@ -26,13 +26,19 @@ public:
 		}
 
 		DFS_INPUT->onLeftClick.Subscribe(std::bind(&ClickMover::ApplyForce, this));
+		body().onEnterCollision.Subscribe(std::bind(&ClickMover::Celebrate, this, std::placeholders::_1));
 	}
 
 	void ApplyForce()
 	{
 		float2 mousePos = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
 		float2 direction = glm::normalize(mousePos - float2(transform().Translation()));
-		body().AddForce(direction * 500.f);
+		body().AddForce(direction * power);
+	}
+
+	void Celebrate(Behaviour<PhysicsBody> other)
+	{
+		DFS_DEBUG("Woo");
 	}
 
 	// This function is called when play starts
@@ -76,7 +82,7 @@ public:
 	// This function is called when this behavior is open in the inspector window, let the user edit values here
 	virtual void OnDrawEditor() override
 	{
-
+		ImGui::DragFloat("Power", &power, 10.f, 0.f, 1000.f);
 	}
 
 	// This function is called when the scene exits play
@@ -90,6 +96,7 @@ private:
 	Behaviour<PhysicsBody> body;
 	Behaviour<Rendered> sprite;
 	Behaviour<Camera> cam;
+	float power = 500.f;
 
 public: // serialiation
 
@@ -98,7 +105,7 @@ public: // serialiation
 	std::vector<std::byte> Serialize() override
 	{
 		std::vector<std::byte> data;
-		//Defenestrate::SceneSerializer::Insert(message, 32, data);
+		Defenestrate::SceneSerializer::Insert(&power, sizeof(power), data);
 		return data;
 	}
 
@@ -107,7 +114,7 @@ public: // serialiation
 	void DeSerialize(std::vector<std::byte>&& blob) override
 	{
 		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
-		//Defenestrate::SceneSerializer::ReadFrom(message, 32, data);
+		Defenestrate::SceneSerializer::ReadFrom(&power, sizeof(power), data);
 	}
 
 };

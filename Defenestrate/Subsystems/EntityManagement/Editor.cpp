@@ -410,9 +410,11 @@ namespace Defenestrate
 	{
 		paused = false;
 		live = true;
+		DFS_INPUT->SetBlockInput(false);
 		blobBeforePlay = std::move(serializer->SerializeScene(DFS_SCENE, "TEMP_DO_NOT_TOUCH"));
 		DFS_SCENE->OnStart();
 		DFS_INPUT->SetBlockInput(false);
+
 	}
 
 	void Editor::StopPlay()
@@ -420,6 +422,7 @@ namespace Defenestrate
 		paused = true;
 		live = false;
 		DFS_SCENE->OnExit(); 
+		DFS_INPUT->SetBlockInput(true);
 		serializer->DeserializeScene(std::move(blobBeforePlay), DFS_SCENE);
 		DFS_SCENE->OnLoad();
 		DFS_SCENE->OnTick(0.f); // give the scene ooooneeee tick, as a treat
