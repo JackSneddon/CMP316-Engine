@@ -275,23 +275,28 @@ namespace Defenestrate
 		// select entity for inspection
 		if (ImGui::IsItemToggledOpen() && open && !inspectorLocked) selected = entity;
 
-		// drag source is this entity
-		if (ImGui::BeginDragDropSource())
+		// only drag drop this entity if it has a transform
+		Behaviour<Transform> dummy;
+		if (scene->TryGetBehaviour(entity, dummy))
 		{
-			ImGui::SetDragDropPayload("ENTITY_REPARENT", &entity.id, sizeof(entity.id));
-			ImGui::Text("Moving: %s", scene->GetName(entity).c_str());
-			ImGui::EndDragDropSource();
-		}
-
-		// drop target is this entity
-		if (ImGui::BeginDragDropTarget())
-		{
-			if (const ImGuiPayload* p = ImGui::AcceptDragDropPayload("ENTITY_REPARENT"))
+			// drag source is this entity
+			if (ImGui::BeginDragDropSource())
 			{
-				size_t dragged = *static_cast<const size_t*>(p->Data);
-				if (!DenyReparent(dragged, entity.id)) pendingReparent = Reparent{ dragged, entity.id, false };
+				ImGui::SetDragDropPayload("ENTITY_REPARENT", &entity.id, sizeof(entity.id));
+				ImGui::Text("Moving: %s", scene->GetName(entity).c_str());
+				ImGui::EndDragDropSource();
 			}
-			ImGui::EndDragDropTarget();
+
+			// drop target is this entity
+			if (ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* p = ImGui::AcceptDragDropPayload("ENTITY_REPARENT"))
+				{
+					size_t dragged = *static_cast<const size_t*>(p->Data);
+					if (!DenyReparent(dragged, entity.id)) pendingReparent = Reparent{ dragged, entity.id, false };
+				}
+				ImGui::EndDragDropTarget();
+			}
 		}
 
 		if (open)
