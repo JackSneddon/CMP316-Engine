@@ -162,7 +162,7 @@ namespace Defenestrate
 		SDL_SubmitGPUCommandBuffer(cmd);
 	}
 
-	//https://github.com/ocornut/imgui/issues/707#issuecomment-4107169777
+	//https://github.com/Patitotective/ImThemes
 	void GUI::SetupTheme()
 	{
 		// Classic Steam style by metasprite from ImThemes
