@@ -1,7 +1,6 @@
 #pragma once
 #include "Defenestrate/types.h"
 #include "Defenestrate/common.h"
-#include <Defenestrate/../Resources/Shaders/RendererCommon.h>
 
 namespace Defenestrate
 {
@@ -44,8 +43,7 @@ namespace Defenestrate
 
 		virtual uint32_t Count() const = 0;
 
-		static VertexBufferRef CreateBuffer(const uint32_t& count);
-		static VertexBufferRef CreateBuffer(VS_IN* vertices, const uint32_t& count);
+		static VertexBufferRef CreateBuffer(void* vertices, const uint32_t& count, const size_t& vertexSizeBytes);
 	};
 	using VertexBufferRef = std::shared_ptr<VertexBuffer>;
 

@@ -17,11 +17,12 @@ public:
 
 		float viewWidth = 50.f * platform->GetDesktopAspectRatio();
 		float viewHeight = 50.f;
-		frameData.projection = glm::orthoLH_ZO(-viewWidth * 0.5f, viewWidth * 0.5f, -viewHeight * 0.5f, viewHeight * 0.5f, 1000.f, 0.01f);
-		frameData.view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+		projection = glm::orthoLH_ZO(-viewWidth * 0.5f, viewWidth * 0.5f, -viewHeight * 0.5f, viewHeight * 0.5f, 1000.f, 0.01f);
+		view = glm::lookAtLH(glm::vec3(0, 0, -10), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
 	}
 public:
-	FrameData frameData;
+	matrix projection;
+	matrix view;
 
 private:
 	Behaviour<Transform> transform;

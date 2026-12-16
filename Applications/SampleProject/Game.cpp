@@ -141,7 +141,9 @@ void Game::OnRender()
 		});
 	for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
 	{
-		frameDataBuffer->SetData(&b->frameData, frameDataBufferSize, 0);
+		frameData.projection = b->projection;
+		frameData.view = b->view;
+		frameDataBuffer->SetData(&frameData, frameDataBufferSize, 0);
 		break;
 	}
 

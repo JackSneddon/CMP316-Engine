@@ -8,7 +8,7 @@ target_sources(${APP_NAME} PRIVATE
 "Configuration.cpp"
 Game.cpp
  "Game.h"
-"../../Resources/Shaders/RendererCommon.h")
+"Resources/Shaders/RendererCommon.h")
 
 add_subdirectory(Behaviours)
 add_subdirectory(PureSystems)
@@ -26,7 +26,7 @@ add_custom_target(CopyResources ALL
             ${CMAKE_SOURCE_DIR}/Resources
             $<TARGET_FILE_DIR:${APP_NAME}>/Resources
     VERBATIM)
-add_custom_command(TARGET ${APP_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/Resources/ $<TARGET_FILE_DIR:${APP_NAME}>/Resources/)
+add_custom_command(TARGET ${APP_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_LIST_DIR}/Resources/ $<TARGET_FILE_DIR:${APP_NAME}>/Resources/)
 
 
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <Defenestrate/Defenestrate.h>
 #include <Defenestrate/DefenestrateBehaviours.h>
+#include "../Resources/Shaders/RendererCommon.h"
 
 class Rendered : public Defenestrate::BehaviorBase
 {

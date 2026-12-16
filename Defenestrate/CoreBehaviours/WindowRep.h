@@ -36,7 +36,7 @@ public: // scene funcs
 	{
 		if (moveWindowOrByWindow || !cam) return;
 
-		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().frameData.view, cam().frameData.projection);
+		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().view, cam().projection);
 		transform().LocalTranslation() = float3(coords.x, coords.y, 1.f);
 		
 	}
@@ -45,7 +45,7 @@ public: // scene funcs
 	{
 		if (!moveWindowOrByWindow || !cam) return;
 
-		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
+		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().view, cam().projection);
 		platform->MoveWindowTo(window, coords);
 	}
 
@@ -127,7 +127,7 @@ public:
 
 		if (cam)
 		{
-			auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().frameData.view, cam().frameData.projection);
+			auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().view, cam().projection);
 			platform->MoveWindowTo(window, coords);
 		}
 	}

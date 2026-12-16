@@ -30,6 +30,7 @@ private:
 
 	Defenestrate::PipelineStateRef pipelineState;
 	Defenestrate::UniformBufferRef frameDataBuffer;
+	FrameData frameData;
 
 	uint32_t frameDataBufferSize = 0;
 	
