@@ -4,6 +4,7 @@
 #include <Defenestrate/macros.h>
 #include "Tub.h"
 #include "BehaviourBase.h"
+#include <tuple>
 
 #define MAX_ENTITY_NAME_LENGTH 32u
 
@@ -162,8 +163,8 @@ namespace Defenestrate
 		{
 			std::tuple<Behaviour<T>...> behaviours;
 			int i = 0;
-			([behaviours, i, e, this] <typename B>() {
-				std::get<i>(behaviours) = this->GetBehaviour<B>(e);
+			([behaviours, &i, e, this] <typename B>() {
+				std::get<i++>(behaviours) = this->GetBehaviour<B>(e);
 			}.template operator() < T > (), ...);
 
 			return behaviours;
@@ -179,6 +180,52 @@ namespace Defenestrate
 		std::tuple<Behaviour<T>...> AddBehaviours(const Entity& e)
 		{
 			return std::tuple<Behaviour<T>...>{ this->template AddBehaviour<T>(e)... };
+		}
+
+		/// <summary>
+		/// Gets a behaviour from an entity, if it has it.
+		/// </summary>
+		/// <typeparam name="T">Behaviour type.</typeparam>
+		/// <param name="e">Entity to check.</param>
+		/// <param name="handleOut">Handle to fill if entity has behaviour.</param>
+		/// <returns>True if entity has behaviour</returns>
+		template<typename T>
+		bool TryGetBehaviour(const Entity& e, Behaviour<T>& handleOut)
+		{
+			if (GetBucket<T>().Has(e.id))
+			{
+				handleOut = GetBehaviour<T>(e);
+				return true;
+			}
+			return false;
+		}
+
+		/// <summary>
+		/// Put in on load to require an entity to have certain behaviours.
+		/// Will add requrired behaviours if the entity doesn't have them.
+		/// Useful if your behaviour depends on other behaviours.
+		/// </summary>
+		/// <typeparam name="...T">Behaviours to requrire.</typeparam>
+		/// <param name="e">Entity to check.</param>
+		/// <returns>Handles for all required behaviours</returns>
+		template<typename... T>
+		std::tuple<Behaviour<T>...> Require(const Entity& e)
+		{
+			std::tuple<Behaviour<T>...> behaviours = {};
+			size_t i = 0;
+			([behaviours, &i, e, this] <typename B>() {
+				Behaviour<B> b;
+				if (this->TryGetBehaviour<B>(e, b))
+				{
+					std::get<i++>(behaviours) = b;
+				}
+				else
+				{
+					std::get<i++>(behaviours) = this->AddBehaviour<B>(e);
+				}
+			}.template operator() < T > (), ...);
+
+			return behaviours;
 		}
 
 		/// <summary>

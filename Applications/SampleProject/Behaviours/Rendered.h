@@ -12,7 +12,8 @@ public:
 public: // scene functions
 	virtual void OnLoad() override
 	{
-		transform = DFS_SCENE->GetBehaviour<Transform>(entity);
+		auto [t] = DFS_SCENE->Require<Transform>(entity);
+		transform = t;
 	}
 
 	virtual void OnRender() override
