@@ -4,27 +4,6 @@
   "configurations": [
     {
       "type": "native",
-      "name": "Defenestrate",
-      "project": "CMakeLists.txt",
-      "projectTarget": ""
-    },
-    {
-      "type": "native",
-      "name": "Defenestrate - build SHARDS",
-      "project": "CMakeLists.txt",
-      "projectTarget": "",
-      "args": [
-        "-SHARD",
-        "-c",
-        ".\\Resources\\",
-        "-COMPILE_SHADERS",
-        ".\\Resources\\Shaders\\",
-        "main",
-        "_6_6"
-      ]
-    },
-    {
-      "type": "native",
       "name": "SampleProject - Editor",
       "project": "CMakeLists.txt",
       "projectTarget": "SampleProject.exe (Applications\\SampleProject\\SampleProject.exe)",
@@ -41,9 +20,9 @@
     },
     {
       "type": "native",
-      "name": "Dev Testing - Editor",
+      "name": "SampleProject - Build SHARD",
       "project": "CMakeLists.txt",
-      "projectTarget": "DevelopmentTesting.exe (Applications\\DevelopmentTesting\\DevelopmentTesting.exe)",
+      "projectTarget": "SampleProject.exe (Applications\\SampleProject\\SampleProject.exe)",
       "args": [
         "-SHARD",
         "-c",
@@ -51,9 +30,14 @@
         "-COMPILE_SHADERS",
         ".\\Resources\\Shaders\\",
         "main",
-        "_6_6",
-        "-EDITOR"
+        "_6_6"
       ]
+    },
+    {
+      "type": "native",
+      "name": "SampleProject - Play",
+      "project": "CMakeLists.txt",
+      "projectTarget": "SampleProject.exe (Applications\\SampleProject\\SampleProject.exe)"
     }
   ]
 }
