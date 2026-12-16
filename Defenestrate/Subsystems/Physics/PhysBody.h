@@ -17,18 +17,16 @@ namespace Defenestrate
 			CAPSULSE = 2,
 		};
 		Shape shape;
-		union dimensions
+		struct dimensions
 		{
-			// rect
-			float2 widthHeight;
+			// capsule/circle
+			float radius;
 			// capsule
 			float2 centre1;
 			//capsile
 			float2 centre2;
-			// capsule/circle
-			float radius;
-
-			float _RESERVE_[5];
+			// rect
+			float2 widthHeight;
 		} dimensions;
 		float2 offset;
 		bool isTrigger;

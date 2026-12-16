@@ -173,6 +173,24 @@ public:
 				);
 				break;
 			case Defenestrate::PhysCollider::CAPSULSE:
+				float2 c1 = c.dimensions.centre1 + offset;
+				drawList->AddCircle(
+					{ c1.x, c1.y },
+					c.dimensions.radius * size,
+					ImColor(ImVec4(0.98f, 0.74f, 0.18f, 1.00f)),
+					8,
+					2.f,
+					0
+				);
+				float2 c2 = c.dimensions.centre2 + offset;
+				drawList->AddCircle(
+					{ c2.x, c2.y },
+					c.dimensions.radius * size,
+					ImColor(ImVec4(0.98f, 0.74f, 0.18f, 1.00f)),
+					8,
+					2.f,
+					0
+				);
 				break;
 			}
 		}
