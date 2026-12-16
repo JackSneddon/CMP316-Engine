@@ -97,7 +97,7 @@ namespace Defenestrate
 
 		fence->Release(); list->Release(); alloc->Release();
 		upload->Release(); upload = nullptr; // safe now that the GPU has finished
-
+		SDL_DestroySurface(sdlSurface);
 
 
 
