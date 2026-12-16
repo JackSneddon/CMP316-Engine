@@ -95,7 +95,7 @@ namespace Defenestrate
 		{
 			auto vfs = Core::serviceLocator.Get<ResourceManager>()->GetVFS();
 			std::vector<std::string> scenes = vfs->GetItemsOfTypeInSubdir("Scenes", "scene");
-			Defenestrate::GUI::TextSearch("Texture: ", "Select a scene to load", scenes.data(), scenes.size(), [&](const char* n) {
+			Defenestrate::GUI::TextSearch("Scene path: ", "Select a scene to load", scenes.data(), scenes.size(), [&](const char* n) {
 				auto d = vfs->ReadFile(n);
 				if (d.empty()) return;
 

@@ -67,7 +67,7 @@ void Game::StartApp()
 	textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
 
 	DFS_SCENE->SetEntityCap(maxInstances);
-	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody>();
+	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour>();
 	DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
