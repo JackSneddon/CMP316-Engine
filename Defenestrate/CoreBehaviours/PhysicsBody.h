@@ -34,18 +34,16 @@ public:
 
 	void OnPhysicsTick(const float& step) override
 	{
-		auto type = GetType();
-		if (lastTransform != transform().Matrix()) // if transform moved, move body to that position
+		const auto m = transform().Matrix();
+
+		if (lastTransform != m) // if transform moved externally, move body to that position
 		{
 			const auto t = transform().Translation();
 			body->SetSimPosition({ t.x,t.y }, false);
-			//body->SetSimRotation(transform().LocalEulerZ(), type == Defenestrate::PhysBody::DYNAMIC || true);
-			movedLast = true;
-		}
-		else if (movedLast)
-		{
+			body->SetSimRotation(transform().LocalEulerZ(), false);
 			body->SetVelocity({});
 			body->SetAngularVelocity(0.f);
+	
 		}
 		else
 		{
