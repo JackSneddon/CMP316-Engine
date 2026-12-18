@@ -153,6 +153,7 @@ namespace Defenestrate
 		if (ImGui::Button("||", { 25,25 }))
 		{
 			paused ^= true;
+			DFS_INPUT->SetBlockInput(paused);
 		}
 		ImGui::PopStyleColor(3);
 		ImGui::Text("FPS: %f", platform->GetFPS());
@@ -411,8 +412,19 @@ namespace Defenestrate
 		paused = false;
 		live = true;
 		DFS_INPUT->SetBlockInput(false);
+
+		// save scene
 		blobBeforePlay = std::move(serializer->SerializeScene(DFS_SCENE, "TEMP_DO_NOT_TOUCH"));
+		// exit scene
+		DFS_SCENE->OnExit();
+		// reload scene
+		auto newBlob = blobBeforePlay;
+		serializer->DeserializeScene(std::move(newBlob), DFS_SCENE);
+		// load and start
+		DFS_SCENE->OnLoad();
 		DFS_SCENE->OnStart();
+
+		// unblock input
 		DFS_INPUT->SetBlockInput(false);
 
 	}
@@ -421,11 +433,14 @@ namespace Defenestrate
 	{
 		paused = true;
 		live = false;
+		// exit scene
 		DFS_SCENE->OnExit(); 
 		DFS_INPUT->SetBlockInput(true);
+		// load the scene
 		serializer->DeserializeScene(std::move(blobBeforePlay), DFS_SCENE);
+		// load new scene for editors
 		DFS_SCENE->OnLoad();
-		DFS_SCENE->OnTick(0.f); // give the scene ooooneeee tick, as a treat
+		// unblock input
 		DFS_INPUT->SetBlockInput(true);
 	}
 }

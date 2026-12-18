@@ -38,7 +38,7 @@ public:
 		if (lastTransform != transform().Matrix()) // if transform moved, move body to that position
 		{
 			const auto t = transform().Translation();
-			body->SetSimPosition({ t.x,t.y }, true);
+			body->SetSimPosition({ t.x,t.y }, false);
 			//body->SetSimRotation(transform().LocalEulerZ(), type == Defenestrate::PhysBody::DYNAMIC || true);
 			movedLast = true;
 		}
@@ -240,8 +240,8 @@ public:
 	Defenestrate::PhysBody::BodyType GetType() const { return body->GetType(); };
 	void SetType(const Defenestrate::PhysBody::BodyType& type) { body->SetType(type); };
 
-	void AddColider(const Defenestrate::PhysCollider& col) { body->AddColider(col); };
-	std::vector<Defenestrate::PhysCollider> GetColliders() const { return colliders; };
+	void AddColider(const Defenestrate::PhysCollider& col) { colliders.push_back(col); body->AddColider(col); };
+	std::vector<Defenestrate::PhysCollider> GetColliders() const { return body->GetColliders(); };
 
 private:
 	void onBodyEnterCollsion(Defenestrate::PhysBody* other){onEnterCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData()));}
@@ -258,7 +258,7 @@ private:
 		// add any ready colliders
 		if (!colliders.empty())
 		{
-			for (auto& c : colliders) { AddColider(c); };
+			for (auto& c : colliders) { body->AddColider(c); };
 			colliders = GetColliders();
 		}
 
@@ -276,7 +276,7 @@ private:
 	Defenestrate::OwnedPhysBody body;
 
 	Defenestrate::PhysBodyDescription bodDesc = {
-			.bodyType = Defenestrate::PhysBody::STATIC
+			.bodyType = Defenestrate::PhysBody::DYNAMIC
 	};
 
 	bool movedLast = false;

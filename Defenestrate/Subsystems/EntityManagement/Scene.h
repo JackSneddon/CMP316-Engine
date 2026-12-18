@@ -153,6 +153,22 @@ namespace Defenestrate
 		}
 
 		/// <summary>
+		/// Adds a particular behaviour to an entity.
+		/// Calls OnLoad() on the behaviour.
+		/// </summary>
+		/// <typeparam name="T">Behaviour.</typeparam>
+		/// <param name="e">Entity to add to.</param>
+		/// <returns>Behaviour handle for new behaviour.</returns>
+		template<typename T, typename... Args>
+		Behaviour<T> AddBehaviourLoad(const Entity& e, Args... args)
+		{
+			auto b = GetBucket<T>().Add(e.id, std::forward<Args>(args)...);
+			reinterpret_cast<BehaviorBase*>(&b())->entity = e;
+			b().OnLoad();
+			return b;
+		}
+
+		/// <summary>
 		/// Gets the 1st of each of a list of behaviours from an entity.
 		/// </summary>
 		/// <typeparam name="...T">Behaviours to pull.</typeparam>
@@ -180,6 +196,19 @@ namespace Defenestrate
 		std::tuple<Behaviour<T>...> AddBehaviours(const Entity& e)
 		{
 			return std::tuple<Behaviour<T>...>{ this->template AddBehaviour<T>(e)... };
+		}
+
+		/// <summary>
+		/// Adds each of a list of behaviours to an entity.
+		/// Calls OnLoad() on each.
+		/// </summary>
+		/// <typeparam name="...T">Behaviours to add.</typeparam>
+		/// <param name="e">Entity to pull add to.</param>
+		/// <returns>Tuple of behaviour handles.</returns>
+		template<typename... T>
+		std::tuple<Behaviour<T>...> AddBehavioursLoad(const Entity& e)
+		{
+			return std::tuple<Behaviour<T>...>{ this->template AddBehaviourLoad<T>(e)... };
 		}
 
 		/// <summary>
@@ -259,6 +288,28 @@ namespace Defenestrate
 			entities[e] = name;
 
 			return std::make_pair(e, AddBehaviours<T...>(e));
+		}
+
+		/// <summary>
+		/// Spawns an entity with given behaviours.
+		/// Calls OnLoad() on the behaviours.
+		/// </summary>
+		/// <typeparam name="...T">Behaviours to add.</typeparam>
+		/// <returns>Entity handle and tuple of behaviour handles.</returns>
+		template<typename... T>
+		std::pair<Entity, std::tuple<Behaviour<T>...>> SpawnEntityLoad(std::string name)
+		{
+			if (name.length() > MAX_ENTITY_NAME_LENGTH)
+			{
+				auto old = name;
+				name = old.substr(0, MAX_ENTITY_NAME_LENGTH);
+				DFS_WARN("Entity name too long! '%s' has been truncated to '%s'", old.c_str(), name.c_str());
+			}
+			Entity e = AddEntityAvoidCollisions(name);
+
+			entities[e] = name;
+
+			return std::make_pair(e, AddBehavioursLoad<T...>(e));
 		}
 
 		/// <summary>
