@@ -26,8 +26,10 @@ namespace Defenestrate
 
 		IDXGISwapChain* tmpSC = nullptr;
 		hr = ctx->GetFactory()->CreateSwapChain(ctx->GetCommandQueue().Get(), &scDesc, &tmpSC);
+		DFS_ASSERT(SUCCEEDED(hr));
 		IDXGISwapChain3* swapChain = nullptr;
 		hr = tmpSC->QueryInterface(IID_PPV_ARGS(&swapChain));
+		DFS_ASSERT(SUCCEEDED(hr));
 		tmpSC->Release();
 		tmpSC = nullptr;
 		swapchain.Attach(swapChain);

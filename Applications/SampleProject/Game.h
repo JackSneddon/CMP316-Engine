@@ -4,6 +4,7 @@
 #include "Behaviours/Rendered.h"
 #include "Behaviours/DummyBehaviour.h"
 #include "Behaviours/BallSpawner.h"
+#include "Behaviours/IntroSplasher.h"
 
 class Game : public Defenestrate::App
 {

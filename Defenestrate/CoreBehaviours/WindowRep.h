@@ -135,6 +135,10 @@ public:
 	void SetTransform(Behaviour<Transform> t) { transform = t; }
 	Behaviour<Transform> GetTransform() { return transform; }
 	Defenestrate::SwapChainRef GetSwap() { return swap; }
+
+	void MovedByTransform() { moveWindowOrByWindow = true; }
+	void MovedByWindow() { moveWindowOrByWindow = false; }
+	bool IsMovedByWindow() { return !moveWindowOrByWindow; }
 private:
 	bool moveWindowOrByWindow = false;
 	uint2 windowSize;

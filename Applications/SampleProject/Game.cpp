@@ -42,9 +42,9 @@ void Game::StartApp()
 	// set the max number of entities a scene can hold, for memory allocation
 	DFS_SCENE->SetEntityCap(maxInstances);
 	// register your behaviours
-	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner>();
+	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner, IntroSplasher>();
 	// load the sample scene
-	DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
+	//DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
 
 	editor.OnBegin();
 }
@@ -95,7 +95,7 @@ void Game::OnRender()
 	pipelineState->Bind();
 
 	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
-	Defenestrate::RenderCommand::Clear(float4(0.5f, 1.f, 1.f, 1.f));
+	Defenestrate::RenderCommand::Clear(float4(0.f,0.f,0.f,1.f));
 
 	instanceDataBuffer->Bind();
 	frameDataBuffer->Bind();
