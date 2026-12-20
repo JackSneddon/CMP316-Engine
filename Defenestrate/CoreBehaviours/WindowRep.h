@@ -18,10 +18,10 @@ public: // scene funcs
 	void OnLoad() override
 	{
 		platform = Defenestrate::Core::serviceLocator.Get<Defenestrate::Platform>();
-		
 
-		if(!transform) transform = DFS_SCENE->RequireJust<Transform>(entity);
-		
+
+		if (!transform) transform = DFS_SCENE->RequireJust<Transform>(entity);
+
 		// also moves the window
 		MakeWindow();
 	}
@@ -32,7 +32,7 @@ public: // scene funcs
 
 		auto coords = platform->DesktopToWorldCoords(platform->GetWindowPos(window), cam().view, cam().projection);
 		transform().LocalTranslation() = float3(coords.x, coords.y, 1.f);
-		
+
 	}
 
 	void OnRender() override
@@ -65,14 +65,15 @@ public: // scene funcs
 	}
 
 public:
-	void SetWindowSize(const uint2& winSize) 
-	{ 
-		windowSize = winSize; 
+	void SetWindowSize(const uint2& winSize)
+	{
+		windowSize = winSize;
 		if (swap) MakeWindow();
 	}
 
 	void MakeWindow()
 	{
+		platform = DFS_PLATFORM;
 		if (swap) // remaking window
 		{
 			platform->DeleteWindow(window);
@@ -87,24 +88,9 @@ public:
 
 		uint2 monitorDim = platform->GetDesktopSize();
 
-		static const char* windowNames[] = {
-			"Linux",
-			"Frame",
-			"Hi I am a window",
-			"I am not a window, you are!",
-			"Hi :)",
-			"Window Name Here",
-			"Bug",
-			"Defenestrate",
-			"I am rectangular",
-			"Move me!",
-			"Don't close me! please!",
-			"The uhm oh wait. Genius will come to me. You should name it 'ErrOorEeerOOOoor'. Like window noises when they get cleaned"
-		};
-
 		Defenestrate::WindowDesc winDesc = {};
 		winDesc.dimensions = windowSize;
-		winDesc.title = windowNames[rand() % _countof(windowNames)];
+		winDesc.title = DFS_SCENE->GetName(entity);
 		window = platform->MakeWindow(winDesc);
 
 		Defenestrate::SwapChainDesc desc = {};
@@ -135,6 +121,10 @@ public:
 	void SetTransform(Behaviour<Transform> t) { transform = t; }
 	Behaviour<Transform> GetTransform() { return transform; }
 	Defenestrate::SwapChainRef GetSwap() { return swap; }
+
+	void MovedByTransform() { moveWindowOrByWindow = true; }
+	void MovedByWindow() { moveWindowOrByWindow = false; }
+	bool IsMovedByWindow() { return !moveWindowOrByWindow; }
 private:
 	bool moveWindowOrByWindow = false;
 	uint2 windowSize;
