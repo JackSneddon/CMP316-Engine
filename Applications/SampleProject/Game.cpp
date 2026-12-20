@@ -86,8 +86,6 @@ void Game::OnWindowMoved()
 
 void Game::OnPhysicsTick(const float& ft)
 {
-	DFS_SCENE->RunScheduledLists();
-
 	if (config.isEditor && editor.DenyUpdates()) return;
 	physics->Step(platform->GetFixedTimestep());
 	DFS_SCENE->OnPhysicsTick(ft);
@@ -121,6 +119,8 @@ void Game::OnRender()
 	}
 	
 	EndFrame();
+
+	DFS_SCENE->RunScheduledLists();
 }
 
 void Game::OnDrawUI()
