@@ -197,4 +197,12 @@ namespace Defenestrate
 		}
 		return cols;
 	}
+	void PhysBody_B2D::SetRotates(bool v)
+	{
+		body.SetMotionLocks({ .angularZ = true });
+	}
+	bool PhysBody_B2D::Rotates() const
+	{
+		return body.GetMotionLocks().angularZ;
+	}
 }

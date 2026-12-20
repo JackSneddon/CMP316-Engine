@@ -86,6 +86,9 @@ namespace Defenestrate
 		virtual void AddColider(const PhysCollider& col) = 0;
 		virtual std::vector<PhysCollider> GetColliders() const = 0;
 
+		virtual void SetRotates(bool v) = 0;
+		virtual bool Rotates() const = 0;
+
 		void SetUserData(void* d) { userData = d; };
 		void* GetUserData() const { return userData; };
 

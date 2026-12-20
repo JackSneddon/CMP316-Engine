@@ -49,7 +49,7 @@ public:
 		{
 			auto sp = body->GetSimPosition();
 			transform().SetWorldTranslation({ sp.x,sp.y,transform().Translation().z });
-			transform().SetEulerZ(body->GetSimRotation());
+			if(updateRotation) transform().SetEulerZ(body->GetSimRotation());
 		}
 		
 
@@ -241,6 +241,8 @@ public:
 	void AddColider(const Defenestrate::PhysCollider& col) { colliders.push_back(col); body->AddColider(col); };
 	std::vector<Defenestrate::PhysCollider> GetColliders() const { return body->GetColliders(); };
 
+	void SetUpdateRotation(bool v) { updateRotation = v; body->SetRotates(v); };
+	bool UpdatesRotation() { return updateRotation; };
 private:
 	void onBodyEnterCollsion(Defenestrate::PhysBody* other){onEnterCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData()));}
 	void onBodyExitCollsion(Defenestrate::PhysBody* other) { onExitCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
@@ -259,6 +261,9 @@ private:
 			for (auto& c : colliders) { body->AddColider(c); };
 			colliders = GetColliders();
 		}
+
+		// lock motion if approparite
+		SetUpdateRotation(updateRotation);
 
 		// subscribe to the body events to forward them
 		body->onEnterCollision.Subscribe(std::bind(&PhysicsBody::onBodyEnterCollsion, this, std::placeholders::_1));
@@ -279,6 +284,8 @@ private:
 
 	bool movedLast = false;
 	matrix lastTransform;
+
+	bool updateRotation = true;
 public:
 	Defenestrate::Event<Behaviour<PhysicsBody>> onEnterCollision;
 	Defenestrate::Event<Behaviour<PhysicsBody>> onExitCollision;
@@ -300,6 +307,7 @@ public:
 			uint32_t size =0;
 			Defenestrate::SceneSerializer::Insert(&size, sizeof(size), data);
 		}
+		Defenestrate::SceneSerializer::Insert(&updateRotation, sizeof(updateRotation), data);
 
 
 		return data;
@@ -319,5 +327,7 @@ public:
 			colliders.resize(size);
 			Defenestrate::SceneSerializer::ReadFrom(colliders.data(), sizeof(colliders[0]) * colliders.size(), data);
 		}
+		Defenestrate::SceneSerializer::ReadFrom(&updateRotation, sizeof(updateRotation), data);
+
 	}
 };
