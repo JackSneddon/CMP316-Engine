@@ -179,6 +179,10 @@ public:
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
 		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Tag, WindowRep>("Bullet");
 		auto [t, b, tag, w] = bvs;
+
+		// bulet failed!
+		if (!t || !b || !tag || !w) return;
+
 		tag().tag = Tag::Bullet;
 
 		b().AddColider({
@@ -200,7 +204,7 @@ public:
 
 		// visual bullet child
 		{
-			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("BulletVis");
+			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("BulletVisual");
 			auto [tc, r] = cbvs;
 
 			tc().SetParent(t);
