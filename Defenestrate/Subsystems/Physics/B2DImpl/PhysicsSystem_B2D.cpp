@@ -45,12 +45,16 @@ namespace Defenestrate
 		world.Step(step, cfg.physicsSubSteps);
 
 		auto events = world.GetContactEvents();
-		
+
 		// contact begin
 		for (int i = 0; i < events.beginCount; i++)
 		{
 			auto a = events.beginEvents[i].shapeIdA;
 			auto b = events.beginEvents[i].shapeIdB;
+
+			// ensure shapes are valid
+			if (!b2Shape_IsValid(a) || !b2Shape_IsValid(b)) continue;
+
 			PhysBody* bodyA = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(a)));
 			PhysBody* bodyB = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(b)));
 
@@ -63,6 +67,10 @@ namespace Defenestrate
 		{
 			auto a = events.endEvents[i].shapeIdA;
 			auto b = events.endEvents[i].shapeIdB;
+
+			// ensure shapes are valid
+			if (!b2Shape_IsValid(a) || !b2Shape_IsValid(b)) continue;
+
 			PhysBody* bodyA = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(a)));
 			PhysBody* bodyB = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(b)));
 
@@ -75,6 +83,10 @@ namespace Defenestrate
 		{
 			auto a = events.hitEvents[i].shapeIdA;
 			auto b = events.hitEvents[i].shapeIdB;
+
+			// ensure shapes are valid
+			if (!b2Shape_IsValid(a) || !b2Shape_IsValid(b)) continue;
+
 			PhysBody* bodyA = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(a)));
 			PhysBody* bodyB = reinterpret_cast<PhysBody*>(b2Body_GetUserData(b2Shape_GetBody(b)));
 
