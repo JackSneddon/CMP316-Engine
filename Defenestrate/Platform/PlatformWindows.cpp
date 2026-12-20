@@ -115,7 +115,7 @@ namespace Defenestrate
 
 	WindowHandle PlatformWindows::MakeWindow(const WindowDesc& desc)
 	{
-		char* title = nullptr;
+		char* title = new char[desc.title.size()];
 		strcpy(title, desc.title.c_str());
 		auto* win = SDL_CreateWindow(title, desc.dimensions.x, desc.dimensions.y, 0);
 		DFS_ASSERT(win) // if the window doesn't get made then break
