@@ -43,10 +43,17 @@ void Game::StartApp()
 	DFS_SCENE->SetEntityCap(maxInstances);
 	// register your behaviours
 	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner, IntroSplasher>();
-	// load the sample scene
-	//DFS_SCENE_MAN->LoadSceneImmediate("Scenes/SampleScene.scene");
+	
+	// load main scene if not editor
+	if (config.isEditor)
+	{
+		editor.OnBegin();
+	}
+	else
+	{
+		DFS_SCENE_MAN->LoadSceneImmediate("Scenes/splash.scene");
+	}
 
-	editor.OnBegin();
 }
 
 template<class... T>

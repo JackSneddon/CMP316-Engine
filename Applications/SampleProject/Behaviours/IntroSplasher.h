@@ -130,12 +130,15 @@ public:
 			r().SetTransparent(true);
 			r().SetTexture(tex);
 
-			t().LocalScale() = { dim.y * 0.05f, dim.y * 0.05f, 1.f };
+			t().LocalScale() = { dim.y * 0.05f, dim.y * 0.04f, 1.f };
 		}
 
 		timer -= dt;
 
-		
+		if (DFS_INPUT->IsPressed(DFS::Key::SPACE))
+		{
+			DFS_SCENE_MAN->LoadScene("Scenes/main.scene");
+		}
 	}
 
 	// This function is called when a window is moved
