@@ -54,6 +54,9 @@ namespace Defenestrate
 
 		virtual void AddColider(const PhysCollider& col) final override;
 		virtual std::vector<PhysCollider> GetColliders() const final override;
+
+		virtual void SetRotates(bool v) final override;
+		virtual bool Rotates() const final override;
 	protected:
 		std::shared_ptr<PhysicsSystem_B2D> phys;
 		b2::Body body;
