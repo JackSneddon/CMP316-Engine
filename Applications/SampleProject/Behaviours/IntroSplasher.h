@@ -64,6 +64,19 @@ public:
 			cam().view,
 			cam().projection
 			));
+
+		srand(time(0));
+		for (int i = 0; i < 15; i++)
+		{
+			positions.push(DFS_PLATFORM->DesktopToWorldCoords(  // top left - 1
+				{
+					rand() % dim.x,
+					rand() % dim.y,
+				},
+				cam().view,
+				cam().projection
+				));
+		}
 	}
 
 	// This function is called when play starts
@@ -89,7 +102,7 @@ public:
 		flash().SetColour({ 1.f,1.f,1.f,1.f });
 		flash().SetTexture(texSolid);
 
-		timer = 0.5f;
+		timer = 0.1f;
 	}
 
 	// This function is called every frame, where dt is the time since the last frame
@@ -99,7 +112,8 @@ public:
 		{
 			auto p = positions.top(); positions.pop();
 			trans().LocalTranslation() = { p.x,p.y,0.f };
-			timer = 0.55f;
+			timer = timet;
+			timet *= 0.85f;
 		}
 
 		if (positions.empty() && !finalMove)
@@ -181,6 +195,7 @@ public:
 
 private:
 	float timer = 0.5f;
+	float timet = 0.5f;
 	std::stack<float2> positions;
 	DFS::ResourceHandle tex;
 	DFS::ResourceHandle texSolid;
