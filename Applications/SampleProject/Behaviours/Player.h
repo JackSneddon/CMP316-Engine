@@ -16,14 +16,30 @@ public:
 	// This function is called when the scene loads or this behaviour is added to an entity
 	virtual void OnLoad() override
 	{
-		auto [t, w, bd, tag] = DFS_SCENE->Require<Transform, WindowRep, PhysicsBody, Tag>(entity);
+		auto [t, w, bd, tag, c] = DFS_SCENE->Require<Transform, WindowRep, PhysicsBody, Tag, Camera>(entity);
 		trans = t;
 		win = w;
 		body = bd;
+		cam = c;
 		tag().tag = Tag::Player;
+
+		body().AddColider({
+			.shape = Defenestrate::PhysCollider::CIRCLE,
+			.dimensions = {
+				.radius = 1.5f,
+			},
+			.offset = {},
+			.isTrigger = false
+			});
+		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 
 		body().onEnterCollision.Subscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));
 
+	}
+
+	// This function is called when play starts
+	virtual void OnStart() override
+	{
 		// visual child
 		auto [e, b] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("PlayerVis");
 		child = e;
@@ -34,12 +50,12 @@ public:
 		// set visuals
 		ct().SetParent(trans);
 		sprite().SetTexture(DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>("mudDauber"));
-	}
 
-	// This function is called when play starts
-	virtual void OnStart() override
-	{
-		
+		win().SetWindowSize({ 50,50 });
+		win().MakeWindow();
+
+		spriteTrans().LocalScale() = { 3.f,3.f,1.f };
+		spriteTrans().LocalTranslation() = { 1.f, -1.f, 0.f };
 	}
 
 	// This function is called every frame, where dt is the time since the last frame
@@ -73,6 +89,8 @@ public:
 	// This function is called every frame before the scene is rendered
 	virtual void OnRender() override
 	{
+		if (!sprite) return;
+
 		// flash when hit
 		if (hit)
 		{
@@ -113,20 +131,14 @@ public:
 				health--;
 				auto p = trans().LocalTranslationConst() - DFS_SCENE->GetBehaviour<Transform>(other().Owner())().LocalTranslationConst();
 				body().AddImpulse({ p.x,p.y });
+				hit = true;
 			}
 		}
 	}
 
 	void OnClick()
 	{
-		Behaviour<Camera> cam;
-		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
-		{
-			cam = h;
-			break;
-		}
-		if (!cam) return;
-
+	
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
 		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Rendered, Tag>("Bullet");
 		auto [t, b, r, tag] = bvs;
@@ -172,6 +184,8 @@ private:
 	Defenestrate::Entity child;
 	Behaviour<Transform> spriteTrans;
 	Behaviour<Rendered> sprite;
+
+	Behaviour<Camera> cam;
 
 	bool hit = false;
 

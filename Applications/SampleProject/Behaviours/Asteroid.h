@@ -38,6 +38,7 @@ public:
 		// set visuals
 		ct().SetParent(trans);
 		sprite().SetTexture(DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>("Asteroid"));
+		sprite().SetTransparent(true);
 
 		body().onEnterCollision.Subscribe(std::bind(&Asteroid::OnHit, this, std::placeholders::_1));
 	}
@@ -101,6 +102,7 @@ public:
 			{
 				health--;
 				DFS_SCENE->Destroy(other().Owner());
+				hit = true;
 			}
 		}
 	}
@@ -119,10 +121,20 @@ public:
 
 		trans().LocalTranslation() = trans().LocalTranslation();
 
-		spriteTrans().Scale() = float3(size * 3.f);
+		spriteTrans().LocalScale() = float3(size * 3.f);
 		spriteTrans().LocalTranslation() = { size,-size,0.f };
 
 		body().AddImpulse(toPlayer);
+
+		body().AddColider({
+			.shape = Defenestrate::PhysCollider::CIRCLE,
+			.dimensions = {
+				.radius = 1.5f * size,
+			},
+			.offset = {},
+			.isTrigger = false
+			});
+		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 	}
 	
 	void OnDelete()

@@ -6,6 +6,10 @@
 #include "Behaviours/BallSpawner.h"
 #include "Behaviours/IntroSplasher.h"
 #include "Behaviours/Tag.h"
+#include "Behaviours/Asteroid.h"
+#include "Behaviours/Player.h"
+#include "Behaviours/AsteroidMan.h"
+
 
 class Game : public Defenestrate::App
 {

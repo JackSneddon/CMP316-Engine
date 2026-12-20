@@ -43,7 +43,7 @@ void Game::StartApp()
 	// set the max number of entities a scene can hold, for memory allocation
 	DFS_SCENE->SetEntityCap(maxInstances);
 	// register your behaviours
-	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner, IntroSplasher, Tag>();
+	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner, IntroSplasher, Tag, Player, Asteroid, AsteroidMan>();
 	
 	// load main scene if not editor
 	if (config.isEditor)

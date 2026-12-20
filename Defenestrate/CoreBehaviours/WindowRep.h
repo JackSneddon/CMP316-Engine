@@ -73,6 +73,7 @@ public:
 
 	void MakeWindow()
 	{
+		platform = DFS_PLATFORM;
 		if (swap) // remaking window
 		{
 			platform->DeleteWindow(window);
