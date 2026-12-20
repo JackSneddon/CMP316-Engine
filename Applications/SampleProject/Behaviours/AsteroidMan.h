@@ -11,11 +11,24 @@ public:
 	DEFAULT_COPY_MOVE(AsteroidMan);
 
 public:
-	virtual void OnStart() override
+	virtual void OnLoad() override
 	{
 		timeSinceLast = timeBetween;
 
 		
+		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
+		}
+		if (!cam) DFS_DEBUG("Man couldnt cam");
+	}
+
+	virtual void OnStart() override
+	{
+		timeSinceLast = timeBetween;
+
+
 		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
 		{
 			cam = h;
@@ -39,7 +52,7 @@ public:
 				});
 		}
 
-
+		return;
 		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
 		auto lb = DFS_PLATFORM->DesktopToWorldCoords({0,0}, cam().view, cam().projection);
 

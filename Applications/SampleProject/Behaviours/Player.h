@@ -53,6 +53,7 @@ public:
 
 		win().SetWindowSize({ 50,50 });
 		win().MakeWindow();
+		win().MovedByTransform();
 
 		spriteTrans().LocalScale() = { 3.f,3.f,1.f };
 		spriteTrans().LocalTranslation() = { 1.f, -1.f, 0.f };
