@@ -5,6 +5,7 @@
 #include "Behaviours/DummyBehaviour.h"
 #include "Behaviours/BallSpawner.h"
 #include "Behaviours/IntroSplasher.h"
+#include "Behaviours/Tag.h"
 
 class Game : public Defenestrate::App
 {

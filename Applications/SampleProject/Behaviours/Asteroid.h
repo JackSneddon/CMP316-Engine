@@ -1,0 +1,200 @@
+#pragma once
+#include <Defenestrate/Defenestrate.h>
+#include <Defenestrate/DefenestrateBehaviours.h>
+#include "Rendered.h"
+#include "Player.h"
+#include "Tag.h"
+
+class Asteroid : public Defenestrate::BehaviorBase
+{
+public:
+	Asteroid() = default;
+	virtual ~Asteroid()
+	{
+		OnDelete();
+		OnExit();
+	}
+	DEFAULT_COPY_MOVE(Asteroid);
+
+public:
+	// This function is called when the scene loads or this behaviour is added to an entity
+	virtual void OnLoad() override
+	{
+		// don't do any set up here, since this could be a split asteroid and those are configured by their creator
+		auto [t, w, p, tag] = DFS_SCENE->Require<Transform, WindowRep, PhysicsBody, Tag>(entity);
+		trans = t;
+		win = w;
+		body = p;
+
+		tag().tag = Tag::Asteroid;
+
+		// visual child
+		auto [e, b] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("AsteroidVis");
+		child = e;
+		auto [ct, cr] = b;
+		sprite = cr;
+		spriteTrans = ct;
+
+		// set visuals
+		ct().SetParent(trans);
+		sprite().SetTexture(DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>("Asteroid"));
+
+		body().onEnterCollision.Subscribe(std::bind(&Asteroid::OnHit, this, std::placeholders::_1));
+	}
+
+	// This function is called when play starts
+	virtual void OnStart() override
+	{
+		health = maxHealth;
+
+	}
+
+	// This function is called every frame, where dt is the time since the last frame
+	virtual void OnTick(const float& dt)
+	{
+
+	}
+
+	// This function is called when a window is moved
+	// this is called from a seperate thread to the main one
+	// when this function is called, the main loop is not executing
+	virtual void OnWindowMoved()
+	{
+
+	}
+
+	// This function is called every physics tick, where step is the fixed physics timestep
+	virtual void OnPhysicsTick(const float& step)
+	{
+
+	}
+
+	// This function is called every frame before the scene is rendered
+	virtual void OnRender() override
+	{
+		// flash when hit
+		if (hit)
+		{
+			hit = false;
+
+			sprite().SetColour({1.f,0.f,0.f,1.f});
+		}
+		else
+		{
+			sprite().SetColour({ 1.f,1.f,1.f,1.f });
+		}
+	}
+
+	// This function is called when this behavior is open in the inspector window, let the user edit values here
+	virtual void OnDrawEditor() override
+	{
+		ImGui::InputInt("Max Health", &maxHealth);
+		ImGui::InputInt("Health", &health);
+	}
+
+	void OnHit(Behaviour<PhysicsBody> other)
+	{
+		Behaviour<Tag> t;
+		if (DFS_SCENE->TryGetBehaviour<Tag>(other().Owner(), t))
+		{
+			if(t().tag == Tag::Bullet)
+			{
+				health--;
+				DFS_SCENE->Destroy(other().Owner());
+			}
+		}
+	}
+
+	void Configure(int s, float2 toPlayer)
+	{
+		size = s;
+
+		size = size - 1;
+		maxHealth = size * 3;
+		health = maxHealth;
+
+		win().MovedByTransform();
+		win().SetWindowSize(smallestSize * size);
+		win().MakeWindow();
+
+		trans().LocalTranslation() = trans().LocalTranslation();
+
+		spriteTrans().Scale() = float3(size * 3.f);
+		spriteTrans().LocalTranslation() = { size,-size,0.f };
+
+		body().AddImpulse(toPlayer);
+	}
+	
+	void OnDelete()
+	{
+		if (size == 0) return;
+
+		// find player vector
+		float2 toPlayer;
+		for (auto [h, b] : DFS_SCENE->GetBucket<Player>())
+		{
+			auto p = DFS_SCENE->GetBehaviour<Transform>(b->Owner())().LocalTranslation();
+			toPlayer = {
+				p.x - trans().LocalTranslationConst().x,
+				p.y - trans().LocalTranslationConst().y,
+			};
+			break;
+		}
+		
+		for (int i = 0; i < size; i++)
+		{
+			auto [e, b] = DFS_SCENE->SpawnEntityLoad<Asteroid>("Asteroid");
+			auto [a] = b;
+			a().Configure(size - 1, toPlayer);
+		}
+
+	}
+
+	void OnExit() override
+	{
+		if (!body) return;
+		body().onEnterCollision.Unsubscribe(std::bind(&Asteroid::OnHit, this, std::placeholders::_1));
+	}
+
+public:
+	inline const static float2 smallestSize = { 50.f ,50.f };
+
+	int size = 3;
+
+	int maxHealth = 9;
+	int health = maxHealth;
+
+	Behaviour<Transform> trans;
+	Behaviour<WindowRep> win;
+	Behaviour<PhysicsBody> body;
+
+	Defenestrate::Entity child;
+	Behaviour<Transform> spriteTrans;
+	Behaviour<Rendered> sprite;
+
+	bool hit = false;
+
+public: // serialiation
+
+	// This function is called when this behaviour is getting written to a scene file
+	// Serialize your data here
+	std::vector<std::byte> Serialize() override
+	{
+		std::vector<std::byte> data;
+		Defenestrate::SceneSerializer::Insert(&maxHealth, sizeof(maxHealth), data);
+		Defenestrate::SceneSerializer::Insert(&health, sizeof(health), data);
+		Defenestrate::SceneSerializer::Insert(&size, sizeof(size), data);
+		return data;
+	}
+
+	// This function is called when this behaviour is getting loaded from a scene file
+	// DeSerialize your data here
+	void DeSerialize(std::vector<std::byte>&& blob) override
+	{
+		std::istringstream data(std::string(reinterpret_cast<const char*>(blob.data()), blob.size()));
+		Defenestrate::SceneSerializer::ReadFrom(&maxHealth, sizeof(maxHealth), data);
+		Defenestrate::SceneSerializer::ReadFrom(&health, sizeof(health), data);
+		Defenestrate::SceneSerializer::ReadFrom(&size, sizeof(size), data);
+	}
+
+};

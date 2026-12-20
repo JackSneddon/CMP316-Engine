@@ -30,6 +30,7 @@ void Game::StartApp()
 		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("mudDauber", "Textures/mudDauberIcon.png"));
 		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("slater", "Textures/slaterIcon.png"));
 		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("stickInsect", "Textures/stickInsectIcon.png"));
+		textureHandles.push_back(resourceManager->Load<Defenestrate::Texture>("Asteroid", "Textures/Asteroid.png"));
 	}
 	// or load textures programatically!
 	{
@@ -42,7 +43,7 @@ void Game::StartApp()
 	// set the max number of entities a scene can hold, for memory allocation
 	DFS_SCENE->SetEntityCap(maxInstances);
 	// register your behaviours
-	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner, IntroSplasher>();
+	RegisterBehaviours< Transform, Rendered, WindowRep, Camera, PhysicsBody, DummyBehaviour, BallSpawner, IntroSplasher, Tag>();
 	
 	// load main scene if not editor
 	if (config.isEditor)
