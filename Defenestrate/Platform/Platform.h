@@ -12,7 +12,7 @@ namespace Defenestrate
 
 	struct WindowDesc
 	{
-		const char* title;
+		std::string title;
 		int2 dimensions;
 	};
 
