@@ -3,6 +3,13 @@
 #include <string_view>
 #include <cstdio>
 
+#ifndef DEBUG
+#ifdef WIN32
+#pragma comment(linker, "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")
+#endif // WIN32
+#endif // DEBUG
+
+
 namespace Defenestrate
 {
 	class App;
