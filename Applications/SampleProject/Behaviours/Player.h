@@ -34,7 +34,7 @@ public:
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 
 		body().onEnterCollision.Subscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));
-
+		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
 	}
 
 	// This function is called when play starts
@@ -137,7 +137,7 @@ public:
 		}
 	}
 
-	void OnClick()
+	void Shoot()
 	{
 	
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);

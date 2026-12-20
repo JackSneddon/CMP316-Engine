@@ -52,7 +52,7 @@ public:
 				});
 		}
 
-		return;
+		
 		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
 		auto lb = DFS_PLATFORM->DesktopToWorldCoords({0,0}, cam().view, cam().projection);
 
@@ -96,7 +96,7 @@ public:
 	void Spawn(float3 pos)
 	{
 		// find player vector
-		float2 toPlayer;
+		float2 toPlayer = {};
 		for (auto [h, b] : DFS_SCENE->GetBucket<Player>())
 		{
 			auto p = DFS_SCENE->GetBehaviour<Transform>(b->Owner())().LocalTranslation();

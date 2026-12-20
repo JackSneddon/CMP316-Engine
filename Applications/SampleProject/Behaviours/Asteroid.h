@@ -73,6 +73,7 @@ public:
 	// This function is called every frame before the scene is rendered
 	virtual void OnRender() override
 	{
+		if (!sprite) return;
 		// flash when hit
 		if (hit)
 		{
