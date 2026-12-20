@@ -177,8 +177,8 @@ public:
 	{
 	
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
-		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Rendered, Tag>("Bullet");
-		auto [t, b, r, tag] = bvs;
+		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Tag, WindowRep>("Bullet");
+		auto [t, b, tag, w] = bvs;
 		tag().tag = Tag::Bullet;
 
 		b().AddColider({
@@ -192,10 +192,26 @@ public:
 		b().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 
 		t().LocalTranslation() = trans().LocalTranslationConst() + glm::normalize(float3(mp,0.f));
-		t().LocalScale() = float3(2.f, 2.f, 2.f);
+		t().LocalScale() = float3(1.f, 1.f, 1.f);
 
-		r().SetColour({ 1.f,1.f,1.f,1.f });
-		r().SetTransform(t);
+		w().SetWindowSize({ 25,25 });
+		w().MakeWindow();
+		w().MovedByTransform();
+
+		// visual bullet child
+		{
+			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("BulletVis");
+			auto [tc, r] = cbvs;
+
+			tc().SetParent(t);
+			tc().LocalTranslation() = { 0.5f, -0.5f, 1.f };
+			tc().LocalScale() = { 0.5f,0.5f,1.f };
+
+			
+			r().SetColour({ 1.f,1.f,1.f,1.f });
+			r().SetTransform(tc);
+		}
+		
 
 
 		b().AddForce(glm::normalize(mp) * shootForce);

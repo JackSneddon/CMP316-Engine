@@ -75,8 +75,6 @@ void Game::CloseApp()
 
 void Game::OnTick(const float& dt)
 {
-	DFS_SCENE->RunScheduledLists();
-
 	if (config.isEditor && editor.DenyUpdates()) return;
 	DFS_SCENE->OnTick(dt);
 }
@@ -88,6 +86,8 @@ void Game::OnWindowMoved()
 
 void Game::OnPhysicsTick(const float& ft)
 {
+	DFS_SCENE->RunScheduledLists();
+
 	if (config.isEditor && editor.DenyUpdates()) return;
 	physics->Step(platform->GetFixedTimestep());
 	DFS_SCENE->OnPhysicsTick(ft);
@@ -99,78 +99,28 @@ void Game::OnRender()
 	DFS_SCENE->OnRender();
 
 	// now draw everything
-	Defenestrate::RenderCommand::BeginFrame();
-	pipelineState->Bind();
-
-	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
-	Defenestrate::RenderCommand::Clear(float4(0.f,0.f,0.f,1.f));
-
-	instanceDataBuffer->Bind();
-	frameDataBuffer->Bind();
-
-	instanceCount = 0;
-	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
-		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Rendered>())
-		{
-			if (instanceCount >= maxInstances) return;
-			if (behaviour->UsesTransparency()) continue; // render transparent objects seperately later
-
-			const InstanceData& inst = behaviour->GetData();
-			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
-			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
-			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
-
-			instanceCount++;
-		}
-		});
-	for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
-	{
-		frameData.projection = b->projection;
-		frameData.view = b->view;
-		frameDataBuffer->SetData(&frameData, frameDataBufferSize, 0);
-		break;
-	}
-
-	// draw opaque
-	Defenestrate::RenderCommand::DrawInstanced(6,instanceCount,0,0); 
-
-	// draw transparent
-	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
-		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Rendered>())
-		{
-			if (instanceCount >= maxInstances) return;
-			if (!behaviour->UsesTransparency()) continue; // only draw transparent
-
-			const InstanceData& inst = behaviour->GetData();
-			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
-			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
-			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
-
-			Defenestrate::RenderCommand::DrawInstanced(6, 1, 0, instanceCount);
-
-			instanceCount++;
-		}
-		});
+	StartFrame();
+	ClearRender();
+	DrawScene();
 
 	int swaps = 0;
 	for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<WindowRep>())
 	{
 		swaps++;
 		Defenestrate::RenderCommand::CopySceneCutout(behaviour->GetSwap(), sceneTarget);
-		if (swaps > 6) // you can only write to 8 swapchains per command buffer. restart early
+
+		//re draw scene if more than 8 windows
+		if (swaps > 6)
 		{
-			Defenestrate::RenderCommand::EndFrame();
-			Defenestrate::RenderCommand::BeginFrame();
-			pipelineState->Bind();
+			swaps = 0;
 
-			Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
-			Defenestrate::RenderCommand::Clear(float4(0.f, 0.f, 0.f, 1.f));
-
-			instanceDataBuffer->Bind();
-			frameDataBuffer->Bind();
+			EndFrame();
+			StartFrame();
+			DrawScene();
 		}
 	}
-	Defenestrate::RenderCommand::EndFrame();
+	
+	EndFrame();
 }
 
 void Game::OnDrawUI()
@@ -222,4 +172,71 @@ void Game::CreateRenderer()
 	// create the constant buffer for frame data
 	frameDataBufferSize = ROUNDUP(sizeof(FrameData), 256);
 	frameDataBuffer = Defenestrate::UniformBuffer::CreateUBuffer(frameDataBufferSize, 2, Defenestrate::UniformBuffer::BufferType::ConstantBuffer);
+}
+
+void Game::StartFrame()
+{
+	Defenestrate::RenderCommand::BeginFrame();
+	pipelineState->Bind();
+	Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
+
+	instanceDataBuffer->Bind();
+	frameDataBuffer->Bind();
+}
+
+void Game::ClearRender()
+{
+	Defenestrate::RenderCommand::Clear(float4(0.f, 0.f, 0.f, 1.f));
+}
+
+void Game::DrawScene()
+{
+	instanceCount = 0;
+	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
+		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Rendered>())
+		{
+			if (instanceCount >= maxInstances) return;
+			if (behaviour->UsesTransparency()) continue; // render transparent objects seperately later
+
+			const InstanceData& inst = behaviour->GetData();
+			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
+			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
+			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
+
+			instanceCount++;
+		}
+		});
+	for (auto& [h, b] : DFS_SCENE->GetBucket<Camera>())
+	{
+		frameData.projection = b->projection;
+		frameData.view = b->view;
+		frameDataBuffer->SetData(&frameData, frameDataBufferSize, 0);
+		break;
+	}
+
+	// draw opaque
+	Defenestrate::RenderCommand::DrawInstanced(6, instanceCount, 0, 0);
+
+	// draw transparent
+	instanceDataBuffer->SetData(instanceBufferSize, 0, [&](void* dest) {
+		for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<Rendered>())
+		{
+			if (instanceCount >= maxInstances) return;
+			if (!behaviour->UsesTransparency()) continue; // only draw transparent
+
+			const InstanceData& inst = behaviour->GetData();
+			static_cast<InstanceData*>(dest)[instanceCount].transform = inst.transform;
+			static_cast<InstanceData*>(dest)[instanceCount].colour = inst.colour;
+			static_cast<InstanceData*>(dest)[instanceCount].textureID = inst.textureID;
+
+			Defenestrate::RenderCommand::DrawInstanced(6, 1, 0, instanceCount);
+
+			instanceCount++;
+		}
+		});
+}
+
+void Game::EndFrame()
+{
+	Defenestrate::RenderCommand::EndFrame();
 }

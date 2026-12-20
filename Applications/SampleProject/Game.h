@@ -31,6 +31,10 @@ protected:
 
 	void CreateRenderer();
 
+	void StartFrame();
+	void ClearRender();
+	void DrawScene();
+	void EndFrame();
 private:
 	// Renderer Instance Data Buffer
 	Defenestrate::UniformBufferRef instanceDataBuffer;
