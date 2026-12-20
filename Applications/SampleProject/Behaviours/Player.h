@@ -32,8 +32,9 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-
+		body().SetUpdateRotation(false);
 		body().onEnterCollision.Subscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));
+
 		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
 	}
 
@@ -62,7 +63,39 @@ public:
 	// This function is called every frame, where dt is the time since the last frame
 	virtual void OnTick(const float& dt)
 	{
+		const auto dim = DFS_PLATFORM->GetDesktopSize();
+		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
+		auto lb = DFS_PLATFORM->DesktopToWorldCoords({ 0,0 }, cam().view, cam().projection);
 
+		ub.y *= -1.f;
+		lb.y *= -1.f;
+
+		prevV = body().GetVelocity();
+
+
+		auto& p = trans().LocalTranslation();
+
+		// wrap asteroid pos
+		if (p.x < lb.x)
+		{
+			p.x = -p.x - 5.f;
+			moved = true;
+		}
+		else if (p.x > ub.x)
+		{
+			p.x = -p.x + 5.f;
+			moved = true;
+		}
+		if (p.y < lb.y)
+		{
+			p.y = -p.y - 5.f;
+			moved = true;
+		}
+		else if (p.y > ub.y)
+		{
+			p.y = -p.y + 5.f;
+			moved = true;
+		}
 	}
 
 	// This function is called when a window is moved
@@ -76,6 +109,9 @@ public:
 	// This function is called every physics tick, where step is the fixed physics timestep
 	virtual void OnPhysicsTick(const float& step)
 	{
+		// update if velocity wrap last frame
+		if (moved) { body().SetVelocity(prevV); moved = false; }
+
 		float2 f = { 0.f, 0.f };
 
 		f += DFS_INPUT->IsDown(Defenestrate::Key::W) ? float2(0.f, 1.f) : float2(0.f, 0.f);
@@ -177,6 +213,9 @@ private:
 	int health = maxHealth;
 	float shootForce = 150.f;
 	float moveSpeed = 150.f;
+
+	bool moved = false;
+	float2 prevV;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;

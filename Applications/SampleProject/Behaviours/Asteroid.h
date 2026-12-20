@@ -41,6 +41,13 @@ public:
 		sprite().SetTransparent(true);
 
 		body().onEnterCollision.Subscribe(std::bind(&Asteroid::OnHit, this, std::placeholders::_1));
+		body().SetUpdateRotation(false);
+
+		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
+		}
 	}
 
 	// This function is called when play starts
@@ -53,7 +60,40 @@ public:
 	// This function is called every frame, where dt is the time since the last frame
 	virtual void OnTick(const float& dt)
 	{
+		if (!body) return;
+		const auto dim = DFS_PLATFORM->GetDesktopSize();
+		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
+		auto lb = DFS_PLATFORM->DesktopToWorldCoords({ 0,0 }, cam().view, cam().projection);
 
+		ub.y *= -1.f;
+		lb.y *= -1.f;
+
+		prevV = body().GetVelocity();
+
+
+		auto& p = trans().LocalTranslation();
+
+		// wrap asteroid pos
+		if (p.x < lb.x)
+		{
+			p.x = -p.x - 5.f;
+			moved = true;
+		}
+		else if (p.x > ub.x)
+		{
+			p.x = -p.x + 5.f;
+			moved = true;
+		}
+		if (p.y < lb.y)
+		{
+			p.y = -p.y - 5.f;
+			moved = true;
+		}
+		else if (p.y > ub.y)
+		{
+			p.y = -p.y + 5.f;
+			moved = true;
+		}
 	}
 
 	// This function is called when a window is moved
@@ -67,7 +107,8 @@ public:
 	// This function is called every physics tick, where step is the fixed physics timestep
 	virtual void OnPhysicsTick(const float& step)
 	{
-
+		if (!body) return;
+		if (moved) { body().SetVelocity(prevV); moved = false; }
 	}
 
 	// This function is called every frame before the scene is rendered
@@ -125,7 +166,6 @@ public:
 		spriteTrans().LocalScale() = float3(size * 3.f);
 		spriteTrans().LocalTranslation() = { size,-size,0.f };
 
-		body().AddImpulse(toPlayer);
 
 		body().AddColider({
 			.shape = Defenestrate::PhysCollider::CIRCLE,
@@ -136,6 +176,9 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
+		body().AddImpulse(toPlayer * 15.f);
+		prevV = body().GetVelocity();
+		moved = true;
 	}
 	
 	void OnDelete()
@@ -176,6 +219,8 @@ public:
 
 	int maxHealth = 9;
 	int health = maxHealth;
+	float2 prevV;
+	bool moved = false;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;
@@ -184,6 +229,8 @@ public:
 	Defenestrate::Entity child;
 	Behaviour<Transform> spriteTrans;
 	Behaviour<Rendered> sprite;
+
+	Behaviour<Camera> cam;
 
 	bool hit = false;
 

@@ -40,46 +40,29 @@ public:
 	virtual void OnTick(const float& dt)override
 	{
 		const auto dim = DFS_PLATFORM->GetDesktopSize();
+		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
+		auto lb = DFS_PLATFORM->DesktopToWorldCoords({0,0}, cam().view, cam().projection);
+
+		ub.y *= -1.f;
+		lb.y *= -1.f;
 
 		timeSinceLast -= dt;
 		if (timeSinceLast <= 0.f)
 		{
 			timeSinceLast = timeBetween;
 			Spawn({
-				rand() % dim.x,
-				rand() % dim.y,
+				lb.x + (rand() % (int)(ub.x-lb.x)),
+				lb.y + (rand() % (int)(ub.y-lb.y)),
 				0.f
 				});
 		}
 
-		
-		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
-		auto lb = DFS_PLATFORM->DesktopToWorldCoords({0,0}, cam().view, cam().projection);
 
-		for (auto a : asteroids)
-		{
-			auto& p = a().trans().LocalTranslation();
-			auto size = a().smallestSize * a().size;
+	}
 
-			// wrap asteroid pos
-			if (p.x < lb.x)
-			{
-				p.x = ub.x - 1.f;
-			} 
-			else if (p.x > ub.x)
-			{
-				p.x = lb.x + 1.f;
-			}
+	virtual void OnPhysicsTick(const float& step)
+	{
 
-			if (p.y < lb.y)
-			{
-				p.y = ub.y - 1.f;
-			}
-			else if (p.y > ub.y)
-			{
-				p.y = lb.y + 1.f;
-			}
-		}
 	}
 
 	// This function is called when this behavior is open in the inspector window, let the user edit values here
@@ -87,7 +70,7 @@ public:
 	{
 		if (ImGui::Button("Spawn new asteroid"))
 		{
-			Spawn({});
+			Spawn({0.f,0.f,0.f});
 		}
 
 		ImGui::InputFloat("Time between spawns", &timeBetween);
@@ -112,12 +95,10 @@ public:
 		t().LocalTranslation() = pos;
 		a().Configure(3, toPlayer);
 
-		asteroids.push_back(a);
 	}
 
 private:
 	Behaviour<Camera> cam;
-	std::vector<Behaviour<Asteroid>> asteroids;
 	float timeSinceLast = 0.f;
 	float timeBetween = 10.f;
 public: // serialiation

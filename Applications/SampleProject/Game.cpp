@@ -152,9 +152,23 @@ void Game::OnRender()
 		}
 		});
 
+	int swaps = 0;
 	for (auto& [handle, behaviour] : DFS_SCENE->GetBucket<WindowRep>())
 	{
+		swaps++;
 		Defenestrate::RenderCommand::CopySceneCutout(behaviour->GetSwap(), sceneTarget);
+		if (swaps > 6) // you can only write to 8 swapchains per command buffer. restart early
+		{
+			Defenestrate::RenderCommand::EndFrame();
+			Defenestrate::RenderCommand::BeginFrame();
+			pipelineState->Bind();
+
+			Defenestrate::RenderCommand::SetSceneTarget(sceneTarget);
+			Defenestrate::RenderCommand::Clear(float4(0.f, 0.f, 0.f, 1.f));
+
+			instanceDataBuffer->Bind();
+			frameDataBuffer->Bind();
+		}
 	}
 	Defenestrate::RenderCommand::EndFrame();
 }
