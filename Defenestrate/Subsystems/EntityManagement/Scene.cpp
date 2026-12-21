@@ -1,7 +1,6 @@
 #include "Scene.h"
 #include <algorithm>
 #include <Defenestrate/Core/Core.h>
-#include <thread>
 
 namespace Defenestrate
 {
@@ -117,13 +116,10 @@ namespace Defenestrate
 			// remove from entities list
 			entities.erase(entities.begin() + index);
 			*/
-			std::thread::id t = std::this_thread::get_id();
 			for (auto& [index,bucket] : tub)
 			{
-				DFS_TRACE("Remove %s from: %s ON ID: %i", GetName(entity).c_str(), index.name(), t._Get_underlying_id());
 				bucket->Remove(entity.id);
 			}
-			DFS_TRACE("Eraase %s ON ID: %i", GetName(entity).c_str(), t._Get_underlying_id());
 			entities.erase(entity);
 		}
 
