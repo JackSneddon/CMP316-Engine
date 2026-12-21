@@ -33,15 +33,14 @@ public:
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 		body().SetUpdateRotation(false);
-		body().onEnterCollision.Subscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));
-
-		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
-		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
 	}
 
 	// This function is called when play starts
 	virtual void OnStart() override
 	{
+		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
+		body().onEnterCollision.Subscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));    
+
 		// visual child
 		auto [e, b] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("PlayerVis");
 		child = e;
@@ -176,7 +175,11 @@ public:
 
 	void Shoot()
 	{
-	
+		spawnBullet = true;
+	}
+
+	void ConfigBullet()
+	{
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
 		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Tag, WindowRep>("Bullet");
 		auto [t, b, tag, w] = bvs;
@@ -196,7 +199,7 @@ public:
 			});
 		b().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 
-		t().LocalTranslation() = trans().LocalTranslationConst() + glm::normalize(float3(mp,0.f));
+		t().LocalTranslation() = trans().LocalTranslationConst() + glm::normalize(float3(mp, 0.f));
 		t().LocalScale() = float3(1.f, 1.f, 1.f);
 
 		w().SetWindowSize({ 25,25 });
@@ -212,11 +215,11 @@ public:
 			tc().LocalTranslation() = { 0.5f, -0.5f, 1.f };
 			tc().LocalScale() = { 0.5f,0.5f,1.f };
 
-			
+
 			r().SetColour({ 1.f,1.f,1.f,1.f });
 			r().SetTransform(tc);
 		}
-		
+
 
 
 		b().AddForce(glm::normalize(mp) * shootForce);
@@ -227,6 +230,7 @@ public:
 	{
 		if (!body) return;
 		body().onEnterCollision.Unsubscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));
+		DFS_INPUT->UnSubscribeFromKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
 	}
 
 private:
@@ -249,7 +253,7 @@ private:
 	Behaviour<Camera> cam;
 
 	bool hit = false;
-
+	bool spawnBullet = false;
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file
