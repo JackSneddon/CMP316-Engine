@@ -144,6 +144,13 @@ public:
 			{
 				health--;
 				DFS_SCENE->Destroy(other().Owner());
+
+				if (health <= 0)
+				{
+					DFS_SCENE->Destroy(entity);
+					return;
+				}
+
 				hit = true;
 			}
 		}

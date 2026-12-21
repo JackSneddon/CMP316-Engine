@@ -9,6 +9,7 @@
 #include "Behaviours/Asteroid.h"
 #include "Behaviours/Player.h"
 #include "Behaviours/AsteroidMan.h"
+#include "Behaviours/Bullet.h"
 
 
 class Game : public Defenestrate::App

@@ -50,6 +50,8 @@ public:
 		if (timeSinceLast <= 0.f)
 		{
 			timeSinceLast = timeBetween;
+			if (DFS_SCENE->GetBucket<Asteroid>().size() > 8) return;
+
 			Spawn({
 				lb.x + (rand() % (int)(ub.x-lb.x)),
 				lb.y + (rand() % (int)(ub.y-lb.y)),

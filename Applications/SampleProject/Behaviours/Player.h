@@ -1,6 +1,9 @@
 #pragma once
 #include <Defenestrate/Defenestrate.h>
 #include <Defenestrate/DefenestrateBehaviours.h>
+#include "Tag.h"
+#include "Rendered.h"
+#include "Bullet.h"
 
 class Player : public Defenestrate::BehaviorBase
 {
@@ -96,6 +99,12 @@ public:
 			p.y = -p.y + 0.1f;
 			moved = true;
 		}
+
+		if (spawnBullet)
+		{
+			spawnBullet = false;
+			ConfigBullet();
+		}
 	}
 
 	// This function is called when a window is moved
@@ -181,46 +190,12 @@ public:
 	void ConfigBullet()
 	{
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
-		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Tag, WindowRep>("Bullet");
-		auto [t, b, tag, w] = bvs;
+		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Bullet>("Bullet");
+		auto [t, b, bul] = bvs;
 
-		// bulet failed!
-		if (!t || !b || !tag || !w) return;
+		bul().cam = cam;
 
-		tag().tag = Tag::Bullet;
-
-		b().AddColider({
-			.shape = Defenestrate::PhysCollider::CIRCLE,
-			.dimensions = {
-				.radius = 1.f,
-			},
-			.offset = {},
-			.isTrigger = false
-			});
-		b().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-
-		t().LocalTranslation() = trans().LocalTranslationConst() + glm::normalize(float3(mp, 0.f));
-		t().LocalScale() = float3(1.f, 1.f, 1.f);
-
-		w().SetWindowSize({ 25,25 });
-		w().MakeWindow();
-		w().MovedByTransform();
-
-		// visual bullet child
-		{
-			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("BulletVisual");
-			auto [tc, r] = cbvs;
-
-			tc().SetParent(t);
-			tc().LocalTranslation() = { 0.5f, -0.5f, 1.f };
-			tc().LocalScale() = { 0.5f,0.5f,1.f };
-
-
-			r().SetColour({ 1.f,1.f,1.f,1.f });
-			r().SetTransform(tc);
-		}
-
-
+		t().LocalTranslation() = trans().LocalTranslationConst() + glm::normalize(float3(mp, 0.f) * 5.f);
 
 		b().AddForce(glm::normalize(mp) * shootForce);
 	}
