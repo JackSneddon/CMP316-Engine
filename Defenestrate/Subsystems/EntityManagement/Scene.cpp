@@ -30,7 +30,7 @@ namespace Defenestrate
 	
 	void Scene::OnTick(const float& dt)
 	{
-		static std::function<void(BehaviorBase*)> OnTickBehaviours = [dt](BehaviorBase* b) {b->OnTick(dt); };
+		static std::function<void(BehaviorBase*)> OnTickBehaviours = [](BehaviorBase* b) {b->OnTick(DFS_PLATFORM->GetDeltaTime()); };
 		for (auto& [typeindex, bucket] : tub)
 		{
 			bucket->ForEach(OnTickBehaviours);
@@ -48,7 +48,7 @@ namespace Defenestrate
 	
 	void Scene::OnPhysicsTick(const float& step)
 	{
-		static std::function<void(BehaviorBase*)> OnPhysicsTickBehaviours = [step](BehaviorBase* b) {b->OnPhysicsTick(step); };
+		static std::function<void(BehaviorBase*)> OnPhysicsTickBehaviours = [step](BehaviorBase* b) {b->OnPhysicsTick(DFS_PLATFORM->GetFixedTimestep()); };
 		for (auto& [typeindex, bucket] : tub)
 		{
 			bucket->ForEach(OnPhysicsTickBehaviours);

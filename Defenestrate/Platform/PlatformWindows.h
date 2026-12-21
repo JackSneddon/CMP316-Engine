@@ -17,6 +17,7 @@ namespace Defenestrate
 		virtual void SetOnWindowMoveCallback(std::function<void()> func) final;
 	public:
 		virtual float GetDeltaTime() final;
+		virtual void CalculateDeltaTime() final;
 		virtual float GetFixedTimestep() final;
 		virtual bool ShouldDoFixedStep() final;
 		virtual uint2 GetDesktopSize() final;

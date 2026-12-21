@@ -96,12 +96,21 @@ namespace Defenestrate
 
 	float PlatformWindows::GetDeltaTime()
 	{
+		return deltaTime;
+	}
+
+	void PlatformWindows::CalculateDeltaTime()
+	{
 		auto now = Clock::now();
 		deltaTime = std::chrono::duration<double>(now - previousTime).count();
 		previousTime = now;
 		timeAccumulator += deltaTime;
-		return deltaTime;
+
+		static double a = 0;
+		a += deltaTime;
+		DFS_WARN("DT: %f, ACC: %f", deltaTime, a);
 	}
+
 
 	float PlatformWindows::GetFixedTimestep()
 	{
