@@ -37,7 +37,7 @@ public: // scene funcs
 
 	void OnRender() override
 	{
-		if (!moveWindowOrByWindow || !cam) return;
+		if (!moveWindowOrByWindow || !cam || !transform) return;
 
 		auto coords = platform->WorldToDesktopCoords(transform().Translation(), cam().view, cam().projection);
 		platform->MoveWindowTo(window, coords);
@@ -46,7 +46,6 @@ public: // scene funcs
 	void OnExit() override
 	{
 		if (!swap) return;
-		DFS_DEBUG("DEL WIN");
 		platform->DeleteWindow(window);
 		swap.reset();
 	}

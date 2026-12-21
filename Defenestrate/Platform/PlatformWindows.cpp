@@ -7,6 +7,9 @@ namespace Defenestrate
 	struct PlatformWindows::Impl
 	{
 		std::map<WindowHandle, SDL_Window*> windowRegistry;
+
+		std::vector<std::pair<WindowHandle, int2>> winMoveRequests;
+		std::vector<std::pair<WindowHandle, int2>> winMoveToRequests;
 	};
 
 	PlatformWindows::PlatformWindows() = default;
@@ -61,6 +64,18 @@ namespace Defenestrate
 
 	void PlatformWindows::Update()
 	{
+		for (auto& r : impl->winMoveRequests)
+		{
+			MoveWindowInternal(r.first, r.second);
+		}
+
+		for (auto& r : impl->winMoveToRequests)
+		{
+			MoveWindowToInternal(r.first, r.second);
+		}
+
+		impl->winMoveRequests.clear();
+		impl->winMoveToRequests.clear();
 	}
 
 	void PlatformWindows::PollEvents()
@@ -148,36 +163,12 @@ namespace Defenestrate
 
 	void PlatformWindows::MoveWindow(const WindowHandle& handle, const int2& dir)
 	{
-		auto it = impl->windowRegistry.find(handle);
-		if (it == impl->windowRegistry.end()) return;
-		auto* win = (*it).second;
-
-		int2 p = {};
-		SDL_GetWindowPosition(win, &p.x, &p.y);
-		p += dir;
-
-		SDL_SetWindowPosition(win, p.x,p.y);
+		impl->winMoveRequests.push_back({ handle,dir });
 	}
 
 	void PlatformWindows::MoveWindowTo(const WindowHandle& handle, const int2& pos)
 	{
-		auto it = impl->windowRegistry.find(handle);
-		if (it == impl->windowRegistry.end()) return;
-		auto* win = (*it).second;
-		int2 out = {};
-
-		SDL_GetWindowPosition(win, &out.x, &out.y);
-		if (out == pos) return;
-
-		// move window
-		SDL_SetWindowPosition(win, pos.x, pos.y);
-
-		// fake a window move event
-		SDL_Event e;
-		e.type = SDL_EVENT_WINDOW_EXPOSED;
-		e.window.windowID = SDL_GetWindowID(win);
-		e.window.timestamp = SDL_GetTicksNS();
-		SDL_PushEvent(&e);
+		impl->winMoveToRequests.push_back({ handle,pos });
 	}
 
 	int2 PlatformWindows::GetWindowPos(const WindowHandle& handle)
@@ -240,5 +231,32 @@ namespace Defenestrate
 	void PlatformWindows::SubscribeToSytemEvents(std::function<void(void*)> func)
 	{
 		systemEventCallbacks.emplace_back(func);
+	}
+
+	void PlatformWindows::MoveWindowInternal(const WindowHandle& handle, const int2& dir)
+	{
+		auto it = impl->windowRegistry.find(handle);
+		if (it == impl->windowRegistry.end()) return;
+		auto* win = (*it).second;
+
+		int2 p = {};
+		SDL_GetWindowPosition(win, &p.x, &p.y);
+		p += dir;
+
+		SDL_SetWindowPosition(win, p.x, p.y);
+	}
+
+	void PlatformWindows::MoveWindowToInternal(const WindowHandle& handle, const int2& pos)
+	{
+		auto it = impl->windowRegistry.find(handle);
+		if (it == impl->windowRegistry.end()) return;
+		auto* win = (*it).second;
+		int2 out = {};
+
+		SDL_GetWindowPosition(win, &out.x, &out.y);
+		if (out == pos) return;
+
+		// move window
+		SDL_SetWindowPosition(win, pos.x, pos.y);
 	}
 }

@@ -78,8 +78,9 @@ namespace Defenestrate
 
 	void Core::MinimalFrame()
 	{
-		platform->Update();
-		//sceneManager->RunScheduledLists();
+		/*return;
+		platform->Update();*/
+		sceneManager->RunScheduledLists();
 
 		app->OnWindowMoved();
 		

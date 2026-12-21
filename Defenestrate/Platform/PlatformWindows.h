@@ -48,5 +48,9 @@ namespace Defenestrate
 		virtual float2 DesktopToWorldCoords(const float2& desktop, const matrix& view, const matrix& proj) final;
 	public:
 		virtual void SubscribeToSytemEvents(std::function<void(void*)> func) final;
+
+	private:
+		void MoveWindowInternal(const WindowHandle& handle, const int2& dir);
+		void MoveWindowToInternal(const WindowHandle& handle, const int2& pos);
 	};
 }
