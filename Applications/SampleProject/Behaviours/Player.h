@@ -56,7 +56,6 @@ public:
 		sprite().SetTexture(DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>("mudDauber"));
 
 		win().SetWindowSize({ 50,50 });
-		win().MakeWindow();
 		win().MovedByTransform();
 
 		spriteTrans().LocalScale() = { 3.f,3.f,1.f };
@@ -190,14 +189,19 @@ public:
 	void ConfigBullet()
 	{
 		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
-		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Bullet>("Bullet");
+		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Bullet>("Bullet" + std::to_string(rand()%1024));
 		auto [t, b, bul] = bvs;
+
+		// bullet died immediate
+		if (!bul || !t || !b) return;
 
 		bul().cam = cam;
 
-		t().LocalTranslation() = trans().LocalTranslationConst() + glm::normalize(float3(mp, 0.f) * 5.f);
+		float3 dir = glm::normalize(float3(mp, 0.f) - trans().LocalTranslationConst());
 
-		b().AddForce(glm::normalize(mp) * shootForce);
+		t().LocalTranslation() = trans().LocalTranslationConst() + dir * 3.f;
+
+		b().AddForce(float2(dir.x,dir.y) * shootForce);
 	}
 
 	// This function is called when the scene exits play

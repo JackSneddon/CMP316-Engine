@@ -3,6 +3,7 @@
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Tag.h"
 #include "Rendered.h"
+#include <thread>
 
 class Bullet : public Defenestrate::BehaviorBase
 {
@@ -33,14 +34,16 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-
-		w().SetWindowSize({ 25,25 });
-		w().MakeWindow();
-		w().MovedByTransform();
+		std::thread::id th = std::this_thread::get_id();
+		DFS_TRACE("WinSizeSet ON THREAD %i", th._Get_underlying_id());
+		win().SetWindowSize({ 25,25 });
+		DFS_TRACE("WinTransMethodSet ON THREAD %i", th._Get_underlying_id());
+		win().MovedByTransform();
+		DFS_TRACE("WinDone ON THREAD %i", th._Get_underlying_id());
 
 		// visual bullet child
 		{
-			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("BulletVisual");
+			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>(DFS_SCENE->GetName(entity) + "_VIS");
 			auto [tc, r] = cbvs;
 
 			child = ce;
@@ -70,7 +73,7 @@ public:
 		ub.y *= -1.f;
 		lb.y *= -1.f;
 
-		prevV = body().GetVelocity();
+		//prevV = body().GetVelocity();
 
 
 		auto& p = trans().LocalTranslation();
@@ -79,22 +82,18 @@ public:
 		if (p.x < lb.x)
 		{
 			p.x = -p.x - 0.1f;
-			moved = true;
 		}
 		else if (p.x > ub.x)
 		{
 			p.x = -p.x + 0.1f;
-			moved = true;
 		}
 		if (p.y < lb.y)
 		{
 			p.y = -p.y - 0.1f;
-			moved = true;
 		}
 		else if (p.y > ub.y)
 		{
 			p.y = -p.y + 0.1f;
-			moved = true;
 		}
 	}
 
@@ -106,25 +105,14 @@ public:
 
 	}
 
-	// This function is called every physics tick, where step is the fixed physics timestep
-	virtual void OnPhysicsTick(const float& step)
-	{
-		// update if velocity wrap last frame
-		if (moved) { body().SetVelocity(prevV); moved = false; }
-	}
-
 
 	// This function is called when the scene exits play
 	virtual void OnExit() override
 	{
-		if (!body) return;
 		DFS_SCENE->Destroy(child);
 	}
 
 public:
-
-	bool moved = false;
-	float2 prevV;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;

@@ -11,7 +11,6 @@ public:
 	Asteroid() = default;
 	virtual ~Asteroid()
 	{
-		OnDelete();
 		OnExit();
 	}
 	DEFAULT_COPY_MOVE(Asteroid);
@@ -60,7 +59,7 @@ public:
 	// This function is called every frame, where dt is the time since the last frame
 	virtual void OnTick(const float& dt)
 	{
-		if (!body) return;
+		if (!body||dead) return;
 		const auto dim = DFS_PLATFORM->GetDesktopSize();
 		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
 		auto lb = DFS_PLATFORM->DesktopToWorldCoords({ 0,0 }, cam().view, cam().projection);
@@ -107,14 +106,14 @@ public:
 	// This function is called every physics tick, where step is the fixed physics timestep
 	virtual void OnPhysicsTick(const float& step)
 	{
-		if (!body) return;
+		if (!body || dead) return;
 		if (moved) { body().SetVelocity(prevV); moved = false; }
 	}
 
 	// This function is called every frame before the scene is rendered
 	virtual void OnRender() override
 	{
-		if (!sprite) return;
+		if (!sprite || dead) return;
 		// flash when hit
 		if (hit)
 		{
@@ -137,6 +136,7 @@ public:
 
 	void OnHit(Behaviour<PhysicsBody> other)
 	{
+		if (dead) return;
 		Behaviour<Tag> t;
 		if (DFS_SCENE->TryGetBehaviour<Tag>(other().Owner(), t))
 		{
@@ -147,6 +147,8 @@ public:
 
 				if (health <= 0)
 				{
+					dead = true;
+					OnDelete();
 					DFS_SCENE->Destroy(entity);
 					return;
 				}
@@ -158,6 +160,8 @@ public:
 
 	void Configure(int s, float2 toPlayer)
 	{
+		if (dead) return;
+
 		size = s;
 
 		size = size - 1;
@@ -166,7 +170,6 @@ public:
 
 		win().MovedByTransform();
 		win().SetWindowSize(smallestSize * size);
-		win().MakeWindow();
 
 		trans().LocalTranslation() = trans().LocalTranslation();
 
@@ -177,7 +180,7 @@ public:
 		body().AddColider({
 			.shape = Defenestrate::PhysCollider::CIRCLE,
 			.dimensions = {
-				.radius = 1.5f * size,
+				.radius = 1.5f * (float)size
 			},
 			.offset = {},
 			.isTrigger = false
@@ -240,7 +243,7 @@ public:
 	Behaviour<Camera> cam;
 
 	bool hit = false;
-
+	bool dead = false;
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file

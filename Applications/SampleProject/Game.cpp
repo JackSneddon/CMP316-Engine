@@ -119,8 +119,6 @@ void Game::OnRender()
 	}
 	
 	EndFrame();
-
-	DFS_SCENE->RunScheduledLists();
 }
 
 void Game::OnDrawUI()
