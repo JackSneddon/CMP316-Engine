@@ -13,7 +13,7 @@ public:
 public:
 	virtual void OnLoad() override
 	{
-		timeSinceLast = timeBetween;
+		timeSinceLast = 0;
 
 		
 		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
@@ -26,7 +26,7 @@ public:
 
 	virtual void OnStart() override
 	{
-		timeSinceLast = timeBetween;
+		timeSinceLast = 0;
 
 
 		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())

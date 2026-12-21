@@ -167,7 +167,7 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-		body().AddImpulse(toPlayer * 150.f);
+		body().AddImpulse(glm::normalize(toPlayer) * 150.f);
 	}
 	
 	void OnDelete()

@@ -66,6 +66,7 @@ public:
 		if (deathTimer <= 0.f)
 		{
 			DFS_SCENE->Destroy(entity);
+			DFS_SCENE->Destroy(child);
 		}
 
 		const auto dim = DFS_PLATFORM->GetDesktopSize();
@@ -111,7 +112,7 @@ public:
 	// This function is called when the scene exits play
 	virtual void OnExit() override
 	{
-		DFS_SCENE->Destroy(child);
+		//DFS_SCENE->Destroy(child);
 	}
 
 public:
