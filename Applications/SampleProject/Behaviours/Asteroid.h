@@ -149,7 +149,6 @@ public:
 				{
 					dead = true;
 					OnDelete();
-					DFS_SCENE->Destroy(entity);
 					return;
 				}
 
@@ -168,8 +167,6 @@ public:
 		win().MovedByTransform();
 		win().SetWindowSize(smallestSize * size);
 
-		trans().LocalTranslation() = trans().LocalTranslation();
-
 		spriteTrans().LocalScale() = float3(size * 3.f);
 		spriteTrans().LocalTranslation() = { size,-size,0.f };
 
@@ -183,7 +180,7 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-		body().AddImpulse(toPlayer * 15.f);
+		body().AddImpulse(toPlayer * 150.f);
 		prevV = body().GetVelocity();
 		moved = true;
 	}
@@ -191,26 +188,22 @@ public:
 	void OnDelete()
 	{
 		if (size == 1) return;
-
-		// find player vector
-		float2 toPlayer;
-		for (auto [h, b] : DFS_SCENE->GetBucket<Player>())
-		{
-			auto p = DFS_SCENE->GetBehaviour<Transform>(b->Owner())().LocalTranslation();
-			toPlayer = {
-				p.x - trans().LocalTranslationConst().x,
-				p.y - trans().LocalTranslationConst().y,
-			};
-			break;
-		}
 		
 		for (int i = 0; i < size; i++)
 		{
 			auto [e, b] = DFS_SCENE->SpawnEntityLoad<Asteroid>("Asteroid");
 			auto [a] = b;
-			a().Configure(size - 1, toPlayer);
+
+			float2 ranDir = {
+				rand() % 100,
+				rand()% 100
+			};
+			a().trans().LocalTranslation() = trans().LocalTranslation();
+			a().Configure(size - 1, glm::normalize(ranDir));
 		}
 
+		DFS_SCENE->Destroy(child);
+		DFS_SCENE->Destroy(entity);
 	}
 
 	void OnExit() override
