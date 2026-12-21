@@ -34,6 +34,7 @@ public:
 
 	void OnPhysicsTick(const float& step) override
 	{
+		if (!transform) return;
 		const auto m = transform().Matrix();
 
 		if (lastTransform != m) // if transform moved externally, move body to that position

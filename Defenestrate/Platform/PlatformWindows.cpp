@@ -14,9 +14,12 @@ namespace Defenestrate
 
 	static bool SDLCALL LiveRedrawWatch(void* userdata, SDL_Event* event)
 	{
-		if (event->type == SDL_EVENT_WINDOW_EXPOSED)
+		static bool alreadyInProgress = false;
+		if (event->type == SDL_EVENT_WINDOW_EXPOSED && !alreadyInProgress)
 		{
+			alreadyInProgress = true;
 			(*((std::function<void()>*)userdata))();
+			alreadyInProgress = false;
 		}
 
 		return true;
