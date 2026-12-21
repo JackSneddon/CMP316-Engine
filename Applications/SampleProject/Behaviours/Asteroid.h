@@ -67,8 +67,6 @@ public:
 		ub.y *= -1.f;
 		lb.y *= -1.f;
 
-		prevV = body().GetVelocity();
-
 
 		auto& p = trans().LocalTranslation();
 
@@ -76,22 +74,18 @@ public:
 		if (p.x < lb.x)
 		{
 			p.x = -p.x - 0.1f;
-			moved = true;
 		}
 		else if (p.x > ub.x)
 		{
 			p.x = -p.x + 0.1f;
-			moved = true;
 		}
 		if (p.y < lb.y)
 		{
 			p.y = -p.y - 0.1f;
-			moved = true;
 		}
 		else if (p.y > ub.y)
 		{
 			p.y = -p.y + 0.1f;
-			moved = true;
 		}
 	}
 
@@ -101,13 +95,6 @@ public:
 	virtual void OnWindowMoved()
 	{
 
-	}
-
-	// This function is called every physics tick, where step is the fixed physics timestep
-	virtual void OnPhysicsTick(const float& step)
-	{
-		if (!body || dead) return;
-		if (moved) { body().SetVelocity(prevV); moved = false; }
 	}
 
 	// This function is called every frame before the scene is rendered
@@ -181,8 +168,6 @@ public:
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
 		body().AddImpulse(toPlayer * 150.f);
-		prevV = body().GetVelocity();
-		moved = true;
 	}
 	
 	void OnDelete()
@@ -198,7 +183,7 @@ public:
 				rand() % 100,
 				rand()% 100
 			};
-			a().trans().LocalTranslation() = trans().LocalTranslation();
+			a().trans().LocalTranslation() = trans().LocalTranslationConst();
 			a().Configure(size - 1, glm::normalize(ranDir));
 		}
 
@@ -219,8 +204,6 @@ public:
 
 	int maxHealth = 9;
 	int health = maxHealth;
-	float2 prevV;
-	bool moved = false;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;
