@@ -46,6 +46,7 @@ public: // scene funcs
 	void OnExit() override
 	{
 		if (!swap) return;
+		DFS_DEBUG("DEL WIN");
 		platform->DeleteWindow(window);
 		swap.reset();
 	}

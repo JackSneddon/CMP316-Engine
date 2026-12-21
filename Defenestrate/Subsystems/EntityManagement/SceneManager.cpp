@@ -26,6 +26,7 @@ namespace Defenestrate
 
 	void SceneManager::RunScheduledLists()
 	{
+		DFS_SCENE->RunScheduledLists();
 		if (sceneToLoad != "")
 		{
 			scene.OnExit();

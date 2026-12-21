@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <Defenestrate/Core/Core.h>
 
-
 namespace Defenestrate
 {
 	Scene::Scene()

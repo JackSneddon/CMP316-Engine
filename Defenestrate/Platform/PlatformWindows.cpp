@@ -121,6 +121,11 @@ namespace Defenestrate
 		DFS_ASSERT(win) // if the window doesn't get made then break
 
 		WindowHandle handle = static_cast<WindowHandle>(hasher(desc.title));
+		// avoid hash collisions
+		while (impl->windowRegistry.contains(handle))
+		{
+			handle++;
+		}
 		impl->windowRegistry[handle] = win;
 		return handle;
 	}
@@ -128,7 +133,11 @@ namespace Defenestrate
 	void PlatformWindows::DeleteWindow(const WindowHandle& handle)
 	{
 		auto it = impl->windowRegistry.find(handle);
-		if (it == impl->windowRegistry.end()) return;
+		if (it == impl->windowRegistry.end())
+		{
+			DFS_ERROR("Tried to delete a window that wasn't in the registry.");
+			return;
+		}
 
 		SDL_DestroyWindow((*it).second);
 		impl->windowRegistry.erase(handle);

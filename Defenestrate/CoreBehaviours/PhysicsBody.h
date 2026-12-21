@@ -41,8 +41,6 @@ public:
 			const auto t = transform().Translation();
 			body->SetSimPosition({ t.x,t.y }, false);
 			body->SetSimRotation(transform().LocalEulerZ(), false);
-			body->SetVelocity({});
-			body->SetAngularVelocity(0.f);
 	
 		}
 		else
