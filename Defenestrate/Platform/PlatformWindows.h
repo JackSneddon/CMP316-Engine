@@ -53,5 +53,6 @@ namespace Defenestrate
 	private:
 		void MoveWindowInternal(const WindowHandle& handle, const int2& dir);
 		void MoveWindowToInternal(const WindowHandle& handle, const int2& pos);
+		void DeleteWindowInternal(const WindowHandle& handle);
 	};
 }
