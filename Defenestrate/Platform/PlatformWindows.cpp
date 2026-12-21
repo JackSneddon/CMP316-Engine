@@ -108,7 +108,7 @@ namespace Defenestrate
 
 		static double a = 0;
 		a += deltaTime;
-		DFS_WARN("DT: %f, ACC: %f", deltaTime, a);
+		//DFS_WARN("DT: %f, ACC: %f", deltaTime, a);
 	}
 
 
