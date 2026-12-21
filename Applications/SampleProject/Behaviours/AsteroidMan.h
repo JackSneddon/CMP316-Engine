@@ -46,6 +46,9 @@ public:
 		ub.y *= -1.f;
 		lb.y *= -1.f;
 
+		DFS_TRACE("DT: %f, ACC: %f", dt, timeSinceLast);
+
+
 		timeSinceLast -= dt;
 		if (timeSinceLast <= 0.f)
 		{
