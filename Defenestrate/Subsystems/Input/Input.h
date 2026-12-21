@@ -182,7 +182,7 @@ namespace Defenestrate
 		std::bitset<KeyCombo::Size> down;
 		std::bitset<KeyCombo::Size> pressed;
 
-		float2 mousePos;
+		mutable float2 mousePos;
 		float2 mouseDelta;
 		uint16_t mouseButtons;
 		int scroll;

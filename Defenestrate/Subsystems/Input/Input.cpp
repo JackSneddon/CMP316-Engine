@@ -40,22 +40,22 @@ namespace Defenestrate
 
 			if (ke.type == SDL_EVENT_KEY_UP)  // key up
 			{
-				down.reset(i);
-				pressed.reset(i);
+				down[i] = false;
+				pressed[i] = false;
 
 				keyupEvents[k]();
 			}
 			else if (ke.repeat) // key down
 			{ 
-				down.set(i); // key is down
-				pressed.reset(i); // unset pressed, its now being held
+				down[i] = true; // key is down
+				pressed[i] = false; // unset pressed, its now being held
 
 				keydownEvents[k]();
 			}
-			else // key pressed
+			else if (!pressed[i] && !down[i]) // key pressed
 			{
-				pressed.set(i); // key is pressed
-				down.set(i); // key is down
+				pressed[i] = true; // key is pressed
+				down[i] = true; // key is down
 
 				keypressEvents[k]();
 				keydownEvents[k]();
@@ -137,6 +137,7 @@ namespace Defenestrate
 	}
 	float2 Input::MousePos() const
 	{
+		SDL_GetGlobalMouseState(&mousePos.x, &mousePos.y);
 		return mousePos;
 	}
 	int Input::Scroll() const
@@ -149,13 +150,13 @@ namespace Defenestrate
 		{
 		case Defenestrate::KeyState::UP:
 			keyupEvents[key] += callback;
-			break;
+			return;
 		case Defenestrate::KeyState::DOWN:
 			keydownEvents[key] += callback;
-			break;
+			return;
 		case Defenestrate::KeyState::PRESSED:
 			keypressEvents[key] += callback;
-			break;
+			return;
 		}
 	}
 	void Input::UnSubscribeFromKeypress(Key key, std::function<void()> callback, KeyState state)
@@ -164,13 +165,13 @@ namespace Defenestrate
 		{
 		case Defenestrate::KeyState::UP:
 			keyupEvents[key] -= callback;
-			break;
+			return;
 		case Defenestrate::KeyState::DOWN:
 			keydownEvents[key] -= callback;
-			break;
+			return;
 		case Defenestrate::KeyState::PRESSED:
 			keypressEvents[key] -= callback;
-			break;
+			return;
 		}
 	}
 }
