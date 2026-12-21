@@ -105,7 +105,7 @@ public:
 private:
 	Behaviour<Camera> cam;
 	float timeSinceLast = 0.f;
-	float timeBetween = 10.f;
+	float timeBetween = 15.f;
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file

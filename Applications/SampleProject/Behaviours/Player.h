@@ -3,7 +3,7 @@
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Tag.h"
 #include "Rendered.h"
-#include "Bullet.h"
+#include <Defenestrate/Application/App.h>
 
 class Player : public Defenestrate::BehaviorBase
 {
@@ -41,7 +41,6 @@ public:
 	// This function is called when play starts
 	virtual void OnStart() override
 	{
-		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
 		body().onEnterCollision.Subscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));    
 
 		// visual child
@@ -72,8 +71,6 @@ public:
 		ub.y *= -1.f;
 		lb.y *= -1.f;
 
-		prevV = body().GetVelocity();
-
 
 		auto& p = trans().LocalTranslation();
 
@@ -81,29 +78,24 @@ public:
 		if (p.x < lb.x)
 		{
 			p.x = -p.x - 0.1f;
-			moved = true;
+			
 		}
 		else if (p.x > ub.x)
 		{
 			p.x = -p.x + 0.1f;
-			moved = true;
+			
 		}
 		if (p.y < lb.y)
 		{
 			p.y = -p.y - 0.1f;
-			moved = true;
+			
 		}
 		else if (p.y > ub.y)
 		{
 			p.y = -p.y + 0.1f;
-			moved = true;
+			
 		}
 
-		if (spawnBullet)
-		{
-			spawnBullet = false;
-			ConfigBullet();
-		}
 	}
 
 	// This function is called when a window is moved
@@ -117,9 +109,7 @@ public:
 	// This function is called every physics tick, where step is the fixed physics timestep
 	virtual void OnPhysicsTick(const float& step)
 	{
-		// update if velocity wrap last frame
-		if (moved) { body().SetVelocity(prevV); moved = false; }
-
+		if (health <= 0) return;
 		float2 f = { 0.f, 0.f };
 
 		f += DFS_INPUT->IsDown(Defenestrate::Key::W) ? float2(0.f, 1.f) : float2(0.f, 0.f);
@@ -137,7 +127,7 @@ public:
 		if (!sprite) return;
 
 		// flash when hit
-		if (hit)
+		if (hit || health<= 0)
 		{
 			hit = false;
 
@@ -152,9 +142,35 @@ public:
 	// This function is called every frame, put Dear ImGUI draw calls here
 	virtual void OnDrawUI()
 	{
-		ImGui::Begin("Player Stats");
-		ImGui::Text("Health: %i / %i", health, maxHealth);
-		ImGui::End();
+		if (health <= 0)
+		{
+			ImGui::SetNextWindowSize(ImVec2(360, 200), ImGuiCond_FirstUseEver);
+
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.f,0.f,0.f,1.f));
+			ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.0f, 0.f, 0.0f, 1.0f));
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f);
+
+			ImGui::Begin("GAME OVER");
+
+			ImGui::SetWindowFontScale(3.f);
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.1f, 0.7f, 1.0f));
+
+			ImGui::Text("YOU DIED");
+
+			ImGui::PopStyleColor();
+			ImGui::SetWindowFontScale(1.0f);
+
+			if (ImGui::Button("Close Game"))
+			{
+				Defenestrate::App::StopApp();
+			}
+
+			ImGui::End();
+
+			ImGui::PopStyleVar(2);
+			ImGui::PopStyleColor(2);
+		}
 	}
 
 	// This function is called when this behavior is open in the inspector window, let the user edit values here
@@ -174,34 +190,11 @@ public:
 			if (t().tag == Tag::Asteroid)
 			{
 				health--;
-				auto p = trans().LocalTranslationConst() - DFS_SCENE->GetBehaviour<Transform>(other().Owner())().LocalTranslationConst();
+				auto p = glm::normalize(trans().LocalTranslationConst() - DFS_SCENE->GetBehaviour<Transform>(other().Owner())().LocalTranslationConst()) * 150.f;
 				body().AddImpulse({ p.x,p.y });
 				hit = true;
 			}
 		}
-	}
-
-	void Shoot()
-	{
-		spawnBullet = true;
-	}
-
-	void ConfigBullet()
-	{
-		float2 mp = DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection);
-		auto [e, bvs] = DFS_SCENE->SpawnEntityLoad<Transform, PhysicsBody, Bullet>("Bullet" + std::to_string(rand()%1024));
-		auto [t, b, bul] = bvs;
-
-		// bullet died immediate
-		if (!bul || !t || !b) return;
-
-		bul().cam = cam;
-
-		float3 dir = glm::normalize(float3(mp, 0.f) - trans().LocalTranslationConst());
-
-		t().LocalTranslation() = trans().LocalTranslationConst() + dir * 3.f;
-
-		b().AddForce(float2(dir.x,dir.y) * shootForce);
 	}
 
 	// This function is called when the scene exits play
@@ -209,17 +202,16 @@ public:
 	{
 		if (!body) return;
 		body().onEnterCollision.Unsubscribe(std::bind(&Player::OnHit, this, std::placeholders::_1));
-		DFS_INPUT->UnSubscribeFromKeypress(Defenestrate::Key::SPACE, std::bind(&Player::Shoot, this));
 	}
 
+public:
+	inline static int maxHealth = 15;
+	inline static int health = maxHealth;
 private:
-	int maxHealth = 15;
-	int health = maxHealth;
 	float shootForce = 150.f;
 	float moveSpeed = 150.f;
 
-	bool moved = false;
-	float2 prevV;
+	float survived = 0.f;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;
@@ -232,7 +224,7 @@ private:
 	Behaviour<Camera> cam;
 
 	bool hit = false;
-	bool spawnBullet = false;
+
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file

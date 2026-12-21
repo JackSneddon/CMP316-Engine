@@ -26,40 +26,25 @@ public:
 		body = p;
 
 		tag().tag = Tag::Asteroid;
-
-		// visual child
-		auto [e, b] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("AsteroidVis");
-		child = e;
-		auto [ct, cr] = b;
-		sprite = cr;
-		spriteTrans = ct;
-
-		// set visuals
-		ct().SetParent(trans);
-		sprite().SetTexture(DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>("Asteroid"));
-		sprite().SetTransparent(true);
-
-		body().onEnterCollision.Subscribe(std::bind(&Asteroid::OnHit, this, std::placeholders::_1));
-		body().SetUpdateRotation(false);
-
-		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
-		{
-			cam = h;
-			break;
-		}
 	}
 
 	// This function is called when play starts
 	virtual void OnStart() override
 	{
 		health = maxHealth;
-
+		float angle = glm::radians((float)(rand() % 360));
+		float2 ranDir = {
+			sin(angle),
+			cos(angle)
+		};
+		Configure(3, ranDir * 150.f);
+		body().onEnterCollision.Subscribe(std::bind(&Asteroid::OnHit, this, std::placeholders::_1));
 	}
 
 	// This function is called every frame, where dt is the time since the last frame
 	virtual void OnTick(const float& dt)
 	{
-		if (!body||dead) return;
+		if (!body) return;
 		const auto dim = DFS_PLATFORM->GetDesktopSize();
 		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
 		auto lb = DFS_PLATFORM->DesktopToWorldCoords({ 0,0 }, cam().view, cam().projection);
@@ -87,6 +72,19 @@ public:
 		{
 			p.y = -p.y + 0.1f;
 		}
+
+		timeUntillBoost -= dt;
+		if (timeUntillBoost <= 0.f)
+		{
+			timeUntillBoost = (rand() % 25) + 5.f;
+			float angle = glm::radians((float)(rand() % 360));
+			float2 ranDir = {
+				sin(angle),
+				cos(angle)
+			};
+
+			body().AddImpulse(glm::normalize(ranDir) * 1500.f);
+		}
 	}
 
 	// This function is called when a window is moved
@@ -100,7 +98,7 @@ public:
 	// This function is called every frame before the scene is rendered
 	virtual void OnRender() override
 	{
-		if (!sprite || dead) return;
+		if (!sprite) return;
 		// flash when hit
 		if (hit)
 		{
@@ -123,18 +121,16 @@ public:
 
 	void OnHit(Behaviour<PhysicsBody> other)
 	{
-		if (dead) return;
 		Behaviour<Tag> t;
 		if (DFS_SCENE->TryGetBehaviour<Tag>(other().Owner(), t))
 		{
 			if(t().tag == Tag::Bullet)
 			{
 				health--;
-				DFS_SCENE->Destroy(other().Owner());
 
 				if (health <= 0)
 				{
-					dead = true;
+					
 					OnDelete();
 					return;
 				}
@@ -154,41 +150,82 @@ public:
 		win().MovedByTransform();
 		win().SetWindowSize(smallestSize * size);
 
-		spriteTrans().LocalScale() = float3(size * 3.f);
-		spriteTrans().LocalTranslation() = { size,-size,0.f };
 
 
 		body().AddColider({
 			.shape = Defenestrate::PhysCollider::CIRCLE,
 			.dimensions = {
-				.radius = 1.5f * (float)size
+				.radius = (float)size,
 			},
-			.offset = {},
+			.offset = {size, -size},
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-		body().AddImpulse(glm::normalize(toPlayer) * 150.f);
+		body().AddImpulse(glm::normalize(toPlayer) * 1500.f);
+		body().SetLinearDamping(1.f);
+
+		// visual child
+		auto [e, b] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>("AsteroidVis");
+		child = e;
+		auto [ct, cr] = b;
+		sprite = cr;
+		spriteTrans = ct;
+
+		// set visuals
+		spriteTrans().SetParent(trans);
+		sprite().SetTexture(DFS_RESOURCE_MAN->HandleOf<Defenestrate::Texture>("Asteroid"));
+		sprite().SetTransparent(true);
+		spriteTrans().LocalScale() = float3(size * 2.f);
+		spriteTrans().LocalTranslation() = { size,-size,0.f };
+
+		body().SetUpdateRotation(false);
+
+		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
+		{
+			cam = h;
+			break;
+		}
 	}
 	
 	void OnDelete()
 	{
 		if (size == 1) return;
 		
+		// spawn children
+		srand(time(0));
 		for (int i = 0; i < size; i++)
 		{
 			auto [e, b] = DFS_SCENE->SpawnEntityLoad<Asteroid>("Asteroid");
 			auto [a] = b;
 
+			float angle = glm::radians((float)(rand() % 360));
 			float2 ranDir = {
-				rand() % 100,
-				rand()% 100
+				sin(angle),
+				cos(angle)
 			};
 			a().trans().LocalTranslation() = trans().LocalTranslationConst();
 			a().Configure(size - 1, glm::normalize(ranDir));
 		}
 
-		DFS_SCENE->Destroy(child);
-		DFS_SCENE->Destroy(entity);
+		// move
+		const auto dim = DFS_PLATFORM->GetDesktopSize();
+		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
+		auto lb = DFS_PLATFORM->DesktopToWorldCoords({ 0,0 }, cam().view, cam().projection);
+
+		trans().LocalTranslation() = {
+				lb.x + (rand() % (int)(ub.x - lb.x)),
+				lb.y + (rand() % (int)(ub.y - lb.y)),
+				0.f
+		};
+
+		float angle = glm::radians((float)(rand() % 360));
+		float2 ranDir = {
+			sin(angle),
+			cos(angle)
+		};
+
+		body().AddImpulse(glm::normalize(ranDir) * 150.f);
+		health = size * 3.f;
 	}
 
 	void OnExit() override
@@ -204,6 +241,7 @@ public:
 
 	int maxHealth = 9;
 	int health = maxHealth;
+	float timeUntillBoost = 0.f;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;
@@ -216,7 +254,6 @@ public:
 	Behaviour<Camera> cam;
 
 	bool hit = false;
-	bool dead = false;
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file

@@ -3,6 +3,7 @@
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Tag.h"
 #include "Rendered.h"
+#include "Player.h"
 
 class Bullet : public Defenestrate::BehaviorBase
 {
@@ -24,6 +25,11 @@ public:
 		body = bd;
 		tag().tag = Tag::Bullet;
 
+
+	}
+
+	virtual void OnStart() override
+	{
 		body().AddColider({
 			.shape = Defenestrate::PhysCollider::CIRCLE,
 			.dimensions = {
@@ -33,27 +39,37 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
+		body().SetLinearDamping(2.5f);
 
 		win().SetWindowSize({ 25,25 });
 		win().MovedByTransform();
 
+
 		// visual bullet child
+		auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>(DFS_SCENE->GetName(entity) + "_VIS");
+		auto [tc, r] = cbvs;
+
+		child = ce;
+		spriteTrans = tc;
+		sprite = r;
+
+
+		spriteTrans().SetParent(trans);
+		spriteTrans().LocalTranslation() = { 0.5f, -0.5f, 1.f };
+		spriteTrans().LocalScale() = { 0.5f,0.5f,1.f };
+
+
+		sprite().SetColour({ 1.f,1.f,1.f,1.f });
+		sprite().SetTransform(spriteTrans);
+		sprite().SetTexture(DFS_RESOURCE_MAN->Load<Defenestrate::Texture>("bullet", "Textures/Bullet.png"));
+
+		body().onEnterCollision.Subscribe(std::bind(&Bullet::OnHit, this, std::placeholders::_1));
+		DFS_INPUT->SubscribeToKeypress(Defenestrate::Key::SPACE, std::bind(&Bullet::Shoot, this));
+
+		for (auto [h, b] : DFS_SCENE->GetBucket<Camera>())
 		{
-			auto [ce, cbvs] = DFS_SCENE->SpawnEntityLoad<Transform, Rendered>(DFS_SCENE->GetName(entity) + "_VIS");
-			auto [tc, r] = cbvs;
-
-			child = ce;
-			spriteTrans = tc;
-			sprite = r;
-
-
-			spriteTrans().SetParent(trans);
-			spriteTrans().LocalTranslation() = { 0.5f, -0.5f, 1.f };
-			spriteTrans().LocalScale() = { 0.5f,0.5f,1.f };
-
-
-			sprite().SetColour({ 1.f,1.f,1.f,1.f });
-			sprite().SetTransform(spriteTrans);
+			cam = h;
+			break;
 		}
 	}
 
@@ -61,13 +77,6 @@ public:
 	virtual void OnTick(const float& dt)
 	{
 		if (!body || !cam) return;
-
-		deathTimer -= dt;
-		if (deathTimer <= 0.f)
-		{
-			DFS_SCENE->Destroy(entity);
-			DFS_SCENE->Destroy(child);
-		}
 
 		const auto dim = DFS_PLATFORM->GetDesktopSize();
 		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
@@ -100,22 +109,109 @@ public:
 		}
 	}
 
-	// This function is called when a window is moved
-	// this is called from a seperate thread to the main one
-	// when this function is called, the main loop is not executing
-	virtual void OnWindowMoved()
+	void Shoot()
 	{
+		float3 target = glm::normalize(float3(DFS_PLATFORM->DesktopToWorldCoords(DFS_INPUT->MousePos(), cam().view, cam().projection), 0.f) - trans().LocalTranslationConst());
+		body().AddForce(float2(target.x, target.y) * 8000.f);
+	}
 
+	void OnHit(Behaviour<PhysicsBody> other)
+	{
+		Behaviour<Tag> t;
+		if (DFS_SCENE->TryGetBehaviour<Tag>(other().Owner(), t))
+		{
+			if (t().tag == Tag::Asteroid)
+			{
+				score++;
+			}
+		}
+	}
+
+	virtual void OnDrawUI() override
+	{
+		ImGui::SetNextWindowSize(ImVec2(360, 200), ImGuiCond_FirstUseEver);
+
+		ImGui::PushStyleColor(ImGuiCol_WindowBg,ImVec4(0.025f, 0.02f, 0.09f, 1.0f));
+
+		ImGui::PushStyleColor(ImGuiCol_Border,ImVec4(0.0f, 0.9f, 1.0f, 1.0f));
+
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f);
+
+		ImGui::Begin("SCORE");
+
+		ImDrawList* draw = ImGui::GetWindowDrawList();
+
+		ImVec2 pos = ImGui::GetWindowPos();
+		ImVec2 size = ImGui::GetWindowSize();
+
+		
+		ImGui::SetCursorPosY(20);
+
+		ImGui::SetWindowFontScale(1.2f);
+		ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(1.0f, 0.1f, 0.7f, 1.0f));
+
+		ImGui::SetCursorPosX(85);
+		ImGui::Text("ASTEROIDS HIT");
+
+		ImGui::PopStyleColor();
+		ImGui::SetWindowFontScale(1.0f);
+
+		ImGui::Spacing();
+
+		draw->AddLine(
+			ImVec2(pos.x + 20, pos.y + 75),
+			ImVec2(pos.x + size.x - 20, pos.y + 75),
+			IM_COL32(0, 230, 255, 255), 2.0f
+		);
+
+		char buffer[32];
+		snprintf(buffer, sizeof(buffer), "%08d", score);
+
+		ImVec2 textSize = ImGui::CalcTextSize(buffer);
+		float scale = 2.0f;
+
+		ImGui::SetCursorPosY(95);
+		ImGui::SetCursorPosX((size.x - textSize.x * scale) * 0.5f);
+
+		ImGui::SetWindowFontScale(scale);
+
+		ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0.0f, 0.95f, 1.0f, 1.0f));
+
+		ImGui::Text("%s", buffer);
+
+		ImGui::PopStyleColor();
+		ImGui::SetWindowFontScale(1.0f);
+
+		ImGui::SetCursorPosY(160);
+		ImGui::SetCursorPosX(110);
+
+		ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(1.0f, 0.2f, 0.65f, 1.0f));
+
+		ImGui::Text("HEALTH: %i", Player::health);
+
+
+		ImGui::PopStyleColor();
+
+
+		ImGui::End();
+
+		ImGui::PopStyleVar(2);
+		ImGui::PopStyleColor(2);
 	}
 
 
 	// This function is called when the scene exits play
 	virtual void OnExit() override
 	{
-		//DFS_SCENE->Destroy(child);
+		body().onEnterCollision.Unsubscribe(std::bind(&Bullet::OnHit, this, std::placeholders::_1));
+		DFS_INPUT->UnSubscribeFromKeypress(Defenestrate::Key::SPACE, std::bind(&Bullet::Shoot, this));
+
 	}
 
 public:
+
+	int score = 0;
 
 	Behaviour<Transform> trans;
 	Behaviour<WindowRep> win;
@@ -128,8 +224,6 @@ public:
 	Behaviour<Camera> cam;
 
 	bool hit = false;
-	bool spawnBullet = false;
-	float deathTimer = 5.f;
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file
