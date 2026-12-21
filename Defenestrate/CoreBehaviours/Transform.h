@@ -61,7 +61,10 @@ public:
 	matrix Matrix() const
 	{
 		MakeMatrix();
-		if (parent) return parent().Matrix() * transform;
+		if (parent)
+		{
+			return parent().Matrix() * transform;
+		}
 		return transform;
 	}
 
@@ -122,6 +125,7 @@ public:
 
 	void SetParentKeep(Behaviour<Transform> p) 
 	{
+		EnsureParentNotSelf();
 		// consolidate previous transform
 		if (parent)
 		{
@@ -129,7 +133,8 @@ public:
 			glm::decompose(Matrix(), scale, rotation, translation, skew, persp);
 		}
 
-		parent = p.owner == entity.id ? parent : p; 
+		parent = p;
+		EnsureParentNotSelf();
 
 		// maintain previous transform
 		if (parent)
@@ -142,10 +147,22 @@ public:
 	}
 	void SetParent(Behaviour<Transform> p)
 	{
-		parent = p.owner == entity.id ? parent : p;
+		parent = p;
+		EnsureParentNotSelf();
 		SetDirty();
 	}
 	Behaviour<Transform> GetParent() { return parent; }
+
+	void EnsureParentNotSelf() const
+	{
+		if (parent.owner == entity.id)
+		{
+			DFS_ERROR("An entity was parented to itself, something went wrong! This has been reversed.");
+			parent.bucket = nullptr;
+			parent.owner = 1010101010;
+			parent.n = 444444444444444444;
+		}
+	}
 private:
 	void MakeMatrix() const
 	{

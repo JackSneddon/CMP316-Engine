@@ -37,7 +37,7 @@ namespace Defenestrate
 		};
 		inline void Destroy() { if (bucket) bucket->Remove(*this); }
 		
-		explicit operator bool() const { return bucket ? bucket->Has(*this) : false; };
+		explicit operator bool() const { return bucket ? bucket->Has(owner) : false; };
 	};
 
 	/// <summary>
