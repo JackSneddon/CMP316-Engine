@@ -76,22 +76,22 @@ public:
 		// wrap asteroid pos
 		if (p.x < lb.x)
 		{
-			p.x = -p.x - 5.f;
+			p.x = -p.x - 0.1f;
 			moved = true;
 		}
 		else if (p.x > ub.x)
 		{
-			p.x = -p.x + 5.f;
+			p.x = -p.x + 0.1f;
 			moved = true;
 		}
 		if (p.y < lb.y)
 		{
-			p.y = -p.y - 5.f;
+			p.y = -p.y - 0.1f;
 			moved = true;
 		}
 		else if (p.y > ub.y)
 		{
-			p.y = -p.y + 5.f;
+			p.y = -p.y + 0.1f;
 			moved = true;
 		}
 	}
