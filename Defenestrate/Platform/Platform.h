@@ -63,6 +63,11 @@ namespace Defenestrate
 		/// <returns>Change in time since function was last called</returns>
 		virtual float GetDeltaTime() = 0;
 		/// <summary>
+		/// Calculates delta time.
+		/// </summary>
+		/// <returns></returns>
+		virtual void CalculateDeltaTime() = 0;
+		/// <summary>
 		/// Used for updating functions at a fixed timestep.
 		/// </summary>
 		/// <returns>Fixed timestep defined in EngineConfig</returns>

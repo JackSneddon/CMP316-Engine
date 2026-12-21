@@ -60,6 +60,7 @@ namespace Defenestrate
 	{
 		platform->PollEvents();
 		platform->Update();
+		platform->CalculateDeltaTime();
 		sceneManager->RunScheduledLists();
 
 		app->OnTick(platform->GetDeltaTime());
@@ -78,23 +79,18 @@ namespace Defenestrate
 
 	void Core::MinimalFrame()
 	{
-		/*return;
-		platform->Update();*/
+		//platform->Update();
+		platform->CalculateDeltaTime();
 		sceneManager->RunScheduledLists();
 
 		app->OnWindowMoved();
 		
-		auto dt = platform->GetDeltaTime();
-		while (platform->ShouldDoFixedStep() && running) // tick the whole game at physics rate, to try help performance
+		app->OnTick(platform->GetDeltaTime());
+		while (platform->ShouldDoFixedStep() && running) // multiple physics ticks could happen per loop
 		{
-			app->OnTick(dt);
 			app->OnPhysicsTick(platform->GetFixedTimestep());
-			app->OnRender();
-
-			//gui->BeginUI();
-			//app->OnDrawUI();
-			//gui->EndUI();
 		}
+		app->OnRender();
 
 		running = app->isRunning;
 	}
