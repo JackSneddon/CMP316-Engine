@@ -133,7 +133,11 @@ namespace Defenestrate
 	void PlatformWindows::DeleteWindow(const WindowHandle& handle)
 	{
 		auto it = impl->windowRegistry.find(handle);
-		if (it == impl->windowRegistry.end()) return;
+		if (it == impl->windowRegistry.end())
+		{
+			DFS_ERROR("Tried to delete a window that wasn't in the registry.");
+			return;
+		}
 
 		SDL_DestroyWindow((*it).second);
 		impl->windowRegistry.erase(handle);

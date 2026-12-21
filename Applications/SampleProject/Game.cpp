@@ -67,8 +67,6 @@ void Game::CloseApp()
 
 void Game::OnTick(const float& dt)
 {
-	DFS_SCENE->RunScheduledLists();
-
 	if (config.isEditor && editor.DenyUpdates()) return;
 	DFS_SCENE->OnTick(dt);
 }
