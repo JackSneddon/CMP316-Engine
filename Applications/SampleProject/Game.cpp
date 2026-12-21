@@ -52,7 +52,7 @@ void Game::StartApp()
 	}
 	else
 	{
-		DFS_SCENE_MAN->LoadSceneImmediate("Scenes/main.scene");
+		DFS_SCENE_MAN->LoadSceneImmediate("Scenes/splash.scene");
 	}
 
 }
