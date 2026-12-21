@@ -10,6 +10,7 @@ namespace Defenestrate
 
 		std::vector<std::pair<WindowHandle, int2>> winMoveRequests;
 		std::vector<std::pair<WindowHandle, int2>> winMoveToRequests;
+		std::vector<WindowHandle> winDeleteRequests;
 	};
 
 	PlatformWindows::PlatformWindows() = default;
@@ -74,8 +75,14 @@ namespace Defenestrate
 			MoveWindowToInternal(r.first, r.second);
 		}
 
+		for (auto& r : impl->winDeleteRequests)
+		{
+			DeleteWindowInternal(r);
+		}
+
 		impl->winMoveRequests.clear();
 		impl->winMoveToRequests.clear();
+		impl->winDeleteRequests.clear();
 	}
 
 	void PlatformWindows::PollEvents()
@@ -159,15 +166,7 @@ namespace Defenestrate
 
 	void PlatformWindows::DeleteWindow(const WindowHandle& handle)
 	{
-		auto it = impl->windowRegistry.find(handle);
-		if (it == impl->windowRegistry.end())
-		{
-			DFS_ERROR("Tried to delete a window that wasn't in the registry.");
-			return;
-		}
-
-		SDL_DestroyWindow((*it).second);
-		impl->windowRegistry.erase(handle);
+		impl->winDeleteRequests.push_back(handle);
 	}
 
 	void PlatformWindows::MoveWindow(const WindowHandle& handle, const int2& dir)
@@ -267,5 +266,17 @@ namespace Defenestrate
 
 		// move window
 		SDL_SetWindowPosition(win, pos.x, pos.y);
+	}
+	void PlatformWindows::DeleteWindowInternal(const WindowHandle& handle)
+	{
+		auto it = impl->windowRegistry.find(handle);
+		if (it == impl->windowRegistry.end())
+		{
+			DFS_ERROR("Tried to delete a window that wasn't in the registry.");
+			return;
+		}
+
+		SDL_DestroyWindow((*it).second);
+		impl->windowRegistry.erase(handle);
 	}
 }

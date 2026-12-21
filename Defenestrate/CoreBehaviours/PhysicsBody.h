@@ -243,9 +243,24 @@ public:
 	void SetUpdateRotation(bool v) { updateRotation = v; body->SetRotates(v); };
 	bool UpdatesRotation() { return updateRotation; };
 private:
-	void onBodyEnterCollsion(Defenestrate::PhysBody* other){onEnterCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData()));}
-	void onBodyExitCollsion(Defenestrate::PhysBody* other) { onExitCollision(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
-	void onBodyHit(Defenestrate::PhysBody* other) { onHit(*reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData())); }
+	void onBodyEnterCollsion(Defenestrate::PhysBody* other)
+	{
+		auto h = *reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData());
+		if (!h) return;
+		onEnterCollision(h);
+	}
+	void onBodyExitCollsion(Defenestrate::PhysBody* other)
+	{
+		auto h = *reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData());
+		if (!h) return;
+		onExitCollision(h);
+	}
+	void onBodyHit(Defenestrate::PhysBody* other)
+	{
+		auto h = *reinterpret_cast<Behaviour<PhysicsBody>*>(other->GetUserData());
+		if (!h) return;
+		onHit(h);
+	}
 
 	void MakeBody()
 	{
