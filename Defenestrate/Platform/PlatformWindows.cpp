@@ -121,6 +121,11 @@ namespace Defenestrate
 		DFS_ASSERT(win) // if the window doesn't get made then break
 
 		WindowHandle handle = static_cast<WindowHandle>(hasher(desc.title));
+		// avoid hash collisions
+		while (impl->windowRegistry.contains(handle))
+		{
+			handle++;
+		}
 		impl->windowRegistry[handle] = win;
 		return handle;
 	}
