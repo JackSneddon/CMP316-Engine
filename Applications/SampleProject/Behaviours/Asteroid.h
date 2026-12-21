@@ -160,11 +160,8 @@ public:
 
 	void Configure(int s, float2 toPlayer)
 	{
-		if (dead) return;
-
 		size = s;
 
-		size = size - 1;
 		maxHealth = size * 3;
 		health = maxHealth;
 
@@ -193,7 +190,7 @@ public:
 	
 	void OnDelete()
 	{
-		if (size == 0) return;
+		if (size == 1) return;
 
 		// find player vector
 		float2 toPlayer;

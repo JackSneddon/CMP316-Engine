@@ -3,7 +3,6 @@
 #include <Defenestrate/DefenestrateBehaviours.h>
 #include "Tag.h"
 #include "Rendered.h"
-#include <thread>
 
 class Bullet : public Defenestrate::BehaviorBase
 {
@@ -34,12 +33,9 @@ public:
 			.isTrigger = false
 			});
 		body().SetType(Defenestrate::PhysBody::BodyType::DYNAMIC);
-		std::thread::id th = std::this_thread::get_id();
-		DFS_TRACE("WinSizeSet ON THREAD %i", th._Get_underlying_id());
+
 		win().SetWindowSize({ 25,25 });
-		DFS_TRACE("WinTransMethodSet ON THREAD %i", th._Get_underlying_id());
 		win().MovedByTransform();
-		DFS_TRACE("WinDone ON THREAD %i", th._Get_underlying_id());
 
 		// visual bullet child
 		{
@@ -65,6 +61,12 @@ public:
 	virtual void OnTick(const float& dt)
 	{
 		if (!body || !cam) return;
+
+		deathTimer -= dt;
+		if (deathTimer <= 0.f)
+		{
+			DFS_SCENE->Destroy(entity);
+		}
 
 		const auto dim = DFS_PLATFORM->GetDesktopSize();
 		auto ub = DFS_PLATFORM->DesktopToWorldCoords(dim, cam().view, cam().projection);
@@ -126,6 +128,7 @@ public:
 
 	bool hit = false;
 	bool spawnBullet = false;
+	float deathTimer = 5.f;
 public: // serialiation
 
 	// This function is called when this behaviour is getting written to a scene file
