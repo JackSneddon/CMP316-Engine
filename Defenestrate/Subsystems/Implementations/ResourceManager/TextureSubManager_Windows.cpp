@@ -41,7 +41,7 @@ namespace Defenestrate
 		// instead of using the static creation for a texture, construct the underlying texture
 		// this is the windows implementation of this class, so this is fine.
 		registry[handle] = dense.emplace(desc);
-
+		DFS_INFO("Loaded texture '%s' from '%s' with handle '%i'", name.c_str(), filepath.c_str(), handle);
 		return handle;
 	}
 

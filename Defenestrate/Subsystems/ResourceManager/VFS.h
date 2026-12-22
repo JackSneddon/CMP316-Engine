@@ -13,6 +13,7 @@ namespace Defenestrate
 		virtual std::vector<std::byte> ReadFile(const std::string& path) const = 0;
 		virtual std::vector<std::string> GetItemsInSubdir(const std::string& subDir) const = 0;
 		virtual std::vector<std::string> GetItemsOfTypeInSubdir(const std::string& subDir, const std::string& extension) const = 0;
+		virtual void MountMessage() const = 0;
 	};
 
 	class SHARDFileSystem final : public FileSystem
@@ -27,7 +28,7 @@ namespace Defenestrate
 		virtual std::vector<std::byte> ReadFile(const std::string& path) const final;
 		virtual std::vector<std::string> GetItemsInSubdir(const std::string& subDir) const final;
 		virtual std::vector<std::string> GetItemsOfTypeInSubdir(const std::string& subDir, const std::string& extension) const final;
-
+		virtual void MountMessage() const final;
 	private:
 		std::string shardPath;
 		SHARD::SHARDHeader header;
