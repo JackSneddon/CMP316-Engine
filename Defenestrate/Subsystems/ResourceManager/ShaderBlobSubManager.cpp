@@ -11,7 +11,7 @@ namespace Defenestrate
 
 		// load and store blob from memory
 		registry[handle] = { vfs->ReadFile(filepath) };
-
+		DFS_INFO("Loaded shader blob '%s' from '%s' with handle '%i'", name.c_str(), filepath.c_str(), handle);
 		return handle;
 	}
 

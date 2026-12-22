@@ -10,6 +10,7 @@ namespace Defenestrate
 	{
 		DFS_ASSERT_MSG(fileSystem, "Cannot mount a null file system!");
 		fs = std::move(fileSystem);
+		fs->MountMessage();
 	}
 
 	bool VirtualFileSystem::Exists(const std::string& path) const
@@ -154,5 +155,10 @@ namespace Defenestrate
 		}
 
 		return entriesStr;
+	}
+
+	void SHARDFileSystem::MountMessage() const
+	{
+		DFS_INFO("SHARD Virtual File System '%s' mounted with %i entries ", header.folderPath, header.numEntries);
 	}
 }

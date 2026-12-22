@@ -30,10 +30,13 @@ namespace Defenestrate
 		if (sceneToLoad != "")
 		{
 			scene.OnExit();
+			DFS_INFO("Unloading scene '%s'", curentScenePath.c_str());
 			serializer->DeserializeScene(DFS_RESOURCE_MAN->GetVFS()->ReadFile(sceneToLoad), &scene);
 
 			curentScenePath = sceneToLoad;
 			sceneToLoad = "";
+			DFS_INFO("Loading scene '%s'", curentScenePath.c_str());
+
 			scene.OnLoad();
 			scene.OnStart();
 
