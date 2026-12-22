@@ -129,7 +129,7 @@ public:
 
 	virtual void OnDrawUI() override
 	{
-		ImGui::SetNextWindowSize(ImVec2(360, 200), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowSize(ImVec2(360, 360), ImGuiCond_FirstUseEver);
 
 		ImGui::PushStyleColor(ImGuiCol_WindowBg,ImVec4(0.025f, 0.02f, 0.09f, 1.0f));
 
@@ -188,8 +188,12 @@ public:
 
 		ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(1.0f, 0.2f, 0.65f, 1.0f));
 
-		ImGui::Text("HEALTH: %i", Player::health);
-
+		ImGui::Text("HEALTH: %i / %i", Player::health, Player::maxHealth);
+		ImGui::Spacing();
+		ImGui::Text("CONTROLS:");
+		ImGui::Text("SPACE: shoot bullet to cursor");
+		ImGui::Text("WASD: move (you are the wasp)");
+		ImGui::Text("Shoot asteroids for points, avoid being hit by them.");
 
 		ImGui::PopStyleColor();
 
